@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"",
-    "dev:web": "vite --host 0.0.0.0 --port 5173 apps/web",
+    "dev:web": "vite --host 0.0.0.0 --port 5173 --config apps/web/vite.config.ts",
     "dev:api": "tsx watch services/api/src/index.ts",
     "build": "npm run build:web && npm run build:services",
-    "build:web": "vite build apps/web",
+    "build:web": "vite build --config apps/web/vite.config.ts",
     "build:services": "tsc -p tsconfig.services.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.services.json --noEmit",
     "start:api": "node dist/services/api/src/index.js"
   },
   "dependencies": {

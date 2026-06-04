@@ -20,5 +20,5 @@
       "@shared/*": ["packages/shared/src/*"]
     }
   },
-  "include": ["apps/web/src", "packages/shared/src"]
+  "include": ["apps/web/src/admin", "packages/shared/src"]
 }

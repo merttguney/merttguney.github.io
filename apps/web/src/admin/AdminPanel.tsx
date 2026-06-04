@@ -19,8 +19,8 @@ import {
 } from "@mantine/core";
 import { IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useMemo, useState } from "react";
-import { savePortfolio } from "../lib/api";
-import type { Experience, Metric, Portfolio, Project, Skill } from "../types";
+import { savePortfolio } from "./api";
+import type { Experience, Metric, Portfolio, Project, Skill } from "./types";
 
 type Props = {
   portfolio: Portfolio;
@@ -43,7 +43,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
       const saved = await savePortfolio(draft, token);
       setDraft(saved);
       onSaved(saved);
-      setMessage("Kaydedildi. Public site bu içerikle güncellendi.");
+      setMessage("Kaydedildi. data/portfolio.json güncellendi.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Kaydetme başarısız.");
     } finally {
@@ -60,8 +60,9 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
               Admin
             </Badge>
             <Title order={1}>Portfolio içerik editörü</Title>
-            <Text c="gray.4">
-              Metinleri, projeleri, deneyimi ve yetenekleri tek panelden düzenle.
+            <Text c="dimmed">
+              Metinleri, projeleri, deneyimi ve yetenekleri düzenle. Public site (index.html) ayrı dosyadır — buradan
+              kaydettiğin veri API / portfolio.json içindir.
             </Text>
           </Stack>
           <Group align="flex-end">
@@ -74,6 +75,11 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
             </Button>
           </Group>
         </Group>
+
+        <p className="admin-note">
+          Varsayılan token: <code>dev-admin-token</code> — canlıda <code>ADMIN_TOKEN</code> ve{" "}
+          <code>VITE_ADMIN_TOKEN</code> ayarla.
+        </p>
 
         {message ? (
           <Alert mb="lg" color={message.includes("Kaydedildi") ? "gray" : "red"}>
@@ -178,7 +184,7 @@ function EditableList<T>({
       {items.map((item, index) => (
         <Card key={getKey(item, index)} className="editor-card">
           <Group justify="space-between" mb="md">
-            <Text fw={900}>Kayıt {index + 1}</Text>
+            <Text fw={700}>Kayıt {index + 1}</Text>
             <ActionIcon color="red" variant="light" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}>
               <IconTrash size={18} />
             </ActionIcon>

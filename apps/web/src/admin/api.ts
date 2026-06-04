@@ -1,10 +1,10 @@
-import type { Portfolio } from "../types";
+import type { Portfolio } from "./types";
 
 export async function getPortfolio() {
   const response = await fetch("/api/portfolio");
 
   if (!response.ok) {
-    throw new Error("Portfolio content could not be loaded.");
+    throw new Error("Portfolio içeriği yüklenemedi.");
   }
 
   return (await response.json()) as Portfolio;
@@ -22,7 +22,7 @@ export async function savePortfolio(portfolio: Portfolio, token: string) {
 
   if (!response.ok) {
     const payload = (await response.json()) as { error?: string };
-    throw new Error(payload.error ?? "Portfolio content could not be saved.");
+    throw new Error(payload.error ?? "Kaydetme başarısız.");
   }
 
   return (await response.json()) as Portfolio;

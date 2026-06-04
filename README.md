@@ -1,69 +1,43 @@
 # Portfolio Website
 
-Kişisel portfolyo sitesi: React arayüz, canlı admin paneli ve tek Node.js API.
+Editorial minimal portfolio for **Mert Güney** — pure HTML, CSS, and vanilla JavaScript. Optional Node.js API for CV assets and future content APIs.
 
-## Mimari
+## Stack
 
-- `apps/web`: React, Vite ve Mantine UI ile public portfolyo ve admin panel.
-- `services/api`: Portfolyo içeriği, statik `assets/` ve admin token doğrulaması.
-- `packages/shared`: Zod şeması ve paylaşılan TypeScript tipleri.
-- `data/portfolio.json`: Varsayılan içerik kaynağı (Supabase yokken).
-- `assets/Mert-Guney-CV.pdf`: CV görüntüleme ve indirme dosyası.
+- `apps/web`: Static single-page site (Playfair Display + JetBrains Mono)
+- `services/api`: Express API for `/assets` and optional portfolio JSON
+- `assets/Mert-Guney-CV.pdf`: CV download
 
-## Kurulum
+## Development
 
 ```bash
 npm install
-cp .env.example .env
 npm run dev
 ```
 
-Uygulama adresleri:
+- Site: `http://localhost:5173`
+- Admin: `http://localhost:5173/admin`
+- API: `http://localhost:4000` (proxies `/api` and `/assets` in dev)
 
-- Public site: `http://localhost:5173`
-- Admin panel: `http://localhost:5173/admin`
-- API: `http://localhost:4000`
+Admin varsayılan token: `dev-admin-token`
 
-Admin panelde kaydetme için varsayılan token:
+## Production build
 
-```text
-dev-admin-token
+```bash
+npm run build:web    # outputs to apps/web/dist
+npm run build:services
 ```
 
-Canlı ortamda `ADMIN_TOKEN` ve `VITE_ADMIN_TOKEN` ortam değişkenlerini aynı güvenli değerle ayarla.
-
-## Docker ile çalıştırma
+## Docker
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Docker Compose iki servis ayaga kaldirir:
+- Web (nginx): `http://localhost:8080`
+- API: `http://localhost:4000`
 
-- `web`: Production build + nginx (`http://localhost:8080`)
-- `api`: Derlenmiş Node.js API (`http://localhost:4000`)
+## Customize
 
-Nginx, `/api` ve `/assets` isteklerini `api` servisine yönlendirir.
-
-Port çakışması varsa `.env` içinde:
-
-```text
-WEB_HOST_PORT=8080
-API_HOST_PORT=4000
-```
-
-## Supabase
-
-Supabase kullanmak için `supabase/schema.sql` dosyasını Supabase SQL editöründe çalıştır.
-Başlangıç verisi için `supabase/seed.sql` dosyasını çalıştır; bu dosya `data/portfolio.json` ile senkron tutulur.
-
-Sonra `.env` içine:
-
-```text
-SUPABASE_URL=https://...
-SUPABASE_SERVICE_ROLE_KEY=...
-ADMIN_TOKEN=uzun-guvenli-token
-```
-
-`SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` boş kalırsa API `data/portfolio.json` dosyasını kullanır.
+Edit content directly in `apps/web/index.html`. Styles in `apps/web/css/styles.css`, interactions in `apps/web/js/main.js`.

@@ -19,8 +19,6 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-      args:
-        VITE_ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
     depends_on:
       - api
     ports:

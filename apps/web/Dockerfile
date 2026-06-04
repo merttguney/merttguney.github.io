@@ -5,12 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci
 
-COPY tsconfig.json ./
-COPY packages ./packages
-COPY apps ./apps
-
-ARG VITE_ADMIN_TOKEN=dev-admin-token
-ENV VITE_ADMIN_TOKEN=$VITE_ADMIN_TOKEN
+COPY apps/web ./apps/web
 
 RUN npm run build:web
 
