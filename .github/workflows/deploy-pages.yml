@@ -29,7 +29,18 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build:pages
+
+      - name: Set Vite base path
+        run: |
+          if [ "${{ github.event.repository.name }}" = "${{ github.repository_owner }}.github.io" ]; then
+            echo "VITE_BASE=/" >> "$GITHUB_ENV"
+          else
+            echo "VITE_BASE=/${{ github.event.repository.name }}/" >> "$GITHUB_ENV"
+          fi
+
+      - run: npm run build:web
+        env:
+          VITE_BASE: ${{ env.VITE_BASE }}
 
       - uses: actions/configure-pages@v5
 

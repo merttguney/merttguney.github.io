@@ -9,7 +9,7 @@
     "dev:api": "APP_ROOT=. tsx watch services/api/src/index.ts",
     "build": "npm run build:web && npm run build:services",
     "build:web": "vite build --config apps/web/vite.config.ts",
-    "build:pages": "VITE_BASE=/ vite build --config apps/web/vite.config.ts",
+    "build:pages": "vite build --config apps/web/vite.config.ts",
     "build:services": "tsc -p tsconfig.services.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.services.json --noEmit",
     "start:api": "APP_ROOT=. node dist/services/api/src/index.js"

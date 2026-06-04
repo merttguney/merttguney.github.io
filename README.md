@@ -24,7 +24,7 @@ Public site only (content is bundled from `data/portfolio.json`; no API/admin on
 3. Push `main` — workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) deploys automatically.
 4. **Settings → Pages → Build and deployment → Source: GitHub Actions** (first time only).
 
-Local preview: `npm run build:pages && npx vite preview --config apps/web/vite.config.ts --outDir apps/web/dist`
+Local preview (user site): `VITE_BASE=/ npm run build:pages && npx vite preview --config apps/web/vite.config.ts --outDir apps/web/dist`
 
 ## Local development
 
