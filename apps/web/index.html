@@ -3,11 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Mert Güney — Computer Engineering student at Istanbul Atlas University, AI/ML engineer and fullstack developer based in Istanbul, Turkey."
-    />
-    <title>Mert Güney — Portfolio</title>
+    <meta name="description" content="Loading portfolio…" />
+    <title>Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -21,255 +18,93 @@
     <div class="cursor" aria-hidden="true"></div>
     <div class="cursor-ring" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <a class="site-logo" href="#">M.G.</a>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="#about">About</a>
-        <a href="#experience">Experience</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div class="header-actions">
-        <a class="header-admin" href="/admin">Admin</a>
-        <a class="cv-tag" href="/assets/Mert-Guney-CV.pdf" download="Mert-Guney-CV.pdf">Download CV</a>
-      </div>
-    </header>
+    <p class="load-error" data-load-error hidden></p>
+    <p class="load-screen" aria-live="polite" hidden>Loading…</p>
 
-    <main>
-      <section class="hero" id="top" aria-labelledby="hero-title">
-        <div class="hero-content">
-          <p class="hero-eyebrow reveal" style="--delay: 0.1s">Istanbul, Turkey · Computer Engineering</p>
-          <h1 id="hero-title" class="hero-title reveal" style="--delay: 0.2s">
-            I build things<br />
-            that <em>think</em>.
-          </h1>
-          <p class="hero-lead reveal" style="--delay: 0.35s">
-            Mert Güney — Computer Engineering student, AI/ML engineer, and fullstack developer. Models from scratch,
-            systems in production, interfaces in between.
-          </p>
-          <div class="hero-meta reveal" style="--delay: 0.5s">
-            <span class="hero-name">Mert Güney</span>
-            <span class="hero-divider" aria-hidden="true"></span>
-            <span class="hero-role">AI/ML · Fullstack · Student</span>
-          </div>
+    <div data-portfolio-shell>
+      <header class="site-header">
+        <a class="site-logo" href="#" data-site-logo>MG</a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
+          <a href="#projects">Projects</a>
+          <a href="#skills">Skills</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="header-actions">
+          <a class="header-admin" href="admin.html">Admin</a>
+          <a class="cv-tag" data-cv-link href="assets/Mert-Guney-CV.pdf" download="Mert-Guney-CV.pdf">Download CV</a>
         </div>
-        <a class="scroll-cta reveal" href="#about" style="--delay: 0.65s">
-          <span>Scroll</span>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <path d="M10 3v14M4 11l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </a>
-      </section>
+      </header>
 
-      <section class="section about" id="about" aria-labelledby="about-title">
-        <div class="section-label reveal-on-scroll">01 — About</div>
-        <div class="about-grid">
-          <div class="about-photo reveal-on-scroll">
-            <div class="photo-ring">
-              <span class="photo-initials">MG</span>
-            </div>
-            <p class="photo-placeholder">[PLACEHOLDER: profile photo]</p>
-          </div>
-          <div class="about-copy">
-            <h2 id="about-title" class="section-title reveal-on-scroll">From algorithms to applications.</h2>
-            <div class="about-text reveal-on-scroll">
-              <p>
-                I'm an undergraduate in Computer Engineering at Istanbul Atlas University, working across AI/ML and
-                fullstack development — building neural networks from scratch in NumPy and shipping them through real
-                APIs and interfaces.
-              </p>
-              <p>
-                At Deepp AI Technologies I implement core ML from first principles; with Microsoft AI Innovators I'm
-                heading into a summer program as an AI Engineer Intern. I also lead tech education at Huawei Student
-                Developers (HSD) Atlas. Turkish &amp; English.
-              </p>
-              <p class="about-note">
-                Research presented at the European AI-Cybersecurity Workshop, MEF University (2025).
-              </p>
+      <main>
+        <section class="hero" id="top" aria-labelledby="hero-title">
+          <div class="hero-content">
+            <p class="hero-eyebrow reveal" style="--delay: 0.1s" data-hero-eyebrow></p>
+            <h1 id="hero-title" class="hero-title reveal" style="--delay: 0.2s" data-hero-title></h1>
+            <p class="hero-lead reveal" style="--delay: 0.35s" data-hero-lead></p>
+            <div class="hero-meta reveal" style="--delay: 0.5s">
+              <span class="hero-name" data-hero-name></span>
+              <span class="hero-divider" aria-hidden="true"></span>
+              <span class="hero-role" data-hero-role></span>
             </div>
           </div>
-        </div>
-      </section>
+          <div class="metric-row reveal" style="--delay: 0.58s" data-metrics></div>
+          <a class="scroll-cta reveal" href="#about" style="--delay: 0.65s">
+            <span>Scroll</span>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3v14M4 11l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </section>
 
-      <section class="section experience" id="experience" aria-labelledby="experience-title">
-        <div class="section-label reveal-on-scroll">02 — Experience</div>
-        <h2 id="experience-title" class="section-title reveal-on-scroll">Where I've learned by building.</h2>
-        <ol class="timeline">
-          <li class="timeline-item reveal-on-scroll">
-            <time class="timeline-date">Accepted · Summer program</time>
-            <div class="timeline-body">
-              <h3>AI Engineer Intern</h3>
-              <p class="timeline-org">Microsoft AI Innovators Summer Internship Program</p>
-              <p class="timeline-desc">Accepted into Microsoft's summer AI innovators track — AI engineering internship.</p>
+        <section class="section about" id="about" aria-labelledby="about-title">
+          <div class="section-label reveal-on-scroll">01 — About</div>
+          <div class="about-grid">
+            <div class="about-photo reveal-on-scroll">
+              <div class="photo-ring">
+                <span class="photo-initials" data-photo-initials>MG</span>
+              </div>
+              <p class="photo-placeholder">[PLACEHOLDER: profile photo]</p>
             </div>
-          </li>
-          <li class="timeline-item reveal-on-scroll">
-            <time class="timeline-date">Internship</time>
-            <div class="timeline-body">
-              <h3>AI &amp; ML Engineer Intern</h3>
-              <p class="timeline-org">Deepp AI Technologies</p>
-              <ul class="timeline-list">
-                <li>Linear &amp; Logistic Regression from scratch (NumPy, OOP/SRP)</li>
-                <li>ANN from scratch — XOR problem solver</li>
-                <li>CNN from scratch — melanoma vs nevus medical image classifier</li>
-                <li>Mini GPT Transformer — Turkish text completion (<em>Deepp_Transformers</em>)</li>
-              </ul>
-              <p class="timeline-desc">All models built without high-level ML frameworks — pure NumPy &amp; Pandas.</p>
+            <div class="about-copy">
+              <h2 id="about-title" class="section-title reveal-on-scroll" data-about-heading></h2>
+              <div class="about-text reveal-on-scroll" data-about-text></div>
             </div>
-          </li>
-          <li class="timeline-item reveal-on-scroll">
-            <time class="timeline-date">Committee leader</time>
-            <div class="timeline-body">
-              <h3>Tech Dev &amp; Education — Committee Leader</h3>
-              <p class="timeline-org">Huawei Student Developers (HSD) Atlas</p>
-              <p class="timeline-desc">
-                Git/GitHub training sessions and software development presentations (Turkish).
-              </p>
-            </div>
-          </li>
-          <li class="timeline-item reveal-on-scroll">
-            <time class="timeline-date">Undergraduate · Ongoing</time>
-            <div class="timeline-body">
-              <h3>Computer Engineering</h3>
-              <p class="timeline-org">Istanbul Atlas University</p>
-              <p class="timeline-desc">Bachelor's degree in Computer Engineering.</p>
-            </div>
-          </li>
-        </ol>
-      </section>
+          </div>
+        </section>
 
-      <section class="section projects" id="projects" aria-labelledby="projects-title">
-        <div class="section-label reveal-on-scroll">03 — Projects</div>
-        <h2 id="projects-title" class="section-title reveal-on-scroll">Selected work.</h2>
-        <ul class="project-grid">
-          <li class="project-card reveal-on-scroll">
-            <article>
-              <h3 class="project-name">Deepp_Transformers</h3>
-              <p class="project-desc">
-                Mini GPT Transformer for Turkish text completion — attention, tokenization, and sequence modeling from
-                scratch.
-              </p>
-              <ul class="project-tags" aria-label="Technologies">
-                <li>Python</li>
-                <li>NumPy</li>
-                <li>Transformers</li>
-              </ul>
-              <span class="project-hover" aria-hidden="true">NumPy only →</span>
-            </article>
-          </li>
-          <li class="project-card reveal-on-scroll">
-            <article>
-              <h3 class="project-name">CNN Melanoma Classifier</h3>
-              <p class="project-desc">
-                Dermoscopy image classification: melanoma vs nevus. Convolutional network implemented from scratch.
-              </p>
-              <ul class="project-tags" aria-label="Technologies">
-                <li>Python</li>
-                <li>NumPy</li>
-                <li>Computer Vision</li>
-              </ul>
-              <span class="project-hover" aria-hidden="true">NumPy only →</span>
-            </article>
-          </li>
-          <li class="project-card reveal-on-scroll">
-            <article>
-              <h3 class="project-name">ML Phishing URL Detector</h3>
-              <p class="project-desc">
-                Logistic Regression, Decision Tree, and Random Forest on a Kaggle phishing URL dataset. Presented at
-                European AI-Cybersecurity Workshop, MEF University (2025).
-              </p>
-              <ul class="project-tags" aria-label="Technologies">
-                <li>Python</li>
-                <li>Scikit-learn</li>
-                <li>Security</li>
-              </ul>
-              <span class="project-hover" aria-hidden="true">Research →</span>
-            </article>
-          </li>
-          <li class="project-card reveal-on-scroll">
-            <article>
-              <h3 class="project-name">Green City Knapsack Optimizer</h3>
-              <p class="project-desc">
-                0-1 Knapsack in Java — 24 energy devices under a budget constraint. Design and Analysis of Algorithms
-                coursework.
-              </p>
-              <ul class="project-tags" aria-label="Technologies">
-                <li>Java</li>
-                <li>Algorithms</li>
-                <li>Optimization</li>
-              </ul>
-              <span class="project-hover" aria-hidden="true">Knapsack →</span>
-            </article>
-          </li>
-          <li class="project-card reveal-on-scroll">
-            <article>
-              <h3 class="project-name">ANN — XOR Problem</h3>
-              <p class="project-desc">
-                Artificial Neural Network from scratch solving the XOR problem — pure NumPy implementation.
-              </p>
-              <ul class="project-tags" aria-label="Technologies">
-                <li>Python</li>
-                <li>NumPy</li>
-                <li>Neural Networks</li>
-              </ul>
-              <span class="project-hover" aria-hidden="true">From scratch →</span>
-            </article>
-          </li>
-        </ul>
-      </section>
+        <section class="section experience" id="experience" aria-labelledby="experience-title">
+          <div class="section-label reveal-on-scroll">02 — Experience</div>
+          <h2 id="experience-title" class="section-title reveal-on-scroll">Where I've learned by building.</h2>
+          <ol class="timeline" data-experience></ol>
+        </section>
 
-      <section class="section skills" id="skills" aria-labelledby="skills-title">
-        <div class="section-label reveal-on-scroll">04 — Skills</div>
-        <h2 id="skills-title" class="section-title reveal-on-scroll">Tools I reach for.</h2>
-        <ul class="skills-grid reveal-on-scroll">
-          <li class="skill-group">
-            <h3>Languages</h3>
-            <p>Python · Java · JavaScript/TypeScript · C#</p>
-          </li>
-          <li class="skill-group">
-            <h3>AI / ML</h3>
-            <p>NumPy · Pandas · Neural networks from scratch · Transformers</p>
-          </li>
-          <li class="skill-group">
-            <h3>Backend</h3>
-            <p>Node.js · .NET · RESTful APIs · MVC architecture</p>
-          </li>
-          <li class="skill-group">
-            <h3>Frontend</h3>
-            <p>Next.js · Fullstack development</p>
-          </li>
-          <li class="skill-group">
-            <h3>Tools</h3>
-            <p>Git · GitHub</p>
-          </li>
-        </ul>
-      </section>
+        <section class="section projects" id="projects" aria-labelledby="projects-title">
+          <div class="section-label reveal-on-scroll">03 — Projects</div>
+          <h2 id="projects-title" class="section-title reveal-on-scroll">Selected work.</h2>
+          <ul class="project-grid" data-projects></ul>
+        </section>
 
-      <section class="section contact" id="contact" aria-labelledby="contact-title">
-        <div class="section-label reveal-on-scroll">05 — Contact</div>
-        <h2 id="contact-title" class="section-title reveal-on-scroll">Let's build something.</h2>
-        <p class="contact-lead reveal-on-scroll">
-          Open to internships, research collaborations, and thoughtful side projects.
-        </p>
-        <ul class="contact-links reveal-on-scroll">
-          <li>
-            <a href="mailto:k.mertguney@gmail.com">k.mertguney@gmail.com</a>
-          </li>
-          <li>
-            <a href="https://www.linkedin.com/in/merttguney/" target="_blank" rel="noreferrer noopener">linkedin.com/in/merttguney</a>
-          </li>
-          <li>
-            <a href="https://github.com/merttguney" target="_blank" rel="noreferrer noopener">github.com/merttguney</a>
-          </li>
-        </ul>
-        <a class="cv-tag cv-tag--large reveal-on-scroll" href="/assets/Mert-Guney-CV.pdf" download="Mert-Guney-CV.pdf">Download CV</a>
-      </section>
-    </main>
+        <section class="section skills" id="skills" aria-labelledby="skills-title">
+          <div class="section-label reveal-on-scroll">04 — Skills</div>
+          <h2 id="skills-title" class="section-title reveal-on-scroll">Tools I reach for.</h2>
+          <ul class="skills-grid" data-skills></ul>
+        </section>
 
-    <footer class="site-footer">
-      <p>© <span id="year"></span> Mert Güney — Istanbul, Turkey.</p>
-    </footer>
+        <section class="section contact" id="contact" aria-labelledby="contact-title">
+          <div class="section-label reveal-on-scroll">05 — Contact</div>
+          <h2 id="contact-title" class="section-title reveal-on-scroll">Let's build something.</h2>
+          <p class="contact-lead reveal-on-scroll" data-contact-lead></p>
+          <ul class="contact-links reveal-on-scroll" data-contact-links></ul>
+          <a class="cv-tag cv-tag--large reveal-on-scroll" data-cv-link href="assets/Mert-Guney-CV.pdf" download="Mert-Guney-CV.pdf">Download CV</a>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>© <span id="year"></span> <span data-footer-name>Mert Güney</span> — Istanbul, Turkey.</p>
+      </footer>
+    </div>
 
     <script src="/js/main.js" type="module"></script>
   </body>

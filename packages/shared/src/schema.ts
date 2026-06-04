@@ -16,6 +16,7 @@ export const projectSchema = z.object({
 export const experienceSchema = z.object({
   period: z.string().min(1),
   title: z.string().min(1),
+  organization: z.string().min(1).optional(),
   description: z.string().min(1)
 });
 
@@ -28,9 +29,13 @@ export const portfolioSchema = z.object({
   profile: z.object({
     name: z.string().min(1),
     role: z.string().min(1),
+    location: z.string().min(1).default("Istanbul, Turkey"),
     tagline: z.string().min(1),
     summary: z.string().min(1),
     about: z.string().min(1),
+    aboutHeading: z.string().min(1).optional(),
+    highlight: z.string().min(1).optional(),
+    contactLead: z.string().min(1).optional(),
     email: z.string().email(),
     linkedin: z.string().url(),
     github: z.string().url(),

@@ -24,6 +24,7 @@ COPY --from=build /app/dist ./dist
 COPY data ./data
 COPY assets ./assets
 
+ENV APP_ROOT=/app
 ENV API_PORT=4000
 
 EXPOSE 4000

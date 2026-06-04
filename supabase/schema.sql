@@ -1,3 +1,5 @@
+-- Run in Supabase SQL Editor before deploying with SUPABASE_* env vars.
+
 create table if not exists public.portfolio_documents (
   id text primary key,
   content jsonb not null,
@@ -6,9 +8,9 @@ create table if not exists public.portfolio_documents (
 
 alter table public.portfolio_documents enable row level security;
 
-create policy "Public portfolio content is readable"
+-- Public read (portfolio is public content). Writes use service role in the API.
+create policy "Public read portfolio documents"
   on public.portfolio_documents
   for select
+  to anon, authenticated
   using (true);
-
--- Writes should be done by the content-service with SUPABASE_SERVICE_ROLE_KEY.

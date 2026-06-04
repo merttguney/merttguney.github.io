@@ -35,8 +35,11 @@ body {
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.65;
-  cursor: none;
   overflow-x: hidden;
+}
+
+body.is-ready {
+  cursor: none;
 }
 
 @media (pointer: coarse), (max-width: 768px) {
@@ -287,6 +290,49 @@ body.is-hovering .cursor-ring {
 .hero-role {
   font-size: 0.75rem;
   letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+  max-width: 100%;
+}
+
+.surface-card,
+.metric-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.metric-card {
+  padding: 1.5rem;
+}
+
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.metric-label {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.project-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
 }
@@ -627,29 +673,36 @@ body.is-hovering .cursor-ring {
 }
 
 /* —— Motion: load reveal —— */
-.reveal {
+body.is-loading .reveal,
+body.is-loading .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(20px);
-  animation: reveal-in 0.9s var(--ease) forwards;
+}
+
+body.is-ready .reveal,
+body.is-ready .reveal-on-scroll {
+  opacity: 1;
+  transform: none;
+}
+
+body.is-ready .reveal.is-visible {
+  animation: reveal-in 0.9s var(--ease) both;
   animation-delay: var(--delay, 0s);
 }
 
 @keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
-}
-
 .reveal-on-scroll.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 /* —— Responsive —— */
@@ -694,6 +747,7 @@ body.is-hovering .cursor-ring {
   }
 
   .reveal,
+  .reveal.is-visible,
   .reveal-on-scroll {
     opacity: 1;
     transform: none;
@@ -704,4 +758,37 @@ body.is-hovering .cursor-ring {
   .scroll-cta svg {
     animation: none;
   }
+}
+
+/* —— Loading —— */
+.load-screen,
+.load-error {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  place-items: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  background: var(--bg);
+}
+
+.load-error {
+  color: var(--accent);
+  padding: 2rem;
+  text-align: center;
+}
+
+body.is-loading .load-screen {
+  display: grid;
+}
+
+body.is-loading [data-portfolio-shell] {
+  display: none;
+}
+
+[data-portfolio-shell] {
+  display: block;
 }

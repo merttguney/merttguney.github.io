@@ -43,7 +43,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
       const saved = await savePortfolio(draft, token);
       setDraft(saved);
       onSaved(saved);
-      setMessage("Kaydedildi. data/portfolio.json güncellendi.");
+      setMessage("Kaydedildi. Public siteyi yenile (Supabase veya portfolio.json).");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Kaydetme başarısız.");
     } finally {
@@ -61,8 +61,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
             </Badge>
             <Title order={1}>Portfolio içerik editörü</Title>
             <Text c="dimmed">
-              Metinleri, projeleri, deneyimi ve yetenekleri düzenle. Public site (index.html) ayrı dosyadır — buradan
-              kaydettiğin veri API / portfolio.json içindir.
+              Kayıt API üzerinden gider (Supabase veya data/portfolio.json). Public siteyi yenile.
             </Text>
           </Stack>
           <Group align="flex-end">
@@ -99,6 +98,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
           <Tabs.Panel value="profile" pt="lg">
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
               <TextInput label="Ad soyad" value={draft.profile.name} onChange={(e) => updateProfile("name", e.currentTarget.value)} />
+              <TextInput label="Konum" value={draft.profile.location} onChange={(e) => updateProfile("location", e.currentTarget.value)} />
               <TextInput label="Rol" value={draft.profile.role} onChange={(e) => updateProfile("role", e.currentTarget.value)} />
               <TextInput label="E-posta" value={draft.profile.email} onChange={(e) => updateProfile("email", e.currentTarget.value)} />
               <TextInput label="CV URL" value={draft.profile.cvUrl} onChange={(e) => updateProfile("cvUrl", e.currentTarget.value)} />
@@ -106,9 +106,12 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
               <TextInput label="GitHub" value={draft.profile.github} onChange={(e) => updateProfile("github", e.currentTarget.value)} />
             </SimpleGrid>
             <Stack mt="md">
-              <Textarea autosize minRows={2} label="Hero başlığı" value={draft.profile.tagline} onChange={(e) => updateProfile("tagline", e.currentTarget.value)} />
+              <Textarea autosize minRows={2} label="Hero başlığı (tagline)" value={draft.profile.tagline} onChange={(e) => updateProfile("tagline", e.currentTarget.value)} />
               <Textarea autosize minRows={3} label="Hero özeti" value={draft.profile.summary} onChange={(e) => updateProfile("summary", e.currentTarget.value)} />
-              <Textarea autosize minRows={4} label="Profil metni" value={draft.profile.about} onChange={(e) => updateProfile("about", e.currentTarget.value)} />
+              <TextInput label="About başlığı" value={draft.profile.aboutHeading ?? ""} onChange={(e) => updateProfile("aboutHeading", e.currentTarget.value)} />
+              <Textarea autosize minRows={4} label="Profil metni (paragraflar: boş satır ile ayır)" value={draft.profile.about} onChange={(e) => updateProfile("about", e.currentTarget.value)} />
+              <Textarea autosize minRows={2} label="Highlight (opsiyonel)" value={draft.profile.highlight ?? ""} onChange={(e) => updateProfile("highlight", e.currentTarget.value)} />
+              <Textarea autosize minRows={2} label="Contact lead" value={draft.profile.contactLead ?? ""} onChange={(e) => updateProfile("contactLead", e.currentTarget.value)} />
             </Stack>
           </Tabs.Panel>
 
@@ -126,7 +129,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
             <EditableList
               items={draft.experience}
               getKey={(experience, index) => `${experience.period}-${experience.title}-${index}`}
-              createItem={() => ({ period: "2026", title: "Yeni Deneyim", description: "Deneyim açıklaması" })}
+              createItem={() => ({ period: "2026", title: "Yeni Deneyim", organization: "Kurum", description: "Deneyim açıklaması" })}
               onChange={(experience) => setDraft({ ...draft, experience })}
               render={(experience, update) => <ExperienceEditor experience={experience} update={update} />}
             />
@@ -219,6 +222,7 @@ function ExperienceEditor({ experience, update }: { experience: Experience; upda
         <TextInput label="Dönem" value={experience.period} onChange={(e) => update({ ...experience, period: e.currentTarget.value })} />
         <TextInput label="Başlık" value={experience.title} onChange={(e) => update({ ...experience, title: e.currentTarget.value })} />
       </SimpleGrid>
+      <TextInput label="Kurum" value={experience.organization ?? ""} onChange={(e) => update({ ...experience, organization: e.currentTarget.value })} />
       <Textarea autosize minRows={3} label="Açıklama" value={experience.description} onChange={(e) => update({ ...experience, description: e.currentTarget.value })} />
     </Stack>
   );

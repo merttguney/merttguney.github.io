@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
+const base = process.env.VITE_BASE ?? "/";
 
 function adminRoutePlugin() {
   return {
@@ -20,6 +21,7 @@ function adminRoutePlugin() {
 }
 
 export default defineConfig({
+  base,
   root: rootDir,
   appType: "mpa",
   plugins: [react(), adminRoutePlugin()],
@@ -28,10 +30,23 @@ export default defineConfig({
       "@shared": path.resolve(rootDir, "../../packages/shared/src")
     }
   },
+  json: {
+    stringify: false
+  },
   server: {
+    fs: {
+      allow: [path.resolve(rootDir, "../..")]
+    },
+    host: true,
     proxy: {
-      "/api": process.env.VITE_API_PROXY_TARGET ?? "http://localhost:4000",
-      "/assets": process.env.VITE_API_PROXY_TARGET ?? "http://localhost:4000"
+      "/api": {
+        target: process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:4000",
+        changeOrigin: true
+      },
+      "/assets": {
+        target: process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:4000",
+        changeOrigin: true
+      }
     }
   },
   build: {

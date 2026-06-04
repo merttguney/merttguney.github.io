@@ -1,10 +1,8 @@
 import cors from "cors";
 import express from "express";
-import { createClient } from "@supabase/supabase-js";
-import { existsSync } from "node:fs";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Portfolio } from "../../../packages/shared/src/schema.js";
 import { portfolioSchema } from "../../../packages/shared/src/schema.js";
 
@@ -14,25 +12,17 @@ const adminToken = process.env.ADMIN_TOKEN ?? "dev-admin-token";
 const documentId = process.env.PORTFOLIO_DOCUMENT_ID ?? "main";
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const supabase =
-  supabaseUrl && supabaseServiceKey ? createClient(supabaseUrl, supabaseServiceKey) : null;
-function resolveRoot() {
-  if (process.env.APP_ROOT) {
-    return path.resolve(process.env.APP_ROOT);
-  }
+const useSupabase = Boolean(supabaseUrl && supabaseServiceKey);
+let supabase: SupabaseClient | null = null;
 
-  let current = path.dirname(fileURLToPath(import.meta.url));
-  while (current !== path.dirname(current)) {
-    if (existsSync(path.join(current, "package.json")) && existsSync(path.join(current, "data", "portfolio.json"))) {
-      return current;
-    }
-    current = path.dirname(current);
+if (useSupabase) {
+  try {
+    supabase = createClient(supabaseUrl!, supabaseServiceKey!);
+  } catch (error) {
+    console.error("Supabase client failed:", error);
   }
-
-  throw new Error("Could not resolve repository root");
 }
-
-const root = resolveRoot();
+const root = path.resolve(process.env.APP_ROOT ?? process.cwd());
 const dataFile = path.join(root, "data", "portfolio.json");
 const assetsDir = path.join(root, "assets");
 
@@ -89,7 +79,13 @@ function requireAdmin(req: express.Request, res: express.Response, next: express
 }
 
 app.get("/health", (_req, res) => {
-  res.json({ service: "api", status: "ok" });
+  res.json({
+    service: "api",
+    status: "ok",
+    storage: useSupabase ? "supabase" : "file",
+    documentId: useSupabase ? documentId : undefined,
+    dataFile: useSupabase ? undefined : dataFile
+  });
 });
 
 app.get("/api/portfolio", async (_req, res, next) => {
@@ -115,6 +111,7 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   res.status(500).json({ error: message });
 });
 
-app.listen(port, () => {
+app.listen(port, "0.0.0.0", () => {
   console.log(`api listening on http://localhost:${port}`);
+  console.log(`storage: ${useSupabase ? `supabase (${documentId})` : `file (${dataFile})`}`);
 });

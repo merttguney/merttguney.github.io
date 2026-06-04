@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: services/api/Dockerfile
     environment:
+      APP_ROOT: /app
       API_PORT: 4000
       ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
       PORTFOLIO_DOCUMENT_ID: ${PORTFOLIO_DOCUMENT_ID:-main}

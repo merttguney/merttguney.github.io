@@ -6,16 +6,17 @@
   "scripts": {
     "dev": "concurrently -n web,api -c cyan,green \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "vite --host 0.0.0.0 --port 5173 --config apps/web/vite.config.ts",
-    "dev:api": "tsx watch services/api/src/index.ts",
+    "dev:api": "APP_ROOT=. tsx watch services/api/src/index.ts",
     "build": "npm run build:web && npm run build:services",
     "build:web": "vite build --config apps/web/vite.config.ts",
+    "build:pages": "VITE_BASE=/ vite build --config apps/web/vite.config.ts",
     "build:services": "tsc -p tsconfig.services.json",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.services.json --noEmit",
-    "start:api": "node dist/services/api/src/index.js"
+    "start:api": "APP_ROOT=. node dist/services/api/src/index.js"
   },
   "dependencies": {
-    "@mantine/core": "^8.0.0",
     "@supabase/supabase-js": "^2.49.8",
+    "@mantine/core": "^8.0.0",
     "@tabler/icons-react": "^3.31.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
