@@ -1,25 +1,44 @@
 import cors from "cors";
 import express from "express";
 import { createClient } from "@supabase/supabase-js";
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Portfolio } from "./schema.js";
-import { portfolioSchema } from "./schema.js";
+import type { Portfolio } from "../../../packages/shared/src/schema.js";
+import { portfolioSchema } from "../../../packages/shared/src/schema.js";
 
 const app = express();
-const port = Number(process.env.CONTENT_SERVICE_PORT ?? 4100);
+const port = Number(process.env.API_PORT ?? 4000);
 const adminToken = process.env.ADMIN_TOKEN ?? "dev-admin-token";
 const documentId = process.env.PORTFOLIO_DOCUMENT_ID ?? "main";
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const supabase =
   supabaseUrl && supabaseServiceKey ? createClient(supabaseUrl, supabaseServiceKey) : null;
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+function resolveRoot() {
+  if (process.env.APP_ROOT) {
+    return path.resolve(process.env.APP_ROOT);
+  }
+
+  let current = path.dirname(fileURLToPath(import.meta.url));
+  while (current !== path.dirname(current)) {
+    if (existsSync(path.join(current, "package.json")) && existsSync(path.join(current, "data", "portfolio.json"))) {
+      return current;
+    }
+    current = path.dirname(current);
+  }
+
+  throw new Error("Could not resolve repository root");
+}
+
+const root = resolveRoot();
 const dataFile = path.join(root, "data", "portfolio.json");
+const assetsDir = path.join(root, "assets");
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
+app.use("/assets", express.static(assetsDir));
 
 async function readPortfolio() {
   if (supabase) {
@@ -70,10 +89,10 @@ function requireAdmin(req: express.Request, res: express.Response, next: express
 }
 
 app.get("/health", (_req, res) => {
-  res.json({ service: "content-service", status: "ok" });
+  res.json({ service: "api", status: "ok" });
 });
 
-app.get("/portfolio", async (_req, res, next) => {
+app.get("/api/portfolio", async (_req, res, next) => {
   try {
     res.json(await readPortfolio());
   } catch (error) {
@@ -81,7 +100,7 @@ app.get("/portfolio", async (_req, res, next) => {
   }
 });
 
-app.put("/portfolio", requireAdmin, async (req, res, next) => {
+app.put("/api/portfolio", requireAdmin, async (req, res, next) => {
   try {
     const portfolio = portfolioSchema.parse(req.body);
     await writePortfolio(portfolio);
@@ -97,5 +116,5 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
 });
 
 app.listen(port, () => {
-  console.log(`content-service listening on http://localhost:${port}`);
+  console.log(`api listening on http://localhost:${port}`);
 });

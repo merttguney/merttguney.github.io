@@ -42,4 +42,8 @@ export const portfolioSchema = z.object({
   skills: z.array(skillSchema)
 });
 
+export type Metric = z.infer<typeof metricSchema>;
+export type Project = z.infer<typeof projectSchema>;
+export type Experience = z.infer<typeof experienceSchema>;
+export type Skill = z.infer<typeof skillSchema>;
 export type Portfolio = z.infer<typeof portfolioSchema>;

@@ -1,40 +1,27 @@
 services:
-  content-service:
+  api:
     build:
       context: .
-      dockerfile: services/content-service/Dockerfile
+      dockerfile: services/api/Dockerfile
     environment:
-      CONTENT_SERVICE_PORT: 4100
+      API_PORT: 4000
       ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
       PORTFOLIO_DOCUMENT_ID: ${PORTFOLIO_DOCUMENT_ID:-main}
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
     volumes:
       - ./data:/app/data
-    ports:
-      - "${CONTENT_SERVICE_HOST_PORT:-4100}:4100"
-
-  api-gateway:
-    build:
-      context: .
-      dockerfile: services/api-gateway/Dockerfile
-    depends_on:
-      - content-service
-    environment:
-      API_GATEWAY_PORT: 4000
-      CONTENT_SERVICE_URL: http://content-service:4100
-    volumes:
       - ./assets:/app/assets:ro
     ports:
-      - "${API_GATEWAY_HOST_PORT:-4000}:4000"
+      - "${API_HOST_PORT:-4000}:4000"
 
   web:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        VITE_ADMIN_TOKEN: ${ADMIN_TOKEN:-dev-admin-token}
     depends_on:
-      - api-gateway
-    environment:
-      VITE_API_PROXY_TARGET: http://api-gateway:4000
+      - api
     ports:
-      - "${WEB_HOST_PORT:-5173}:5173"
+      - "${WEB_HOST_PORT:-8080}:80"

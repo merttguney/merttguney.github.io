@@ -1,19 +1,20 @@
 # Portfolio Website
 
-Node.js + TypeScript servisleri ve React admin paneli olan kisisel portfolyo uygulamasi.
+Kişisel portfolyo sitesi: React arayüz, canlı admin paneli ve tek Node.js API.
 
 ## Mimari
 
 - `apps/web`: React, Vite ve Mantine UI ile public portfolyo ve admin panel.
-- `services/api-gateway`: Frontend'in konustugu Node.js gateway.
-- `services/content-service`: Portfolyo icerigini okuyan ve admin token ile guncelleyen servis.
-- `data/portfolio.json`: Varsayilan icerik kaynagi.
-- `assets/Mert-Guney-CV.pdf`: CV goruntuleme ve indirme dosyasi.
+- `services/api`: Portfolyo içeriği, statik `assets/` ve admin token doğrulaması.
+- `packages/shared`: Zod şeması ve paylaşılan TypeScript tipleri.
+- `data/portfolio.json`: Varsayılan içerik kaynağı (Supabase yokken).
+- `assets/Mert-Guney-CV.pdf`: CV görüntüleme ve indirme dosyası.
 
 ## Kurulum
 
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
 
@@ -21,44 +22,43 @@ Uygulama adresleri:
 
 - Public site: `http://localhost:5173`
 - Admin panel: `http://localhost:5173/admin`
-- API gateway: `http://localhost:4000`
-- Content service: `http://localhost:4100`
+- API: `http://localhost:4000`
 
-Admin panelde kaydetme icin varsayilan token:
+Admin panelde kaydetme için varsayılan token:
 
 ```text
 dev-admin-token
 ```
 
-Canli ortamda `ADMIN_TOKEN` ortam degiskeni ile degistir.
+Canlı ortamda `ADMIN_TOKEN` ve `VITE_ADMIN_TOKEN` ortam değişkenlerini aynı güvenli değerle ayarla.
 
-## Docker ile Calistirma
+## Docker ile çalıştırma
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Docker Compose uc servisi ayaga kaldirir:
+Docker Compose iki servis ayaga kaldirir:
 
-- `web`: React + Mantine admin/public arayuz.
-- `api-gateway`: Frontend icin tek API giris noktasi.
-- `content-service`: Icerik okuma/yazma servisi.
+- `web`: Production build + nginx (`http://localhost:8080`)
+- `api`: Derlenmiş Node.js API (`http://localhost:4000`)
 
-Eger host makinede port cakismasi varsa `.env` icindeki su degerleri degistir:
+Nginx, `/api` ve `/assets` isteklerini `api` servisine yönlendirir.
+
+Port çakışması varsa `.env` içinde:
 
 ```text
-WEB_HOST_PORT=5173
-API_GATEWAY_HOST_PORT=4000
-CONTENT_SERVICE_HOST_PORT=4100
+WEB_HOST_PORT=8080
+API_HOST_PORT=4000
 ```
 
 ## Supabase
 
-Supabase kullanmak icin `supabase/schema.sql` dosyasini Supabase SQL editorunde calistir.
-Baslangic verisi icin `supabase/seed.sql` dosyasini da calistirabilirsin.
+Supabase kullanmak için `supabase/schema.sql` dosyasını Supabase SQL editöründe çalıştır.
+Başlangıç verisi için `supabase/seed.sql` dosyasını çalıştır; bu dosya `data/portfolio.json` ile senkron tutulur.
 
-Sonra `.env` icine sunlari gir:
+Sonra `.env` içine:
 
 ```text
 SUPABASE_URL=https://...
@@ -66,5 +66,4 @@ SUPABASE_SERVICE_ROLE_KEY=...
 ADMIN_TOKEN=uzun-guvenli-token
 ```
 
-`SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` bos kalirsa servis `data/portfolio.json`
-dosyasini kullanir. Bu sayede Supabase kurmadan da lokal gelistirme yapabilirsin.
+`SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` boş kalırsa API `data/portfolio.json` dosyasını kullanır.

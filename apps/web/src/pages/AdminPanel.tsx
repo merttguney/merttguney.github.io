@@ -29,7 +29,7 @@ type Props = {
 
 export function AdminPanel({ portfolio, onSaved }: Props) {
   const [draft, setDraft] = useState<Portfolio>(portfolio);
-  const [token, setToken] = useState("dev-admin-token");
+  const [token, setToken] = useState(import.meta.env.VITE_ADMIN_TOKEN ?? "dev-admin-token");
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -56,8 +56,8 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
       <Container size="xl" py="xl">
         <Group justify="space-between" align="flex-start" mb="xl">
           <Stack gap={6}>
-            <Badge color="lime" variant="light">
-              Admin Studio
+            <Badge color="gray" variant="outline">
+              Admin
             </Badge>
             <Title order={1}>Portfolio içerik editörü</Title>
             <Text c="gray.4">
@@ -66,7 +66,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
           </Stack>
           <Group align="flex-end">
             <PasswordInput label="Admin token" value={token} onChange={(event) => setToken(event.currentTarget.value)} />
-            <Button leftSection={<IconDeviceFloppy size={18} />} loading={saving} color="lime" onClick={handleSave}>
+            <Button leftSection={<IconDeviceFloppy size={18} />} loading={saving} color="gray" onClick={handleSave}>
               Kaydet
             </Button>
             <Button component="a" href="/" variant="outline">
@@ -76,7 +76,7 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
         </Group>
 
         {message ? (
-          <Alert mb="lg" color={message.includes("Kaydedildi") ? "lime" : "red"}>
+          <Alert mb="lg" color={message.includes("Kaydedildi") ? "gray" : "red"}>
             {message}
           </Alert>
         ) : null}
@@ -109,40 +109,40 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
           <Tabs.Panel value="projects" pt="lg">
             <EditableList
               items={draft.projects}
+              getKey={(project, index) => `${project.title}-${project.year}-${index}`}
               createItem={() => ({ title: "Yeni Proje", type: "Web App", year: "2026", description: "Proje açıklaması", tags: ["React"] })}
               onChange={(projects) => setDraft({ ...draft, projects })}
-              render={(project, index, update) => (
-                <ProjectEditor project={project} index={index} update={update} />
-              )}
+              render={(project, update) => <ProjectEditor project={project} update={update} />}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="experience" pt="lg">
             <EditableList
               items={draft.experience}
+              getKey={(experience, index) => `${experience.period}-${experience.title}-${index}`}
               createItem={() => ({ period: "2026", title: "Yeni Deneyim", description: "Deneyim açıklaması" })}
               onChange={(experience) => setDraft({ ...draft, experience })}
-              render={(experience, index, update) => (
-                <ExperienceEditor experience={experience} index={index} update={update} />
-              )}
+              render={(experience, update) => <ExperienceEditor experience={experience} update={update} />}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="skills" pt="lg">
             <EditableList
               items={draft.skills}
+              getKey={(skill, index) => `${skill.group}-${index}`}
               createItem={() => ({ group: "Yeni Grup", items: ["Yeni yetenek"] })}
               onChange={(skills) => setDraft({ ...draft, skills })}
-              render={(skill, index, update) => <SkillEditor skill={skill} index={index} update={update} />}
+              render={(skill, update) => <SkillEditor skill={skill} update={update} />}
             />
           </Tabs.Panel>
 
           <Tabs.Panel value="metrics" pt="lg">
             <EditableList
               items={draft.metrics}
+              getKey={(metric, index) => `${metric.label}-${index}`}
               createItem={() => ({ label: "Yeni metrik", value: "1+" })}
               onChange={(metrics) => setDraft({ ...draft, metrics })}
-              render={(metric, index, update) => <MetricEditor metric={metric} index={index} update={update} />}
+              render={(metric, update) => <MetricEditor metric={metric} update={update} />}
             />
           </Tabs.Panel>
         </Tabs>
@@ -157,31 +157,33 @@ export function AdminPanel({ portfolio, onSaved }: Props) {
 
 function EditableList<T>({
   items,
+  getKey,
   createItem,
   onChange,
   render
 }: {
   items: T[];
+  getKey: (item: T, index: number) => string;
   createItem: () => T;
   onChange: (items: T[]) => void;
-  render: (item: T, index: number, update: (item: T) => void) => React.ReactNode;
+  render: (item: T, update: (item: T) => void) => React.ReactNode;
 }) {
   return (
     <Stack>
       <Group justify="flex-end">
-        <Button leftSection={<IconPlus size={18} />} color="lime" onClick={() => onChange([...items, createItem()])}>
+        <Button leftSection={<IconPlus size={18} />} color="gray" variant="light" onClick={() => onChange([...items, createItem()])}>
           Ekle
         </Button>
       </Group>
       {items.map((item, index) => (
-        <Card key={index} className="editor-card">
+        <Card key={getKey(item, index)} className="editor-card">
           <Group justify="space-between" mb="md">
             <Text fw={900}>Kayıt {index + 1}</Text>
             <ActionIcon color="red" variant="light" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}>
               <IconTrash size={18} />
             </ActionIcon>
           </Group>
-          {render(item, index, (nextItem) => {
+          {render(item, (nextItem) => {
             onChange(items.map((current, itemIndex) => (itemIndex === index ? nextItem : current)));
           })}
         </Card>
@@ -190,7 +192,7 @@ function EditableList<T>({
   );
 }
 
-function ProjectEditor({ project, update }: { project: Project; index: number; update: (project: Project) => void }) {
+function ProjectEditor({ project, update }: { project: Project; update: (project: Project) => void }) {
   return (
     <Stack>
       <SimpleGrid cols={{ base: 1, md: 3 }}>
@@ -204,7 +206,7 @@ function ProjectEditor({ project, update }: { project: Project; index: number; u
   );
 }
 
-function ExperienceEditor({ experience, update }: { experience: Experience; index: number; update: (experience: Experience) => void }) {
+function ExperienceEditor({ experience, update }: { experience: Experience; update: (experience: Experience) => void }) {
   return (
     <Stack>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
@@ -216,7 +218,7 @@ function ExperienceEditor({ experience, update }: { experience: Experience; inde
   );
 }
 
-function SkillEditor({ skill, update }: { skill: Skill; index: number; update: (skill: Skill) => void }) {
+function SkillEditor({ skill, update }: { skill: Skill; update: (skill: Skill) => void }) {
   return (
     <SimpleGrid cols={{ base: 1, md: 2 }}>
       <TextInput label="Grup" value={skill.group} onChange={(e) => update({ ...skill, group: e.currentTarget.value })} />
@@ -225,7 +227,7 @@ function SkillEditor({ skill, update }: { skill: Skill; index: number; update: (
   );
 }
 
-function MetricEditor({ metric, update }: { metric: Metric; index: number; update: (metric: Metric) => void }) {
+function MetricEditor({ metric, update }: { metric: Metric; update: (metric: Metric) => void }) {
   return (
     <SimpleGrid cols={{ base: 1, md: 2 }}>
       <TextInput label="Değer" value={metric.value} onChange={(e) => update({ ...metric, value: e.currentTarget.value })} />

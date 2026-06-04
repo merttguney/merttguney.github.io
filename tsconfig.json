@@ -14,7 +14,11 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": ["packages/shared/src/*"]
+    }
   },
-  "include": ["apps/web/src", "services/**/*.ts"]
+  "include": ["apps/web/src", "packages/shared/src"]
 }

@@ -12,5 +12,5 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
   },
-  "include": ["services/**/*.ts"]
+  "include": ["services/**/*.ts", "packages/shared/**/*.ts"]
 }
