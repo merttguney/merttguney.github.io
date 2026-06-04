@@ -1,0 +1,235 @@
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Container,
+  Group,
+  PasswordInput,
+  SimpleGrid,
+  Stack,
+  Tabs,
+  TagsInput,
+  Text,
+  TextInput,
+  Textarea,
+  Title
+} from "@mantine/core";
+import { IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
+import { useMemo, useState } from "react";
+import { savePortfolio } from "../lib/api";
+import type { Experience, Metric, Portfolio, Project, Skill } from "../types";
+
+type Props = {
+  portfolio: Portfolio;
+  onSaved: (portfolio: Portfolio) => void;
+};
+
+export function AdminPanel({ portfolio, onSaved }: Props) {
+  const [draft, setDraft] = useState<Portfolio>(portfolio);
+  const [token, setToken] = useState("dev-admin-token");
+  const [message, setMessage] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const projectCount = useMemo(() => draft.projects.length, [draft.projects.length]);
+
+  async function handleSave() {
+    setSaving(true);
+    setMessage(null);
+
+    try {
+      const saved = await savePortfolio(draft, token);
+      setDraft(saved);
+      onSaved(saved);
+      setMessage("Kaydedildi. Public site bu içerikle güncellendi.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Kaydetme başarısız.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Box className="admin-shell">
+      <Container size="xl" py="xl">
+        <Group justify="space-between" align="flex-start" mb="xl">
+          <Stack gap={6}>
+            <Badge color="lime" variant="light">
+              Admin Studio
+            </Badge>
+            <Title order={1}>Portfolio içerik editörü</Title>
+            <Text c="gray.4">
+              Metinleri, projeleri, deneyimi ve yetenekleri tek panelden düzenle.
+            </Text>
+          </Stack>
+          <Group align="flex-end">
+            <PasswordInput label="Admin token" value={token} onChange={(event) => setToken(event.currentTarget.value)} />
+            <Button leftSection={<IconDeviceFloppy size={18} />} loading={saving} color="lime" onClick={handleSave}>
+              Kaydet
+            </Button>
+            <Button component="a" href="/" variant="outline">
+              Siteyi Aç
+            </Button>
+          </Group>
+        </Group>
+
+        {message ? (
+          <Alert mb="lg" color={message.includes("Kaydedildi") ? "lime" : "red"}>
+            {message}
+          </Alert>
+        ) : null}
+
+        <Tabs defaultValue="profile" className="admin-tabs">
+          <Tabs.List>
+            <Tabs.Tab value="profile">Profil</Tabs.Tab>
+            <Tabs.Tab value="projects">Projeler ({projectCount})</Tabs.Tab>
+            <Tabs.Tab value="experience">Deneyim</Tabs.Tab>
+            <Tabs.Tab value="skills">Yetenekler</Tabs.Tab>
+            <Tabs.Tab value="metrics">Metrikler</Tabs.Tab>
+          </Tabs.List>
+
+          <Tabs.Panel value="profile" pt="lg">
+            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+              <TextInput label="Ad soyad" value={draft.profile.name} onChange={(e) => updateProfile("name", e.currentTarget.value)} />
+              <TextInput label="Rol" value={draft.profile.role} onChange={(e) => updateProfile("role", e.currentTarget.value)} />
+              <TextInput label="E-posta" value={draft.profile.email} onChange={(e) => updateProfile("email", e.currentTarget.value)} />
+              <TextInput label="CV URL" value={draft.profile.cvUrl} onChange={(e) => updateProfile("cvUrl", e.currentTarget.value)} />
+              <TextInput label="LinkedIn" value={draft.profile.linkedin} onChange={(e) => updateProfile("linkedin", e.currentTarget.value)} />
+              <TextInput label="GitHub" value={draft.profile.github} onChange={(e) => updateProfile("github", e.currentTarget.value)} />
+            </SimpleGrid>
+            <Stack mt="md">
+              <Textarea autosize minRows={2} label="Hero başlığı" value={draft.profile.tagline} onChange={(e) => updateProfile("tagline", e.currentTarget.value)} />
+              <Textarea autosize minRows={3} label="Hero özeti" value={draft.profile.summary} onChange={(e) => updateProfile("summary", e.currentTarget.value)} />
+              <Textarea autosize minRows={4} label="Profil metni" value={draft.profile.about} onChange={(e) => updateProfile("about", e.currentTarget.value)} />
+            </Stack>
+          </Tabs.Panel>
+
+          <Tabs.Panel value="projects" pt="lg">
+            <EditableList
+              items={draft.projects}
+              createItem={() => ({ title: "Yeni Proje", type: "Web App", year: "2026", description: "Proje açıklaması", tags: ["React"] })}
+              onChange={(projects) => setDraft({ ...draft, projects })}
+              render={(project, index, update) => (
+                <ProjectEditor project={project} index={index} update={update} />
+              )}
+            />
+          </Tabs.Panel>
+
+          <Tabs.Panel value="experience" pt="lg">
+            <EditableList
+              items={draft.experience}
+              createItem={() => ({ period: "2026", title: "Yeni Deneyim", description: "Deneyim açıklaması" })}
+              onChange={(experience) => setDraft({ ...draft, experience })}
+              render={(experience, index, update) => (
+                <ExperienceEditor experience={experience} index={index} update={update} />
+              )}
+            />
+          </Tabs.Panel>
+
+          <Tabs.Panel value="skills" pt="lg">
+            <EditableList
+              items={draft.skills}
+              createItem={() => ({ group: "Yeni Grup", items: ["Yeni yetenek"] })}
+              onChange={(skills) => setDraft({ ...draft, skills })}
+              render={(skill, index, update) => <SkillEditor skill={skill} index={index} update={update} />}
+            />
+          </Tabs.Panel>
+
+          <Tabs.Panel value="metrics" pt="lg">
+            <EditableList
+              items={draft.metrics}
+              createItem={() => ({ label: "Yeni metrik", value: "1+" })}
+              onChange={(metrics) => setDraft({ ...draft, metrics })}
+              render={(metric, index, update) => <MetricEditor metric={metric} index={index} update={update} />}
+            />
+          </Tabs.Panel>
+        </Tabs>
+      </Container>
+    </Box>
+  );
+
+  function updateProfile<Key extends keyof Portfolio["profile"]>(key: Key, value: Portfolio["profile"][Key]) {
+    setDraft({ ...draft, profile: { ...draft.profile, [key]: value } });
+  }
+}
+
+function EditableList<T>({
+  items,
+  createItem,
+  onChange,
+  render
+}: {
+  items: T[];
+  createItem: () => T;
+  onChange: (items: T[]) => void;
+  render: (item: T, index: number, update: (item: T) => void) => React.ReactNode;
+}) {
+  return (
+    <Stack>
+      <Group justify="flex-end">
+        <Button leftSection={<IconPlus size={18} />} color="lime" onClick={() => onChange([...items, createItem()])}>
+          Ekle
+        </Button>
+      </Group>
+      {items.map((item, index) => (
+        <Card key={index} className="editor-card">
+          <Group justify="space-between" mb="md">
+            <Text fw={900}>Kayıt {index + 1}</Text>
+            <ActionIcon color="red" variant="light" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}>
+              <IconTrash size={18} />
+            </ActionIcon>
+          </Group>
+          {render(item, index, (nextItem) => {
+            onChange(items.map((current, itemIndex) => (itemIndex === index ? nextItem : current)));
+          })}
+        </Card>
+      ))}
+    </Stack>
+  );
+}
+
+function ProjectEditor({ project, update }: { project: Project; index: number; update: (project: Project) => void }) {
+  return (
+    <Stack>
+      <SimpleGrid cols={{ base: 1, md: 3 }}>
+        <TextInput label="Başlık" value={project.title} onChange={(e) => update({ ...project, title: e.currentTarget.value })} />
+        <TextInput label="Tip" value={project.type} onChange={(e) => update({ ...project, type: e.currentTarget.value })} />
+        <TextInput label="Yıl" value={project.year} onChange={(e) => update({ ...project, year: e.currentTarget.value })} />
+      </SimpleGrid>
+      <Textarea autosize minRows={3} label="Açıklama" value={project.description} onChange={(e) => update({ ...project, description: e.currentTarget.value })} />
+      <TagsInput label="Etiketler" value={project.tags} onChange={(tags) => update({ ...project, tags })} />
+    </Stack>
+  );
+}
+
+function ExperienceEditor({ experience, update }: { experience: Experience; index: number; update: (experience: Experience) => void }) {
+  return (
+    <Stack>
+      <SimpleGrid cols={{ base: 1, md: 2 }}>
+        <TextInput label="Dönem" value={experience.period} onChange={(e) => update({ ...experience, period: e.currentTarget.value })} />
+        <TextInput label="Başlık" value={experience.title} onChange={(e) => update({ ...experience, title: e.currentTarget.value })} />
+      </SimpleGrid>
+      <Textarea autosize minRows={3} label="Açıklama" value={experience.description} onChange={(e) => update({ ...experience, description: e.currentTarget.value })} />
+    </Stack>
+  );
+}
+
+function SkillEditor({ skill, update }: { skill: Skill; index: number; update: (skill: Skill) => void }) {
+  return (
+    <SimpleGrid cols={{ base: 1, md: 2 }}>
+      <TextInput label="Grup" value={skill.group} onChange={(e) => update({ ...skill, group: e.currentTarget.value })} />
+      <TagsInput label="Yetenekler" value={skill.items} onChange={(items) => update({ ...skill, items })} />
+    </SimpleGrid>
+  );
+}
+
+function MetricEditor({ metric, update }: { metric: Metric; index: number; update: (metric: Metric) => void }) {
+  return (
+    <SimpleGrid cols={{ base: 1, md: 2 }}>
+      <TextInput label="Değer" value={metric.value} onChange={(e) => update({ ...metric, value: e.currentTarget.value })} />
+      <TextInput label="Etiket" value={metric.label} onChange={(e) => update({ ...metric, label: e.currentTarget.value })} />
+    </SimpleGrid>
+  );
+}
