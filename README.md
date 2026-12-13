@@ -1,6 +1,10 @@
-# Portfolio Website
+# Mert Güney — Portfolio
 
-**Mert Güney** — editorial portfolio + React admin CMS.
+**Live site: [merttguney.github.io](https://merttguney.github.io)**
+
+AI Engineer Intern · AI agents, MCP, RAG · [LinkedIn](https://www.linkedin.com/in/merttguney/) · [GitHub](https://github.com/merttguney)
+
+Source for my personal portfolio (static bilingual TR/EN site built with Vite), plus an optional React admin CMS.
 
 ## Architecture
 
