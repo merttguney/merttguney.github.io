@@ -90,7 +90,7 @@ export function render(nextLang) {
     C.skills
       .map(
         (s) =>
-          `<div class="skill"><p>${esc(t(s.g))}</p><ul class="chips">${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`
+          `<div class="skill"><p>${esc(t(s.g))}</p><ul class="chips">${s.items.map((i) => `<li>${esc(t(i))}</li>`).join("")}</ul></div>`
       )
       .join("")
   );

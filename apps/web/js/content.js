@@ -218,7 +218,20 @@ export const skills = [
   { g: { tr: "Backend", en: "Backend" }, items: ["Python", "FastAPI", "C#", ".NET Core", "ASP.NET Core", "Web API", "EF Core", "Node.js"] },
   { g: { tr: "Frontend", en: "Frontend" }, items: ["TypeScript", "Next.js", "React", "MVC"] },
   { g: { tr: "Veri", en: "Data" }, items: ["SQL", "PostgreSQL", "MongoDB", "Supabase", "ElasticSearch", "LINQ"] },
-  { g: { tr: "ML", en: "ML" }, items: ["Pandas", "NumPy", "Scikit-learn", "TensorFlow", "Keras"] },
+  {
+    g: { tr: "Veri analizi & ML", en: "Data analysis & ML" },
+    items: [
+      { tr: "Veri analizi ve raporlama", en: "Data analysis & reporting" },
+      { tr: "İçgörü çıkarma", en: "Turning data into insights" },
+      "Pandas",
+      "NumPy",
+      "Matplotlib",
+      "Seaborn",
+      "Scikit-learn",
+      "TensorFlow",
+      "Keras"
+    ]
+  },
   { g: { tr: "Altyapı & araçlar", en: "Infra & tools" }, items: ["Docker", "Azure Functions", "RabbitMQ", "Git / GitHub", "Postman", "Swagger"] }
 ];
 
