@@ -139,7 +139,7 @@ export const projects = [
   {
     badge: { tr: "Canlıda", en: "Live" },
     org: "Newtech Teknoloji",
-    title: { tr: "Sipariş kârlılık yönetim sistemi", en: "Order profitability management system" },
+    title: { tr: "Newtech DMO Kârlılık Yönetim Sistemi", en: "Newtech DMO Profitability Management System" },
     desc: {
       tr: "Bir BT distribütörü için sipariş Excel'lerini içe aktaran, satırları ürünlerle eşleştiren ve her siparişin kârlılığını raporlayan web uygulaması. Şirket aktif olarak kullanıyor.",
       en: "A web app for an IT distributor that imports order Excel files, matches lines to products and reports each order's profitability. In active use."
