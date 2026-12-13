@@ -1,110 +1,245 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Loading portfolio…" />
-    <title>Portfolio</title>
+    <title>Mert Güney — AI Engineer</title>
+    <meta
+      name="description"
+      content="Mert Güney — AI Engineer. Text-to-SQL, RAG ve agentic sistemler; sıfırdan yazılmış sinir ağları."
+    />
+    <meta property="og:title" content="Mert Güney — AI Engineer" />
+    <meta
+      property="og:description"
+      content="Text-to-SQL, RAG and agentic systems — grounded in neural networks written from scratch."
+    />
+    <meta name="theme-color" content="#f3efe7" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("mg-theme");
+          if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = t;
+          var l = localStorage.getItem("mg-lang");
+          if (l) document.documentElement.lang = l;
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..700&family=Fraunces:ital,opsz,wght@1,9..144,300..500&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/css/styles.css" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="progress" aria-hidden="true"><span></span></div>
+    <canvas class="net-bg" aria-hidden="true"></canvas>
     <div class="grain" aria-hidden="true"></div>
-    <div class="cursor" aria-hidden="true"></div>
-    <div class="cursor-ring" aria-hidden="true"></div>
 
-    <p class="load-error" data-load-error hidden></p>
-    <p class="load-screen" aria-live="polite" hidden>Loading…</p>
-
-    <div data-portfolio-shell>
-      <header class="site-header">
-        <a class="site-logo" href="#" data-site-logo>MG</a>
-        <nav class="site-nav" aria-label="Primary">
-          <a href="#about">About</a>
-          <a href="#experience">Experience</a>
-          <a href="#projects">Projects</a>
-          <a href="#skills">Skills</a>
-          <a href="#contact">Contact</a>
+    <header class="nav" data-nav>
+      <div class="nav__inner wrap">
+        <a class="brand" href="#top" aria-label="Mert Güney">
+          <span class="brand__mark" aria-hidden="true">mg<i></i></span>
+          <span class="brand__name">Mert Güney</span>
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <a href="#about" data-i18n="nav.about"></a>
+          <a href="#approach" data-i18n="nav.approach"></a>
+          <a href="#work" data-i18n="nav.work"></a>
+          <a href="#lab" data-i18n="nav.lab"></a>
+          <a href="#experience" data-i18n="nav.experience"></a>
+          <a href="#contact" data-i18n="nav.contact"></a>
         </nav>
-        <div class="header-actions">
-          <a class="cv-tag" data-cv-link href="assets/Mert-Guney-CV.pdf" download="Mert-Guney-CV.pdf">Download CV</a>
+        <div class="nav__tools">
+          <div class="seg" role="group" aria-label="Language">
+            <button type="button" data-lang-btn="tr">TR</button>
+            <button type="button" data-lang-btn="en">EN</button>
+          </div>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+          </button>
+          <button class="icon-btn nav__menu" type="button" data-menu-toggle aria-label="Menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+          </button>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <main>
-        <section class="hero" id="top" aria-labelledby="hero-title">
-          <div class="hero-content">
-            <p class="hero-eyebrow reveal" style="--delay: 0.1s" data-hero-eyebrow></p>
-            <h1 id="hero-title" class="hero-title reveal" style="--delay: 0.2s" data-hero-title></h1>
-            <p class="hero-lead reveal" style="--delay: 0.35s" data-hero-lead></p>
-            <div class="hero-meta reveal" style="--delay: 0.5s">
-              <span class="hero-name" data-hero-name></span>
-              <span class="hero-divider" aria-hidden="true"></span>
-              <span class="hero-role" data-hero-role></span>
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero wrap" id="top">
+        <p class="pill reveal">
+          <span class="pill__dot" aria-hidden="true"></span>
+          <span data-bind="status"></span>
+        </p>
+        <h1 class="hero__title reveal" data-bind="headline"></h1>
+        <div class="hero__foot">
+          <div class="hero__left reveal">
+            <p class="hero__lead" data-bind="lead"></p>
+            <div class="hero__ctas">
+              <a class="btn btn--solid" href="#work">
+                <span data-i18n="ctaWork"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+              <a class="btn btn--ghost" data-cv-link download>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+                <span data-i18n="ctaCv"></span>
+              </a>
             </div>
           </div>
-          <div class="metric-row reveal" style="--delay: 0.58s" data-metrics></div>
-          <a class="scroll-cta reveal" href="#about" style="--delay: 0.65s">
-            <span>Scroll</span>
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M10 3v14M4 11l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </a>
-        </section>
+          <dl class="specs reveal" data-bind="specs"></dl>
+        </div>
+        <a class="scroll-cue" href="#about" aria-hidden="true"><span data-i18n="scroll"></span><i></i></a>
+      </section>
 
-        <section class="section about" id="about" aria-labelledby="about-title">
-          <div class="section-label reveal-on-scroll">01 — About</div>
-          <div class="about-grid">
-            <div class="about-photo reveal-on-scroll">
-              <div class="photo-ring">
-                <span class="photo-initials" data-photo-initials>MG</span>
+      <div class="ticker" aria-hidden="true"><div class="ticker__track" data-bind="ticker"></div></div>
+
+      <!-- ABOUT -->
+      <section class="section wrap" id="about">
+        <div class="about">
+          <figure class="portrait reveal">
+            <canvas class="portrait__canvas" width="480" height="600" aria-hidden="true"></canvas>
+            <figcaption class="portrait__badge"><span class="pill__dot"></span><span data-bind="portraitCaption"></span></figcaption>
+            <div class="portrait__meta"><span>Mert Güney</span><span>AI Engineer</span></div>
+          </figure>
+          <div class="about__text">
+            <p class="eyebrow reveal"><b>01</b><i></i><span data-i18n="sec.about"></span></p>
+            <h2 class="about__heading reveal" data-bind="aboutHeading"></h2>
+            <div class="about__body reveal" data-bind="aboutBody"></div>
+            <ul class="facts reveal" data-bind="facts"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPROACH -->
+      <section class="section wrap" id="approach">
+        <p class="eyebrow reveal"><b>02</b><i></i><span data-i18n="sec.approach"></span></p>
+        <h2 class="h2 reveal" data-heading="approach"></h2>
+        <p class="sub reveal" data-bind="approachIntro"></p>
+        <ol class="steps reveal" data-bind="steps"></ol>
+        <div class="principles reveal" data-bind="principles"></div>
+      </section>
+
+      <!-- WORK -->
+      <section class="section wrap" id="work">
+        <p class="eyebrow reveal"><b>03</b><i></i><span data-i18n="sec.work"></span></p>
+        <h2 class="h2 reveal" data-heading="work"></h2>
+        <p class="sub reveal" data-i18n="workIntro"></p>
+        <div class="featured" data-bind="featured"></div>
+        <h3 class="h3 reveal" data-i18n="moreWork"></h3>
+        <div class="more reveal" data-bind="more"></div>
+      </section>
+
+      <!-- LAB -->
+      <section class="section wrap" id="lab">
+        <p class="eyebrow reveal"><b>04</b><i></i><span data-i18n="sec.lab"></span></p>
+        <h2 class="h2 reveal" data-heading="lab"></h2>
+        <p class="sub reveal" data-i18n="labIntro"></p>
+        <div class="lab">
+          <article class="lab__card reveal" id="conv">
+            <header class="lab__head">
+              <span class="lab__num">01</span>
+              <div>
+                <h3 data-i18n="lab.convT"></h3>
+                <p data-i18n="lab.convS"></p>
               </div>
-              <p class="photo-placeholder">[PLACEHOLDER: profile photo]</p>
+            </header>
+            <p class="lab__help" data-i18n="lab.convHelp"></p>
+            <div class="conv">
+              <div class="conv__col">
+                <div class="conv__label"><span data-i18n="lab.input"></span>
+                  <span class="conv__actions">
+                    <button type="button" class="chip-btn" data-conv-sample data-i18n="lab.sample"></button>
+                    <button type="button" class="chip-btn" data-conv-clear data-i18n="lab.clear"></button>
+                  </span>
+                </div>
+                <div class="grid grid--in" data-conv-in></div>
+              </div>
+              <div class="conv__col conv__mid">
+                <div class="conv__label" data-i18n="lab.kernel"></div>
+                <div class="kernel-select" data-conv-kernels role="radiogroup"></div>
+                <div class="kernel" data-conv-kernel></div>
+                <label class="toggle"><input type="checkbox" data-conv-relu checked /><span></span><b data-i18n="lab.relu"></b></label>
+                <p class="conv__formula" data-conv-formula>y = Σ x·w</p>
+              </div>
+              <div class="conv__col">
+                <div class="conv__label" data-i18n="lab.output"></div>
+                <div class="grid grid--out" data-conv-out></div>
+              </div>
             </div>
-            <div class="about-copy">
-              <h2 id="about-title" class="section-title reveal-on-scroll" data-about-heading></h2>
-              <div class="about-text reveal-on-scroll" data-about-text></div>
+          </article>
+
+          <article class="lab__card reveal" id="rrf">
+            <header class="lab__head">
+              <span class="lab__num">02</span>
+              <div>
+                <h3 data-i18n="lab.rrfT"></h3>
+                <p data-i18n="lab.rrfS"></p>
+              </div>
+            </header>
+            <p class="lab__help" data-i18n="lab.rrfHelp"></p>
+            <p class="rrf__query"><span data-i18n="lab.query"></span> <b data-i18n="lab.queryText"></b></p>
+            <div class="rrf">
+              <div class="rrf__col"><div class="conv__label" data-i18n="lab.semantic"></div><ol class="rank" data-rank="sem"></ol></div>
+              <div class="rrf__col"><div class="conv__label" data-i18n="lab.lexical"></div><ol class="rank" data-rank="lex"></ol></div>
+              <div class="rrf__col rrf__col--out">
+                <div class="conv__label"><span data-i18n="lab.fused"></span>
+                  <label class="kslider">k = <b data-rrf-kval>60</b><input type="range" min="1" max="100" value="60" data-rrf-k /></label>
+                </div>
+                <ol class="rank rank--fused" data-rank="fused"></ol>
+              </div>
             </div>
-          </div>
-        </section>
+          </article>
+        </div>
+      </section>
 
-        <section class="section experience" id="experience" aria-labelledby="experience-title">
-          <div class="section-label reveal-on-scroll">02 — Experience</div>
-          <h2 id="experience-title" class="section-title reveal-on-scroll">Where I've learned by building.</h2>
-          <ol class="timeline" data-experience></ol>
-        </section>
+      <!-- EXPERIENCE -->
+      <section class="section wrap" id="experience">
+        <p class="eyebrow reveal"><b>05</b><i></i><span data-i18n="sec.experience"></span></p>
+        <h2 class="h2 reveal" data-heading="experience"></h2>
+        <ol class="timeline" data-bind="experience"></ol>
+      </section>
 
-        <section class="section projects" id="projects" aria-labelledby="projects-title">
-          <div class="section-label reveal-on-scroll">03 — Projects</div>
-          <h2 id="projects-title" class="section-title reveal-on-scroll">Selected work.</h2>
-          <ul class="project-grid" data-projects></ul>
-        </section>
+      <!-- SKILLS -->
+      <section class="section wrap" id="skills">
+        <p class="eyebrow reveal"><b>06</b><i></i><span data-i18n="sec.skills"></span></p>
+        <h2 class="h2 reveal" data-heading="skills"></h2>
+        <div class="skills reveal">
+          <div class="skills__grid" data-bind="skills"></div>
+          <aside class="edu">
+            <p class="edu__label" data-i18n="educationT"></p>
+            <ul data-bind="education"></ul>
+            <div class="edu__hl" data-bind="highlight"></div>
+          </aside>
+        </div>
+      </section>
 
-        <section class="section skills" id="skills" aria-labelledby="skills-title">
-          <div class="section-label reveal-on-scroll">04 — Skills</div>
-          <h2 id="skills-title" class="section-title reveal-on-scroll">Tools I reach for.</h2>
-          <ul class="skills-grid" data-skills></ul>
-        </section>
+      <!-- CONTACT -->
+      <section class="section wrap contact" id="contact">
+        <p class="eyebrow reveal"><b>07</b><i></i><span data-i18n="sec.contact"></span></p>
+        <h2 class="h2 h2--xl reveal" data-heading="contact"></h2>
+        <p class="sub reveal" data-i18n="contactLead"></p>
+        <div class="contact__row reveal">
+          <a class="mail" data-bind="mail"></a>
+          <button class="btn btn--ghost btn--sm" type="button" data-copy-mail><span data-i18n="copy"></span></button>
+        </div>
+        <ul class="socials reveal">
+          <li><a data-bind="linkedin" target="_blank" rel="noopener">LinkedIn <span>↗</span></a></li>
+          <li><a data-bind="github" target="_blank" rel="noopener">GitHub <span>↗</span></a></li>
+          <li><a data-cv-link download>CV <span>↓</span></a></li>
+        </ul>
+      </section>
+    </main>
 
-        <section class="section contact" id="contact" aria-labelledby="contact-title">
-          <div class="section-label reveal-on-scroll">05 — Contact</div>
-          <h2 id="contact-title" class="section-title reveal-on-scroll">Let's build something.</h2>
-          <p class="contact-lead reveal-on-scroll" data-contact-lead></p>
-          <ul class="contact-links reveal-on-scroll" data-contact-links></ul>
-          <a class="cv-tag cv-tag--large reveal-on-scroll" data-cv-link href="assets/Mert-Guney-CV.pdf" download="Mert-Guney-CV.pdf">Download CV</a>
-        </section>
-      </main>
+    <footer class="footer wrap">
+      <span>© <span data-year></span> Mert Güney</span>
+      <span data-i18n="footer"></span>
+    </footer>
 
-      <footer class="site-footer">
-        <p>© <span id="year"></span> <span data-footer-name>Mert Güney</span> — Istanbul, Turkey.</p>
-      </footer>
-    </div>
-
-    <script src="/js/main.js" type="module"></script>
+    <script type="module" src="/js/main.js"></script>
   </body>
 </html>

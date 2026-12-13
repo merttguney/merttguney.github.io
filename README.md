@@ -13,6 +13,13 @@ Browser → Nginx (web) → Express API → Supabase (production)
 - **/admin** — Content editor
 - **API** — Portfolio CRUD + static `/assets`
 
+## Public site content
+
+The public page (`apps/web/index.html`) is a static, bilingual (TR/EN) site. All of its text lives in
+[`apps/web/js/content.js`](apps/web/js/content.js); every translatable field is `{ tr, en }`.
+Edit that file and push to `main` to update the site. The admin panel / API below still work,
+but they no longer drive the public page.
+
 ## GitHub Pages (static)
 
 Public site only (content is bundled from `data/portfolio.json`; no API/admin on Pages).
