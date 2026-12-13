@@ -279,6 +279,5 @@ export const ui = {
     en: "An internship, a collaboration or an AI need that has to be solved. A short note is enough."
   },
   copy: { tr: "Kopyala", en: "Copy" },
-  copied: { tr: "Kopyalandı", en: "Copied" },
-  footer: { tr: "Claude Code ile birlikte yapıldı.", en: "Built together with Claude Code." }
+  copied: { tr: "Kopyalandı", en: "Copied" }
 };
