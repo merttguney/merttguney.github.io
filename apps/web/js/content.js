@@ -381,7 +381,10 @@ export const skills = [
 ];
 
 export const ui = {
+  available: { tr: "Staj ve iş fırsatlarına açık", en: "Open to internships & roles" },
   nav: {
+    intro: { tr: "Giriş", en: "Intro" },
+    skills: { tr: "Beceriler", en: "Skills" },
     about: { tr: "Hakkımda", en: "About" },
     approach: { tr: "Yaklaşım", en: "Approach" },
     work: { tr: "Projeler", en: "Work" },
@@ -404,10 +407,10 @@ export const ui = {
   h: {
     approach: { tr: ["Nasıl", "çalışıyorum"], en: ["How I", "work"] },
     work: { tr: ["Seçili", "projeler"], en: ["Selected", "projects"] },
-    lab: { tr: ["İki küçük", "deney"], en: ["Two small", "experiments"] },
-    experience: { tr: ["Sıfırdan yazılan modellerden", "üretime."], en: ["From models written by hand", "to production."] },
-    skills: { tr: ["Araç", "kutusu"], en: ["The", "toolbox"] },
-    contact: { tr: ["Birlikte bir şey", "kuralım."], en: ["Let's build", "something."] }
+    lab: { tr: ["Lab ·", "iki küçük deney"], en: ["Lab ·", "two small experiments"] },
+    experience: { tr: ["Deneyim", ""], en: ["Experience", ""] },
+    skills: { tr: ["Beceriler &", "eğitim"], en: ["Skills &", "education"] },
+    contact: { tr: ["Birlikte bir şey", "kuralım"], en: ["Let's build", "something"] }
   },
   workIntro: {
     tr: "Uçtan uca tasarlayıp geliştirdiğim sistemlerden bir seçki. Kurumsal projelerde şema, tablo ve iç sistem detayları gizlilik nedeniyle yer almıyor.",
