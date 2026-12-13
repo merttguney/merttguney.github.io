@@ -10,11 +10,11 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/merttguney/",
   github: "https://github.com/merttguney",
   cvUrl: "assets/Mert-Guney-CV.pdf",
-  status: { tr: "AI Engineer · İstanbul", en: "AI Engineer · Istanbul" },
+  status: { tr: "AI Engineer Intern · İstanbul", en: "AI Engineer Intern · Istanbul" },
   // Başlık üç parçadır: önce, vurgulanan kelime (gradyanlı italik), sonra.
   headline: {
-    tr: ["Modelleri sıfırdan yazıp, güvenle", "üretime", "taşıyorum."],
-    en: ["I write models from scratch and ship them", "safely", "to production."]
+    tr: ["Firmaların yapay zekâ ihtiyaçlarını analiz edip", "çözüme", "kavuşturuyorum."],
+    en: ["I analyse companies' AI needs and turn them into", "working", "solutions."]
   },
   lead: {
     tr: "Ben <strong>Mert Güney</strong>. Kurumsal ekiplerin gerçekten kullandığı yapay zekâ sistemleri geliştiriyorum: Text-to-SQL, RAG ve agentic iş akışları. Temelini de NumPy ile sıfırdan yazdığım sinir ağlarından alıyorum.",
