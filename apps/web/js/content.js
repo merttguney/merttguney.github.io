@@ -24,7 +24,7 @@ export const profile = {
     { k: { tr: "Odak", en: "Focus" }, v: { tr: "Text-to-SQL · RAG", en: "Text-to-SQL · RAG" } },
     { k: { tr: "Yığın", en: "Stack" }, v: { tr: "Python · TypeScript · .NET", en: "Python · TypeScript · .NET" } },
     { k: { tr: "Altyapı", en: "Data" }, v: { tr: "PostgreSQL · pgvector", en: "PostgreSQL · pgvector" } },
-    { k: { tr: "Eğitim", en: "Study" }, v: { tr: "Bilgisayar Müh. · Atlas Üni.", en: "Computer Eng. · Atlas Univ." } }
+    { k: { tr: "Eğitim", en: "Study" }, v: { tr: "Bilgisayar Müh. · Atlas Üni. · 2028", en: "Computer Eng. · Atlas Univ. · 2028" } }
   ]
 };
 
@@ -36,6 +36,7 @@ export const ticker = [
   { tr: "Transformer'lar", en: "Transformers" },
   { tr: "Cihaz üstü yapay zekâ", en: "On-device AI" },
   { tr: "Fullstack", en: "Fullstack" },
+  { tr: "Agent'lar · MCP", en: "Agents · MCP" },
   { tr: "Değerlendirme", en: "Evaluation" }
 ];
 
@@ -46,18 +47,22 @@ export const about = {
   },
   body: [
     {
-      tr: "İstanbul Atlas Üniversitesi'nde Bilgisayar Mühendisliği okuyorum. Regresyondan CNN'e, oradan küçük bir GPT Transformer'a kadar modelleri hazır framework kullanmadan, saf NumPy ile yazarak öğrendim.",
-      en: "I study Computer Engineering at Istanbul Atlas University. I learned models by writing them in pure NumPy, without high-level frameworks: from regression to CNNs to a small GPT Transformer."
+      tr: "İstanbul Atlas Üniversitesi'nde Bilgisayar Mühendisliği (İngilizce) 3. sınıf öğrencisiyim, 2028'de mezun olacağım. Regresyondan CNN'e, oradan küçük bir GPT Transformer'a kadar modelleri hazır framework kullanmadan, saf NumPy ile yazarak öğrendim.",
+      en: "I'm a third-year Computer Engineering (English) student at Istanbul Atlas University, graduating in 2028. I learned models by writing them in pure NumPy, without high-level frameworks: from regression to CNNs to a small GPT Transformer."
     },
     {
       tr: "Bugün aynı titizliği üretim sistemlerine taşıyorum: LLM'in ürettiği her SQL'i bağımsız bir doğrulayıcıdan geçiren Text-to-SQL platformları, kaynağını gösteremediği cevabı vermeyen RAG asistanları. Benim için LLM'li bir sistem de sıradan bir yazılımdır: testi, ölçümü ve sınırlı yetkisi olmalı.",
       en: "Today I bring the same rigour to production: Text-to-SQL platforms where every model-written query passes an independent validator, and RAG assistants that won't answer without a source. To me a system with an LLM in it is still software: it needs tests, measurement and limited permissions."
+    },
+    {
+      tr: "Bugünlerde en çok Claude Code ile yapay zekâ destekli geliştirme, agent'lar, subagent'lar, plugin'ler ve MCP üzerine kafa yoruyorum.",
+      en: "These days I'm most interested in AI-assisted development with Claude Code: agents, subagents, plugins and MCP."
     }
   ],
   facts: [
-    { n: "14+", l: { tr: "GitHub projesi", en: "GitHub projects" } },
-    { n: "13", l: { tr: "kişilik ekip yönetimi · HSD", en: "person team led · HSD" } },
-    { n: "4", l: { tr: "sıfırdan yazılmış model ailesi", en: "model families from scratch" } }
+    { n: "4", l: { tr: "staj · IC Holding, Microsoft, Deepp AI, Pi Mask", en: "internships · IC Holding, Microsoft, Deepp AI, Pi Mask" } },
+    { n: "2", l: { tr: "canlıda kullanılan müşteri projesi", en: "client products live in use" } },
+    { n: "13", l: { tr: "kişilik ekip yönetimi · HSD", en: "person team led · HSD" } }
   ],
   portrait: {
     caption: { tr: "Bilgisayar Müh. · TR / EN", en: "Computer Eng. · TR / EN" }
@@ -127,18 +132,18 @@ export const approach = {
 
 export const featured = [
   {
-    tag: { tr: "Kurumsal · Text-to-SQL", en: "Enterprise · Text-to-SQL" },
-    title: { tr: "Kurumsal Analitik Copilot", en: "Enterprise Analytics Copilot" },
+    tag: { tr: "IC Holding · Text-to-SQL", en: "IC Holding · Text-to-SQL" },
+    title: { tr: "Kurumsal Text2SQL asistanı", en: "Enterprise Text2SQL assistant" },
     desc: {
-      tr: "İş kullanıcılarının operasyonel veritabanlarını Türkçe doğal dille, yalnızca rollerinin izin verdiği kapsamda sorgulayabildiği güvenli bir Text-to-SQL platformu.",
-      en: "A secure Text-to-SQL platform that lets business users query operational databases in Turkish natural language, strictly within what their role allows."
+      tr: "Yetkili çalışanların şirket verisini sade Türkçe ile, yalnızca rollerinin izin verdiği kapsamda sorgulayabildiği asistan. Önerdim, PoC'yi tek başıma geliştirdim; test ortamında gerçek kullanıcılar gerçek veriyi sorguladı.",
+      en: "An assistant that lets authorised employees query company data in plain Turkish, strictly within their role. I proposed it and built the proof of concept on my own; test users queried real data in the test environment."
     },
     bullets: [
-      { tr: "Rol bazlı yetki, <b>fail-closed</b> politika ve satır filtresi enjeksiyonu (RLS)", en: "Role-based policy, <b>fail-closed</b>, with row-filter injection (RLS)" },
-      { tr: "Bağımsız üretici ve doğrulayıcı; her red gerekçesiyle <b>repair loop</b>'a döner", en: "Independent generator and validator; every rejection feeds a <b>repair loop</b>" },
-      { tr: "Koddan ayrık <b>domain pack</b> sistemi ve uçtan uca audit log", en: "<b>Domain packs</b> kept out of the code, with an end-to-end audit log" }
+      { tr: "Şema RAG'ı, Azure OpenAI ile SQL üretimi ve <b>AST tabanlı SQL doğrulama</b>", en: "Schema RAG, SQL generation with Azure OpenAI and <b>AST-based SQL validation</b>" },
+      { tr: "Satır düzeyi erişim politikaları LLM'de değil, <b>kodda</b> uygulanır", en: "Row-level access policies enforced <b>in code</b>, not by the LLM" },
+      { tr: "VNet entegrasyonlu <b>Azure Function App</b> ve özel DB ağına site-to-site VPN; mimari raporla AI ekibine devredildi", en: "<b>Azure Function App</b> with VNet integration and a site-to-site VPN to the private DB network; handed to the AI team with an architecture report" }
     ],
-    stack: ["FastAPI", "sqlglot", "ASP.NET Core", "React", "PostgreSQL"],
+    stack: ["FastAPI", "Azure OpenAI", "Azure Functions", "ASP.NET Core", "React"],
     pipeline: [
       { s: { tr: "Guardrail", en: "Guardrail" }, m: "injection · length" },
       { s: { tr: "Rol politikası", en: "Role policy" }, m: "fail-closed" },
@@ -179,7 +184,7 @@ export const featured = [
     bullets: [
       { tr: "pgvector + tsvector sonuçları <b>RRF</b> ile birleşir, cross-encoder ile yeniden sıralanır", en: "pgvector + tsvector fused with <b>RRF</b>, then cross-encoder reranked" },
       { tr: "Uydurmaya karşı iki katman: alaka kapısı ve bağlam denetimi", en: "Two layers against hallucination: a relevance gate and a context check" },
-      { tr: "Microsoft AI Innovators yaz programında geliştirildi", en: "Built during the Microsoft AI Innovators summer program" }
+      { tr: "Cevap kalitesi küçük bir değerlendirme setiyle ölçüldü; Microsoft AI Innovators stajının bitirme projesi", en: "Answer quality measured on a small eval set; final project of the Microsoft AI Innovators internship" }
     ],
     stack: ["Foundry Local", "whisper-small", "qwen2.5", "pgvector", "Python"],
     link: "https://github.com/merttguney/MicrosoftFoundryLocalRag",
@@ -192,16 +197,16 @@ export const featured = [
     ]
   },
   {
-    tag: { tr: "Canlıda · E-ticaret", en: "Live · E-commerce" },
-    title: { tr: "Satış ve destek asistanı", en: "Sales & support assistant" },
+    tag: { tr: "Freelance · Canlıda", en: "Freelance · Live" },
+    title: { tr: "Avize Çarşısı satış asistanı", en: "Avize Çarşısı sales assistant" },
     desc: {
-      tr: "Bir aydınlatma e-ticaret sitesi için canlıda çalışan RAG asistanı. Ürünü bulur, sorulara katalogdan cevap verir ve seçilen avizeyi kullanıcının kendi odasında gösterir.",
-      en: "A RAG assistant running live on a lighting e-commerce store. It finds products, answers from the catalogue and renders the chosen chandelier in the shopper's own room."
+      tr: "Avize Çarşısı'nın Ticimax e-ticaret sitesinde canlıda çalışan yapay zekâ satış asistanı. 1.000'den fazla ürünlük katalogdan soruları cevaplar, ürün önerir ve seçilen avizeyi kullanıcının kendi odasında gösterir.",
+      en: "An AI sales assistant live on Avize Çarşısı's Ticimax e-commerce site. It answers questions and recommends products from a 1,000+ item catalogue, and renders the chosen chandelier in the shopper's own room."
     },
     bullets: [
-      { tr: "Hibrit RAG + URL/SKU ile birebir ürün açma ve ürün carousel'i", en: "Hybrid RAG + exact URL/SKU open with a product carousel" },
+      { tr: "Hibrit RAG, <b>konuşma hafızası</b> ve URL/SKU ile birebir ürün açma", en: "Hybrid RAG, <b>conversational memory</b> and exact URL/SKU product lookup" },
       { tr: "<b>“Mekanında Gör”</b>: görsel üretimle ürünü odaya yerleştirme", en: "<b>“See it in your room”</b>: image generation places the product in the room" },
-      { tr: "Tek satır <code>embed.js</code> ile mağazaya entegrasyon, golden RAG değerlendirmesi", en: "One-line <code>embed.js</code> integration and a golden RAG eval" }
+      { tr: "Tek satır <code>embed.js</code> ile Ticimax mağazasına entegrasyon, golden RAG değerlendirmesi", en: "One-line <code>embed.js</code> integration into the Ticimax store, plus a golden RAG eval" }
     ],
     stack: ["Next.js", "TypeScript", "Supabase pgvector", "Vercel AI SDK", "Playwright"],
     pipeline: [
@@ -215,6 +220,10 @@ export const featured = [
 ];
 
 export const moreProjects = [
+  {
+    title: { tr: "Newtech Teknoloji · sipariş kârlılık aracı", en: "Newtech Teknoloji · order profitability tool" },
+    d: { tr: "BT distribütörü için: sipariş Excel'lerini içe aktarır, satırları ürünlerle eşleştirir, her siparişin kârlılığını raporlar. Canlıda, şirket kullanıyor. Next.js, Prisma, PostgreSQL.", en: "For an IT distributor: imports order Excel files, matches lines to products and reports each order's profitability. Live and in use. Next.js, Prisma, PostgreSQL." }
+  },
   {
     title: { tr: "Dermaison · çok dilli eczane e-ticareti", en: "Dermaison · multilingual pharmacy store" },
     d: { tr: "Next.js 16 + Supabase, TR/EN/RU/AR (RTL), Iyzico ödeme ve RAG sohbet asistanı.", en: "Next.js 16 + Supabase, TR/EN/RU/AR (RTL), Iyzico checkout and a RAG chat assistant." }
@@ -240,8 +249,8 @@ export const moreProjects = [
     link: "https://github.com/merttguney/regression-deepp"
   },
   {
-    title: { tr: "ML ile oltalama URL tespiti", en: "ML phishing URL detector" },
-    d: { tr: "LR, karar ağacı ve random forest karşılaştırması; MEF Üniversitesi Avrupa AI-Siber Güvenlik Çalıştayı'nda sunuldu.", en: "LR vs decision tree vs random forest; presented at the European AI-Cybersecurity Workshop, MEF University." }
+    title: { tr: "Açıklanabilir YZ ile zayıf parola tespiti", en: "Explainable-AI weak password detection" },
+    d: { tr: "Yükseköğretim ortamlarında zayıf parola tespiti için ML modelinin geliştirilmesi ve değerlendirilmesine katkı; MEF Üniversitesi Avrupa AI-Siber Güvenlik Çalıştayı'nda sunuldu.", en: "Contributed to building and evaluating an ML model for weak password detection in higher education; presented at the European AI-Cybersecurity Workshop, MEF University." }
   },
   {
     title: { tr: "AI SEO & çeviri aracı", en: "AI SEO & translation tool" },
@@ -256,62 +265,88 @@ export const moreProjects = [
 
 export const experience = [
   {
-    period: { tr: "2026 — Günümüz", en: "2026 — Present" },
+    period: { tr: "Eyl 2026 — Günümüz", en: "Sep 2026 — Present" },
     current: true,
-    title: { tr: "AI Engineer", en: "AI Engineer" },
-    org: "IC Holding",
+    title: { tr: "Kampüs Elçisi", en: "Campus Ambassador" },
+    org: "Huawei Student Developers (HSD) · Atlas",
     d: {
-      tr: "Kurumsal Text-to-SQL platformunun geliştirilmesinde yer alıyorum: rol bazlı yetki, şema RAG'ı, SQL doğrulama ve değerlendirme katmanları.",
-      en: "I work on the enterprise Text-to-SQL platform: role-based policy, schema RAG, SQL validation and evaluation layers."
+      tr: "Ekim 2025 – Eylül 2026 arasında Teknik Gelişim & Eğitim Komitesi Lideri olarak 13 kişilik ekibi yönettim: eğitim programları planladım, ekip üyelerine mentorluk yaptım, partner topluluklarla çalıştaylar düzenledim.",
+      en: "From Oct 2025 to Sep 2026 I led the 13-person Tech Development & Education Committee: planned training programs, mentored members and organised workshops with partner student communities."
     },
     bullets: [
-      { tr: "Agentic sorgu planlama ve repair loop ile üretim hattı", en: "Generation pipeline with agentic query planning and a repair loop" },
-      { tr: "Domain pack sistemi: müşteriye özgü her şey konfigürasyonda", en: "Domain pack system: everything customer-specific lives in config" }
+      { tr: "Machine Learning 101: yapay zekâ temelleri, denetimli öğrenme, lineer/lojistik regresyon ve Scikit-learn ile uygulama", en: "Machine Learning 101 sessions: AI fundamentals, supervised learning, linear/logistic regression and hands-on Scikit-learn" }
     ]
   },
   {
-    period: { tr: "Oca 2026 — Günümüz", en: "Jan 2026 — Present" },
-    title: { tr: "AI Developer Intern", en: "AI Developer Intern" },
+    period: { tr: "Tem 2026 — Eyl 2026", en: "Jul 2026 — Sep 2026" },
+    title: { tr: "AI Engineer Stajyeri", en: "AI Engineer Intern" },
+    org: "IC Holding",
+    d: {
+      tr: "Kurumsal bir Text2SQL asistanını önerip PoC'sini tek başıma geliştirdim: yetkili çalışanlar şirket verisini sade Türkçe ile, rol bazlı erişim sınırları içinde sorgulayabiliyor. Kıdemli mühendislerin geri bildirimleriyle olgunlaştırdım.",
+      en: "Proposed and single-handedly built a proof of concept for an enterprise Text2SQL assistant that lets authorised employees query company data in plain Turkish within their role-based limits, refined through senior engineers' feedback."
+    },
+    bullets: [
+      { tr: "Python/FastAPI hattı: şema RAG'ı, Azure OpenAI ile SQL üretimi, AST tabanlı doğrulama, kodda uygulanan satır düzeyi politikalar; React/ASP.NET Core arayüzü ve testler", en: "Python/FastAPI pipeline: schema RAG, SQL generation with Azure OpenAI, AST-based validation, row-level policies enforced in code; React/ASP.NET Core UI and tests" },
+      { tr: "Diğer ekiplerle VNet entegrasyonlu Azure Function App ve Azure VPN Gateway (site-to-site) üzerinden yayına aldım; iç platformun test ortamına entegre ettim", en: "Deployed with other teams on an Azure Function App with VNet integration and a site-to-site VPN (Azure VPN Gateway); integrated into an internal platform's test environment" },
+      { tr: "Mimari raporla birlikte AI ekibine devrettim", en: "Handed over to the AI team with an architecture report" }
+    ]
+  },
+  {
+    period: { tr: "Haz 2026 — Eyl 2026", en: "Jun 2026 — Sep 2026" },
+    title: { tr: "AI Engineer Stajyeri", en: "AI Engineer Intern" },
+    org: { tr: "Microsoft · AI Innovators Staj Programı", en: "Microsoft · AI Innovators Internship Program" },
+    d: {
+      tr: "Microsoft Foundry Local ile dokümanlar, PDF'ler ve ses kayıtları üzerinde soru cevaplayan yerel bir RAG asistanı geliştirdim. PostgreSQL/pgvector üzerinde kaynak atıflı hibrit arama (vektör + kelime) kurdum, cevap kalitesini küçük bir değerlendirme setiyle ölçtüm ve programın bitirme projesi olarak teslim ettim.",
+      en: "Built a local RAG assistant with Microsoft Foundry Local that answers questions over documents, PDFs and audio. Implemented hybrid (vector + keyword) search on PostgreSQL/pgvector with source citations, measured answer quality on a small eval set and delivered it as the program's final project."
+    }
+  },
+  {
+    period: { tr: "Oca 2026 — May 2026", en: "Jan 2026 — May 2026" },
+    title: { tr: "AI & ML Engineer Stajyeri", en: "AI & ML Engineer Intern" },
     org: "Deepp AI Technologies",
     d: {
-      tr: "Makine öğrenmesinin matematiksel temellerine odaklanarak regresyon, YSA, CNN ve Transformer'ı yalnızca NumPy ve Pandas ile sıfırdan yazdım.",
-      en: "Focused on the mathematical foundations of ML: regression, ANN, CNN and a Transformer written from scratch with only NumPy and Pandas."
-    }
-  },
-  {
-    period: { tr: "Yaz 2026", en: "Summer 2026" },
-    title: { tr: "Microsoft AI Innovators", en: "Microsoft AI Innovators" },
-    org: { tr: "Yaz programı", en: "Summer program" },
-    d: {
-      tr: "Programda Foundry Local üzerinde tamamen cihazda çalışan, atıflı cevap veren bir RAG asistanı geliştirdim.",
-      en: "During the program I built a fully on-device RAG assistant with cited answers on Foundry Local."
-    }
-  },
-  {
-    period: { tr: "Eki 2025 — Günümüz", en: "Oct 2025 — Present" },
-    title: { tr: "Teknik Gelişim & Eğitim Komite Lideri", en: "Tech Dev & Education Committee Lead" },
-    org: "Huawei Student Developers · Atlas",
-    d: {
-      tr: "13 kişilik ekibi yönetiyorum. YABUTEK Atlas ile ML 101 çalıştayını düzenledim ve lineer/lojistik regresyonu uygulamalı anlattım.",
-      en: "I lead a team of 13. Organised an ML 101 workshop with YABUTEK Atlas and taught linear/logistic regression hands-on."
-    }
+      tr: "Matematiksel temelleri anlamak için ML ve derin öğrenme algoritmalarını yüksek seviye kütüphane kullanmadan, yalnızca NumPy ile sıfırdan yazdım ve yaklaşımlarımı düzenli olarak kıdemli mühendislere sundum.",
+      en: "Built ML and deep learning algorithms from scratch with only NumPy, no high-level libraries, to master their mathematical foundations, and regularly presented the modelling and implementation to senior engineers."
+    },
+    bullets: [
+      { tr: "Modüler OOP ile lineer ve lojistik regresyon", en: "Linear and logistic regression with modular OOP" },
+      { tr: "Geri yayılım ve Adam optimizer'lı yapay sinir ağı; melanom sınıflandırması için CNN", en: "An ANN with backpropagation and the Adam optimizer; a CNN for melanoma image classification" }
+    ]
   },
   {
     period: { tr: "Haz 2025 — Eyl 2025", en: "Jun 2025 — Sep 2025" },
-    title: { tr: "Backend & AI Developer Intern", en: "Backend & AI Developer Intern" },
+    title: { tr: "Backend & AI Developer Stajyeri", en: "Backend & AI Developer Intern" },
     org: "Pi Mask / IB Group",
     d: {
-      tr: "E-ticaret için RAG chatbot prototipi, RabbitMQ ile e-posta servisi, ElasticSearch ürün indeksleme ve OpenAI/Gemini ile SEO-çeviri aracı geliştirdim.",
-      en: "Built an e-commerce RAG chatbot prototype, a RabbitMQ email service, ElasticSearch product indexing and an OpenAI/Gemini SEO-translation tool."
+      tr: "E-ticaret için RAG chatbot prototipi, OpenAI/Gemini ile SEO ve çeviri aracı, RabbitMQ ile asenkron e-posta servisi ve ElasticSearch ile ürün indeksleme geliştirdim.",
+      en: "Built an e-commerce RAG chatbot prototype, an OpenAI/Gemini SEO and translation tool, a RabbitMQ async email service and ElasticSearch product indexing."
+    },
+    bullets: [
+      { tr: "Açık kaynak Strapi HTTP Toolkit'e katkı; Trendyol pazaryeri entegrasyonları ve MongoDB ürün senkronizasyonu", en: "Contributed to the open-source Strapi HTTP Toolkit; Trendyol marketplace integrations and MongoDB product sync" },
+      { tr: "Docker ortamında Postman ve Swagger ile REST API testleri; SOLID ve Clean Code", en: "REST API testing with Postman and Swagger in Docker; SOLID and Clean Code" }
+    ]
+  },
+  {
+    period: { tr: "Şub 2024 — Günümüz", en: "Feb 2024 — Present" },
+    title: { tr: "Kurucu Üye", en: "Founding Member" },
+    org: "İstanbul Atlas Üniversitesi IEEE Öğrenci Kulübü",
+    d: {
+      tr: "Üniversitenin IEEE öğrenci kulübünün kurucu ekibindeyim.",
+      en: "Part of the founding team of the university's IEEE student club."
     }
   }
 ];
 
 export const education = [
   {
-    period: "2023 —",
-    t: { tr: "Bilgisayar Mühendisliği (İngilizce)", en: "Computer Engineering (English)" },
+    period: "2023 — 2028",
+    t: { tr: "Bilgisayar Mühendisliği (İngilizce) · beklenen mezuniyet Haz 2028", en: "Computer Engineering (English) · expected Jun 2028" },
     o: { tr: "İstanbul Atlas Üniversitesi", en: "Istanbul Atlas University" }
+  },
+  {
+    period: "2026",
+    t: { tr: "AI Innovators Staj Programı Sertifikası", en: "AI Innovators Internship Program Certificate" },
+    o: { tr: "Microsoft", en: "Microsoft" }
   },
   {
     period: "2025",
@@ -322,22 +357,27 @@ export const education = [
     period: "2024",
     t: { tr: "Backend Yazılım Uzmanlık Eğitimi", en: "Backend Software Expertise Training" },
     o: { tr: "Siliconmade Academy", en: "Siliconmade Academy" }
+  },
+  {
+    period: "2024",
+    t: { tr: "Temel Programlama Eğitimi (C#)", en: "Basic Programming Training (C#)" },
+    o: { tr: "Siliconmade Academy", en: "Siliconmade Academy" }
   }
 ];
 
 export const highlight = {
   tag: { tr: "Sunum · 2025", en: "Talk · 2025" },
-  t: { tr: "ML ile oltalama URL tespiti", en: "Phishing URL detection with ML" },
+  t: { tr: "Açıklanabilir YZ ile zayıf parola tespiti", en: "Explainable-AI weak password detection" },
   o: { tr: "Avrupa AI-Siber Güvenlik Çalıştayı, MEF Üniversitesi", en: "European AI-Cybersecurity Workshop, MEF University" }
 };
 
 export const skills = [
-  { g: { tr: "Diller", en: "Languages" }, items: ["Python", "TypeScript", "C#", "Java", "SQL"] },
-  { g: { tr: "AI / ML", en: "AI / ML" }, items: ["NumPy", "Pandas", "scikit-learn", "TensorFlow", "Keras", "Transformers"] },
-  { g: { tr: "LLM sistemleri", en: "LLM systems" }, items: ["RAG", "Text-to-SQL", "sqlglot", "Agentic planning", "Evals"] },
-  { g: { tr: "Backend", en: "Backend" }, items: ["FastAPI", "ASP.NET Core", "Node.js", "RabbitMQ", "ElasticSearch"] },
-  { g: { tr: "Veri", en: "Data" }, items: ["PostgreSQL", "pgvector", "Supabase", "SQL Server", "MongoDB"] },
-  { g: { tr: "Frontend & araçlar", en: "Frontend & tools" }, items: ["Next.js", "React", "Docker", "Vercel", "Git"] }
+  { g: { tr: "Diller", en: "Languages" }, items: ["Python", "TypeScript", "C#", "SQL"] },
+  { g: { tr: "AI / ML", en: "AI / ML" }, items: ["NumPy", "Pandas", "Scikit-learn", "TensorFlow", "Keras"] },
+  { g: { tr: "LLM sistemleri", en: "LLM systems" }, items: ["RAG", "Text-to-SQL", "LLM APIs", "Azure OpenAI", "Evals"] },
+  { g: { tr: "Backend", en: "Backend" }, items: ["FastAPI", "ASP.NET Core", ".NET Core", "EF Core", "Node.js", "RabbitMQ", "ElasticSearch"] },
+  { g: { tr: "Veri & bulut", en: "Data & cloud" }, items: ["PostgreSQL", "pgvector", "Supabase", "MongoDB", "Azure Functions", "Docker"] },
+  { g: { tr: "Frontend & araçlar", en: "Frontend & tools" }, items: ["Next.js", "React", "Git / GitHub", "Postman", "Swagger", "Claude Code", "Cursor"] }
 ];
 
 export const ui = {
@@ -370,8 +410,8 @@ export const ui = {
     contact: { tr: ["Birlikte bir şey", "kuralım."], en: ["Let's build", "something."] }
   },
   workIntro: {
-    tr: "Uçtan uca tasarlayıp geliştirdiğim sistemlerden bir seçki. Kurumsal projelerde müşteri ve tablo adları gizlilik nedeniyle yer almıyor.",
-    en: "A selection of systems I designed and built end to end. Client and table names in enterprise work are left out for confidentiality."
+    tr: "Uçtan uca tasarlayıp geliştirdiğim sistemlerden bir seçki. Kurumsal projelerde şema, tablo ve iç sistem detayları gizlilik nedeniyle yer almıyor.",
+    en: "A selection of systems I designed and built end to end. Schemas, table names and internal details of enterprise work are left out for confidentiality."
   },
   moreWork: { tr: "Diğer projeler", en: "More projects" },
   labIntro: {
