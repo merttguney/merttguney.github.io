@@ -1,5 +1,4 @@
 import { render, getLang, t } from "./render.js";
-import { initConv, initRrf } from "./lab.js";
 import { ui } from "./content.js";
 
 const root = document.documentElement;
@@ -21,32 +20,6 @@ const store = {
   }
 };
 
-/* ── language ── */
-const initialLang = store.get("mg-lang") ?? "tr";
-render(initialLang === "en" ? "en" : "tr");
-const refreshConv = initConv();
-const refreshRrf = initRrf();
-
-document.querySelectorAll("[data-lang-btn]").forEach((b) =>
-  b.addEventListener("click", () => {
-    const l = b.dataset.langBtn;
-    if (l === getLang()) return;
-    store.set("mg-lang", l);
-    render(l);
-    refreshConv();
-    refreshRrf();
-    observeReveals(true);
-  })
-);
-
-/* ── theme ── */
-document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  store.set("mg-theme", next);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0b0d10" : "#f4f5f7");
-});
-
 /* ── reveal on scroll ── */
 const io = new IntersectionObserver(
   (entries) =>
@@ -56,27 +29,66 @@ const io = new IntersectionObserver(
         io.unobserve(e.target);
       }
     }),
-  { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+  { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
 );
-function observeReveals(instant = false) {
+function observeReveals() {
   document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
-    if (instant && el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
+    if (reduced || el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
     else io.observe(el);
   });
 }
-if (reduced) document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
-else observeReveals();
 
-/* ── nav: active link, mobile menu ── */
+/* ── language ── */
+render(store.get("mg-lang") === "en" ? "en" : "tr");
+observeReveals();
+bindSpotlight();
+
+document.querySelectorAll("[data-lang-btn]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const l = b.dataset.langBtn;
+    if (l === getLang()) return;
+    store.set("mg-lang", l);
+    render(l);
+    observeReveals();
+    bindSpotlight();
+  })
+);
+
+/* ── theme ── */
+document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  store.set("mg-theme", next);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#f7f7f5");
+});
+
+/* ── cursor spotlight on tiles ── */
+function bindSpotlight() {
+  if (reduced || !matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll(".tile:not([data-spot])").forEach((el) => {
+    el.dataset.spot = "";
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+}
+
+/* ── nav: scrolled state, active link, mobile menu ── */
 const nav = document.querySelector("[data-nav]");
-const links = [...document.querySelectorAll(".side__nav a")];
+const onScroll = () => nav.classList.toggle("is-scrolled", scrollY > 8);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+const links = [...document.querySelectorAll(".nav__links a")];
 const spy = new IntersectionObserver(
   (entries) =>
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
     }),
-  { rootMargin: "-30% 0px -60% 0px" }
+  { rootMargin: "-40% 0px -55% 0px" }
 );
 document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
 
@@ -111,4 +123,3 @@ document.querySelector("[data-copy-mail]")?.addEventListener("click", async (e) 
 });
 
 document.querySelector("[data-year]").textContent = String(new Date().getFullYear());
-

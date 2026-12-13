@@ -8,11 +8,14 @@ export const t = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v[lan
 const esc = (s) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-const $ = (sel) => document.querySelector(sel);
 const bind = (key, html) => {
   const el = document.querySelector(`[data-bind="${key}"]`);
   if (el) el.innerHTML = html;
   return el;
+};
+const href = (key, url) => {
+  const el = document.querySelector(`[data-bind="${key}"]`);
+  if (el) el.href = url;
 };
 
 function lookup(path) {
@@ -26,18 +29,12 @@ function publicUrl(url) {
 }
 
 const ICONS = {
-  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-  check: '<path d="M4 12.5 9 17.5 20 6.5"/>',
-  quote: '<path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"/>',
-  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
-  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'
+  agent: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/>',
+  plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>'
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] ?? ""}</svg>`;
-
-function heading([a, b]) {
-  return `${esc(a)} ${esc(b)}`.trim();
-}
 
 export function render(nextLang) {
   lang = nextLang;
@@ -47,65 +44,45 @@ export function render(nextLang) {
     const v = lookup(el.dataset.i18n);
     if (v !== undefined) el.textContent = t(v);
   });
-  document.querySelectorAll("[data-heading]").forEach((el) => {
-    el.innerHTML = heading(t(C.ui.h[el.dataset.heading]));
-  });
   document.querySelectorAll("[data-lang-btn]").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.langBtn === lang));
   });
 
   const p = C.profile;
-  bind("status", esc(t(p.status)));
+  bind("available", esc(t(p.available)));
+  bind("role", esc(t(p.role)));
   const [h1, h2, h3] = t(p.headline);
-  bind("headline", `${esc(h1)} <mark>${esc(h2)}</mark> ${esc(h3)}`);
-  bind("lead", t(p.lead));
+  bind("headline", `${esc(h1)} <span class="accent">${esc(h2)}</span> ${esc(h3)}`);
+  bind("lead", esc(t(p.lead)));
+  bind("nowLabel", esc(t(p.now.label)));
+  bind("nowT", esc(t(p.now.t)));
+  bind("nowD", esc(t(p.now.d)));
+  bind("studyLabel", esc(t(p.study.label)));
+  bind("studyT", esc(t(p.study.t)));
+  bind("studyD", esc(t(p.study.d)));
+
+  const I = C.interests;
+  bind("interestsIntro", esc(t(I.intro)));
+  bind("mcpAgent", esc(t(I.diagram.agent)));
+  bind("mcpTools", I.diagram.tools.map((x, i) => `<span style="--i:${i}">${esc(x)}</span>`).join(""));
   bind(
-    "specs",
-    p.specs.map((s) => `<div><dt>${esc(t(s.k))}</dt><dd>${esc(t(s.v))}</dd></div>`).join("")
+    "interests",
+    I.items
+      .map(
+        (it) =>
+          `<article class="tile tile--interest reveal"><span class="ico">${icon(it.icon)}</span><h3>${esc(t(it.t))}</h3><p>${esc(t(it.d))}</p></article>`
+      )
+      .join("")
   );
 
-  bind("ticker", C.ticker.map((x) => `<li>${esc(t(x))}</li>`).join(""));
-
-  bind("aboutHeading", esc(t(C.about.heading)));
   bind("aboutBody", C.about.body.map((b) => `<p>${esc(t(b))}</p>`).join(""));
   bind(
     "facts",
-    C.about.facts.map((f) => `<li><b>${esc(f.n)}</b><span>${esc(t(f.l))}</span></li>`).join("")
+    C.about.facts.map((f) => `<li class="tile"><b>${esc(f.n)}</b><span>${esc(t(f.l))}</span></li>`).join("")
   );
+  bind("languages", esc(t(C.about.languages)));
 
-  bind("approachIntro", esc(t(C.approach.intro)));
-  bind(
-    "steps",
-    C.approach.steps
-      .map(
-        (s, i) =>
-          `<li><span class="steps__n">${i + 1}</span><div><h3>${esc(t(s.t))}</h3><p>${esc(t(s.d))}</p></div></li>`
-      )
-      .join("")
-  );
-  bind(
-    "principles",
-    C.approach.principles
-      .map(
-        (pr) =>
-          `<div class="principle"><span class="principle__icon">${icon(pr.icon)}</span><h3>${esc(t(pr.t))}</h3><p>${esc(t(pr.d))}</p></div>`
-      )
-      .join("")
-  );
-
-  bind("featured", C.featured.map(renderFeatured).join(""));
-  bind(
-    "more",
-    C.moreProjects
-      .map((m, i) => {
-        const n = String(C.featured.length + i + 1).padStart(2, "0");
-        const tag = m.link ? "a" : "div";
-        const attrs = m.link ? ` href="${m.link}" target="_blank" rel="noopener"` : "";
-        return `<${tag} class="more__item"${attrs}><span class="more__n">${n}</span><div><h4>${esc(t(m.title))}</h4><p>${esc(t(m.d))}</p></div><span class="more__go" aria-hidden="true">${m.link ? "↗" : ""}</span></${tag}>`;
-      })
-      .join("")
-  );
-
+  bind("projects", C.projects.map(renderProject).join(""));
   bind("experience", C.experience.map(renderJob).join(""));
 
   bind(
@@ -113,74 +90,68 @@ export function render(nextLang) {
     C.skills
       .map(
         (s) =>
-          `<div class="skill"><p class="skill__g">${esc(t(s.g))}</p><ul class="chips">${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`
+          `<div class="skill"><p>${esc(t(s.g))}</p><ul class="chips">${s.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul></div>`
       )
       .join("")
   );
   bind(
     "education",
     C.education
-      .map((e) => `<li><span class="edu__y">${esc(e.period)}</span><div><b>${esc(t(e.t))}</b><small>${esc(t(e.o))}</small></div></li>`)
+      .map((e) => `<li><span>${esc(e.period)}</span><div><b>${esc(t(e.t))}</b><small>${esc(t(e.o))}</small></div></li>`)
       .join("")
   );
-  const hl = C.highlight;
-  bind("highlight", `<span class="note__tag">${esc(t(hl.tag))}</span><div><b>${esc(t(hl.t))}</b><small>${esc(t(hl.o))}</small></div>`);
+  bind(
+    "certificates",
+    C.certificates
+      .map((e) => `<li><span>${esc(e.date)}</span><div><b>${esc(t(e.t))}</b><small>${esc(e.o)}</small></div></li>`)
+      .join("")
+  );
 
-  const mail = bind("mail", `${esc(p.email)}<span aria-hidden="true">↗</span>`);
-  if (mail) mail.href = `mailto:${p.email}`;
-  const mi = $('[data-bind="mailIcon"]');
-  if (mi) mi.href = `mailto:${p.email}`;
-  const li = $('[data-bind="linkedin"]');
-  if (li) li.href = p.linkedin;
-  const gh = $('[data-bind="github"]');
-  if (gh) gh.href = p.github;
+  bind("mail", `${esc(p.email)} <span aria-hidden="true">↗</span>`);
+  href("mail", `mailto:${p.email}`);
+  href("mailLink", `mailto:${p.email}`);
+  href("linkedin", p.linkedin);
+  href("linkedin2", p.linkedin);
+  href("github", p.github);
+  href("github2", p.github);
   document.querySelectorAll("[data-cv-link]").forEach((a) => (a.href = publicUrl(p.cvUrl)));
 }
 
-function renderFeatured(f, i) {
-  const n = String(i + 1).padStart(2, "0");
+function renderProject(f) {
   const link = f.link
-    ? `<a class="proj__link" href="${f.link}" target="_blank" rel="noopener">${esc(t(C.ui.repo))} <span>↗</span></a>`
+    ? `<a class="proj__link" href="${f.link}" target="_blank" rel="noopener">${esc(t(C.ui.repo))} ↗</a>`
     : "";
-  const steps = f.pipeline
-    .map(
-      (s, j) =>
-        `<li class="${s.warn ? "is-gate" : ""}"><span class="pipe__n">${j + 1}</span><span class="pipe__s">${esc(t(s.s))}</span><span class="pipe__m">${esc(s.m)}</span></li>`
-    )
-    .join("");
+  const points = f.points
+    ? `<ul class="proj__points">${f.points.map((b) => `<li>${esc(t(b))}</li>`).join("")}</ul>`
+    : "";
+  const live = /canl|live/i.test(t(f.badge)) ? " is-live" : "";
   return `
-  <article class="proj reveal">
-    <header class="proj__head">
-      <span class="proj__n">${n}</span>
-      <span class="proj__tag">${esc(t(f.tag))}</span>
-      ${link}
-    </header>
-    <h3 class="proj__title">${esc(t(f.title))}</h3>
-    <p class="proj__desc">${esc(t(f.desc))}</p>
-    <div class="proj__grid">
-      <ul class="proj__bullets">${f.bullets.map((b) => `<li>${t(b)}</li>`).join("")}</ul>
-      <div class="pipe">
-        <p class="pipe__label">${esc(t(C.ui.flow))}</p>
-        <ol>${steps}</ol>
-      </div>
+  <article class="tile proj reveal${f.size === "wide" ? " proj--wide" : ""}">
+    <div class="proj__top">
+      <span class="badge${live}">${esc(t(f.badge))}</span>
+      <span class="proj__org">${esc(t(f.org))}</span>
     </div>
-    <ul class="chips chips--mono">${f.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    <h3>${esc(t(f.title))}</h3>
+    <p class="proj__desc">${esc(t(f.desc))}</p>
+    ${points}
+    <div class="proj__foot">
+      <ul class="chips">${f.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+      ${link}
+    </div>
   </article>`;
 }
 
 function renderJob(j) {
-  const bullets = j.bullets
-    ? `<ul class="job__list">${j.bullets.map((b) => `<li>${esc(t(b))}</li>`).join("")}</ul>`
-    : "";
-  const badge = j.current ? `<span class="badge">${esc(t(C.ui.current))}</span>` : "";
+  const badge = j.current ? `<span class="badge is-live">${esc(t(C.ui.current))}</span>` : "";
+  const d = j.d ? `<p>${esc(t(j.d))}</p>` : "";
   return `
   <li class="job reveal${j.current ? " is-current" : ""}">
-    <div class="job__when">${esc(t(j.period))}${badge}</div>
-    <div class="job__body">
-      <h3>${esc(t(j.title))} <span class="job__org">· ${esc(t(j.org))}</span></h3>
-      <p>${esc(t(j.d))}</p>
-      ${bullets}
+    <span class="job__dot" aria-hidden="true"></span>
+    <div class="job__head">
+      <h3>${esc(t(j.title))} <span>· ${esc(t(j.org))}</span></h3>
+      <span class="job__when">${badge}${esc(t(j.period))}</span>
     </div>
+    ${d}
   </li>`;
 }
 
