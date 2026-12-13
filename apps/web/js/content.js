@@ -119,7 +119,7 @@ export const projects = [
       { tr: "Veri hazırlama, embedding, hibrit arama", en: "Data prep, embeddings, hybrid search" },
       { tr: "Konuşma hafızası", en: "Conversational memory" }
     ],
-    stack: ["TypeScript", "Next.js", "Supabase pgvector", "Ticimax"]
+    stack: ["TypeScript", "Next.js", "OpenAI", "Supabase pgvector", "Ticimax"]
   },
   {
     badge: { tr: "Bitirme projesi", en: "Final project" },
@@ -139,7 +139,7 @@ export const projects = [
   {
     badge: { tr: "Canlıda", en: "Live" },
     org: "Newtech Teknoloji",
-    title: { tr: "Sipariş kârlılık aracı", en: "Order profitability tool" },
+    title: { tr: "Sipariş kârlılık yönetim sistemi", en: "Order profitability management system" },
     desc: {
       tr: "Bir BT distribütörü için sipariş Excel'lerini içe aktaran, satırları ürünlerle eşleştiren ve her siparişin kârlılığını raporlayan web uygulaması. Şirket aktif olarak kullanıyor.",
       en: "A web app for an IT distributor that imports order Excel files, matches lines to products and reports each order's profitability. In active use."
