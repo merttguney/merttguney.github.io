@@ -216,6 +216,15 @@ export const experience = [
 export const skills = [
   { g: { tr: "AI & LLM", en: "AI & LLM" }, items: ["RAG", "LLM APIs", "Azure OpenAI", "Claude Code", "MCP", "Cursor"] },
   { g: { tr: "Backend", en: "Backend" }, items: ["Python", "FastAPI", "C#", ".NET Core", "ASP.NET Core", "Web API", "EF Core", "Node.js"] },
+  {
+    g: { tr: "Bilgisayar bilimi temelleri", en: "CS fundamentals" },
+    items: [
+      "Java",
+      { tr: "Veri yapıları", en: "Data structures" },
+      { tr: "Algoritma tasarımı ve analizi", en: "Algorithm design & analysis" },
+      { tr: "Nesne yönelimli programlama", en: "Object-oriented programming" }
+    ]
+  },
   { g: { tr: "Frontend", en: "Frontend" }, items: ["TypeScript", "Next.js", "React", "MVC"] },
   { g: { tr: "Veri", en: "Data" }, items: ["SQL", "PostgreSQL", "MongoDB", "Supabase", "ElasticSearch", "LINQ"] },
   {
