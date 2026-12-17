@@ -16,7 +16,7 @@ import type { Content } from "../../apps/web/src/content/schema.ts";
 
 const env = (k: string, d = "") => process.env[k] ?? d;
 const CFG = {
-  origins: env("ALLOWED_ORIGINS", "https://merttguney.github.io").split(","),
+  origins: env("ALLOWED_ORIGINS", "https://mertguney.dev,https://merttguney.github.io").split(","),
   model: env("GEMINI_MODEL", "gemini-flash-lite-latest"),
   embedModel: env("GEMINI_EMBED_MODEL", "gemini-embedding-001"),
   perVisitorDay: Number(env("LIMIT_PER_VISITOR_DAY", "15")),

@@ -2,7 +2,7 @@
 
 [![CI & Deploy](https://github.com/merttguney/merttguney.github.io/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/merttguney/merttguney.github.io/actions/workflows/deploy-pages.yml)
 
-**Live: [merttguney.github.io](https://merttguney.github.io)** · AI Engineer Intern · AI agents, MCP, RAG ·
+**Live: [mertguney.dev](https://mertguney.dev)** · AI Engineer Intern · AI agents, MCP, RAG ·
 [LinkedIn](https://www.linkedin.com/in/merttguney/) · [GitHub](https://github.com/merttguney)
 
 A fast, bilingual (TR/EN) static portfolio with a small headless CMS. Content lives in Neon

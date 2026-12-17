@@ -26,7 +26,7 @@ controllable, and the free quotas must last.
   3. Re-indexing only when `site_content.updated_at` changes: one batch embedding call per content edit.
   4. One query embedding + one short generation per uncached question.
 - **Safety:** the prompt limits answers to the retrieved context and the subject; output is rendered as
-  text; CORS allows the Pages origin (and localhost); questions are capped at 300 characters. The only
+  text; CORS allows mertguney.dev and the github.io origin (and localhost); questions are capped at 300 characters. The only
   secret, `GEMINI_API_KEY`, is a write-only function variable.
 
 ## Consequences
