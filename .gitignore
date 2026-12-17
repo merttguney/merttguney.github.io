@@ -3,3 +3,5 @@ dist
 apps/web/dist
 .env
 .claude/
+.lighthouseci/
+.DS_Store

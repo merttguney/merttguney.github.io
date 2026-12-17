@@ -1,0 +1,5 @@
+# Link check for the built site (CI). LinkedIn blocks bots (status 999), so it is excluded.
+exclude = ["linkedin\\.com", "^mailto:"]
+accept = [200, 204, 206, 429]
+max_retries = 3
+timeout = 20

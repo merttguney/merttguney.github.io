@@ -1,31 +1,37 @@
-import * as C from "./content.js";
+import * as C from "./content/content.ts";
+import type { Job, Localized, Project, TextOrLocalized } from "./content/schema.ts";
 
-let lang = "tr";
+export type Lang = "tr" | "en";
+let lang: Lang = "tr";
 
-/** { tr, en } → string for current language; plain strings pass through. */
-export const t = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v[lang] ?? v.tr : v);
+/** { tr, en } → string for the current language; plain strings pass through. */
+export const t = (v: TextOrLocalized): string => (typeof v === "string" ? v : v[lang]);
 
-const esc = (s) =>
-  String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const esc = (s: string): string =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
-const bind = (key, html) => {
-  const el = document.querySelector(`[data-bind="${key}"]`);
+const bind = (key: string, html: string): void => {
+  const el = document.querySelector<HTMLElement>(`[data-bind="${key}"]`);
   if (el) el.innerHTML = html;
-  return el;
 };
-const href = (key, url) => {
-  const el = document.querySelector(`[data-bind="${key}"]`);
+const href = (key: string, url: string): void => {
+  const el = document.querySelector<HTMLAnchorElement>(`[data-bind="${key}"]`);
   if (el) el.href = url;
 };
 
-function lookup(path) {
-  return path.split(".").reduce((o, k) => (o ? o[k] : undefined), C.ui);
+/** Resolves "nav.about"-style keys from data-i18n attributes against ui strings. */
+function lookup(path: string): Localized | undefined {
+  const [a, b] = path.split(".");
+  const v = (C.ui as Record<string, Localized | Record<string, Localized>>)[a ?? ""];
+  if (!v) return undefined;
+  if (b === undefined) return "tr" in v && typeof v.tr === "string" ? (v as Localized) : undefined;
+  return (v as Record<string, Localized>)[b];
 }
 
-function publicUrl(url) {
+/** Prefixes site-relative asset paths with Vite's base so they work under a sub-path too. */
+export function publicUrl(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;
-  const base = import.meta.env.BASE_URL ?? "/";
-  return base + url.replace(/^\//, "");
+  return import.meta.env.BASE_URL + url.replace(/^\//, "");
 }
 
 const ICONS = {
@@ -33,25 +39,25 @@ const ICONS = {
   plug: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>'
-};
-const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] ?? ""}</svg>`;
+} as const;
+const icon = (k: keyof typeof ICONS): string => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
-export function render(nextLang) {
+export function render(nextLang: Lang): void {
   lang = nextLang;
   document.documentElement.lang = lang;
 
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const v = lookup(el.dataset.i18n);
-    if (v !== undefined) el.textContent = t(v);
+  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+    const v = lookup(el.dataset.i18n ?? "");
+    if (v) el.textContent = t(v);
   });
-  document.querySelectorAll("[data-lang-btn]").forEach((b) => {
+  document.querySelectorAll<HTMLElement>("[data-lang-btn]").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.langBtn === lang));
   });
 
   const p = C.profile;
   bind("available", esc(t(p.available)));
   bind("role", esc(t(p.role)));
-  const [h1, h2, h3] = t(p.headline);
+  const [h1, h2, h3] = p.headline[lang];
   bind("headline", `${esc(h1)} <span class="accent">${esc(h2)}</span> ${esc(h3)}`);
   bind("lead", esc(t(p.lead)));
   bind("nowLabel", esc(t(p.now.label)));
@@ -76,10 +82,7 @@ export function render(nextLang) {
   );
 
   bind("aboutBody", C.about.body.map((b) => `<p>${esc(t(b))}</p>`).join(""));
-  bind(
-    "facts",
-    C.about.facts.map((f) => `<li class="tile"><b>${esc(f.n)}</b><span>${esc(t(f.l))}</span></li>`).join("")
-  );
+  bind("facts", C.about.facts.map((f) => `<li class="tile"><b>${esc(f.n)}</b><span>${esc(t(f.l))}</span></li>`).join(""));
   bind("languages", esc(t(C.about.languages)));
 
   bind("projects", C.projects.map(renderProject).join(""));
@@ -114,16 +117,14 @@ export function render(nextLang) {
   href("linkedin2", p.linkedin);
   href("github", p.github);
   href("github2", p.github);
-  document.querySelectorAll("[data-cv-link]").forEach((a) => (a.href = publicUrl(p.cvUrl)));
+  document.querySelectorAll<HTMLAnchorElement>("[data-cv-link]").forEach((a) => (a.href = publicUrl(p.cvUrl)));
 }
 
-function renderProject(f) {
+function renderProject(f: Project): string {
   const link = f.link
-    ? `<a class="proj__link" href="${f.link}" target="_blank" rel="noopener">${esc(t(C.ui.repo))} ↗</a>`
+    ? `<a class="proj__link" href="${esc(f.link)}" target="_blank" rel="noopener">${esc(t(C.ui.repo))} ↗</a>`
     : "";
-  const points = f.points
-    ? `<ul class="proj__points">${f.points.map((b) => `<li>${esc(t(b))}</li>`).join("")}</ul>`
-    : "";
+  const points = f.points ? `<ul class="proj__points">${f.points.map((b) => `<li>${esc(t(b))}</li>`).join("")}</ul>` : "";
   const live = /canl|live/i.test(t(f.badge)) ? " is-live" : "";
   return `
   <article class="tile proj reveal${f.size === "wide" ? " proj--wide" : ""}">
@@ -141,7 +142,7 @@ function renderProject(f) {
   </article>`;
 }
 
-function renderJob(j) {
+function renderJob(j: Job): string {
   const badge = j.current ? `<span class="badge is-live">${esc(t(C.ui.current))}</span>` : "";
   const d = j.d ? `<p>${esc(t(j.d))}</p>` : "";
   return `
@@ -155,4 +156,4 @@ function renderJob(j) {
   </li>`;
 }
 
-export const getLang = () => lang;
+export const getLang = (): Lang => lang;

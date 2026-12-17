@@ -1,7 +1,0 @@
-.git
-.env
-node_modules
-dist
-apps/web/dist
-.DS_Store
-npm-debug.log

@@ -3,8 +3,12 @@
  * All site content lives here. Every translatable field is { tr, en }.
  * Kaynak / source: güncel CV.
  */
+import type { Content, Localized } from "./schema.ts";
 
-export const profile = {
+/** UI strings: kept literal so render code can reach nested keys with type safety. */
+type Ui = Record<string, Localized | Record<string, Localized>>;
+
+export const profile: Content["profile"] = {
   name: "Mert Güney",
   email: "k.mertguney@gmail.com",
   linkedin: "https://www.linkedin.com/in/merttguney/",
@@ -36,7 +40,7 @@ export const profile = {
 };
 
 /* İlgi alanları: AI agent'lar, MCP, Claude Code */
-export const interests = {
+export const interests: Content["interests"] = {
   intro: {
     tr: "Yapay zekâ destekli geliştirmenin nereye gittiğini yakından takip ediyorum. Günlük işimde Claude Code kullanıyor, agent'ların araçlara MCP üzerinden nasıl bağlandığını deneyerek öğreniyorum.",
     en: "I follow closely where AI-assisted development is heading. I use Claude Code day to day and learn by experimenting with how agents connect to tools over MCP."
@@ -71,7 +75,7 @@ export const interests = {
   }
 };
 
-export const about = {
+export const about: Content["about"] = {
   body: [
     {
       tr: "İstanbul Atlas Üniversitesi'nde Bilgisayar Mühendisliği (İngilizce) 3. sınıf öğrencisiyim, Haziran 2028'de mezun olacağım. Stajlar, eğitim programları ve gerçek müşteri projeleriyle yapay zekâ, backend geliştirme ve makine öğrenmesinde uygulamalı deneyim kazandım.",
@@ -90,7 +94,7 @@ export const about = {
   languages: { tr: "Türkçe (ana dil) · İngilizce (B2)", en: "Turkish (native) · English (B2)" }
 };
 
-export const projects = [
+export const projects: Content["projects"] = [
   {
     badge: { tr: "PoC · Test ortamında", en: "PoC · In testing" },
     org: "IC Holding",
@@ -158,7 +162,7 @@ export const projects = [
   }
 ];
 
-export const experience = [
+export const experience: Content["experience"] = [
   {
     period: { tr: "Eyl 2026 — Günümüz", en: "Sep 2026 — Present" },
     current: true,
@@ -213,7 +217,7 @@ export const experience = [
   }
 ];
 
-export const skills = [
+export const skills: Content["skills"] = [
   { g: { tr: "AI & LLM", en: "AI & LLM" }, items: ["RAG", "LLM APIs", "Azure OpenAI", "Claude Code", "MCP", "Cursor"] },
   { g: { tr: "Backend", en: "Backend" }, items: ["Python", "FastAPI", "C#", ".NET Core", "ASP.NET Core", "Web API", "EF Core", "Node.js"] },
   {
@@ -244,7 +248,7 @@ export const skills = [
   { g: { tr: "Altyapı & araçlar", en: "Infra & tools" }, items: ["Docker", "Azure Functions", "RabbitMQ", "Git / GitHub", "Postman", "Swagger"] }
 ];
 
-export const education = [
+export const education: Content["education"] = [
   {
     period: "2023 — 2028",
     t: { tr: "Bilgisayar Mühendisliği (İngilizce)", en: "Computer Engineering (English)" },
@@ -262,7 +266,7 @@ export const education = [
   }
 ];
 
-export const certificates = [
+export const certificates: Content["certificates"] = [
   { date: "10.2026", t: { tr: "AI Innovators Staj Programı Sertifikası", en: "AI Innovators Internship Program Certificate" }, o: "Microsoft" },
   { date: "06.2025", t: { tr: "Yapay Zekâ ve Veri Bilimi Uzmanlık Eğitimi", en: "AI & Data Science Expertise Training" }, o: "Siliconmade Academy" },
   { date: "11.2024", t: { tr: "Backend Yazılım Uzmanlık Eğitimi", en: "Backend Software Expertise Training" }, o: "Siliconmade Academy" },
@@ -302,4 +306,6 @@ export const ui = {
   },
   copy: { tr: "Kopyala", en: "Copy" },
   copied: { tr: "Kopyalandı", en: "Copied" }
-};
+} satisfies Ui;
+
+export const content: Content = { profile, interests, about, projects, experience, skills, education, certificates, ui };

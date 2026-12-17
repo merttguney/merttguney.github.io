@@ -1,25 +1,23 @@
-name: Deploy to GitHub Pages
+name: CI & Deploy
 
+# Every push and PR runs the quality gate. Only a green gate on main is deployed.
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  check:
+    name: Typecheck, validate, build, links, Lighthouse
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
 
@@ -38,15 +36,41 @@ jobs:
             echo "VITE_BASE=/${{ github.event.repository.name }}/" >> "$GITHUB_ENV"
           fi
 
-      - run: npm run build:web
-        env:
-          VITE_BASE: ${{ env.VITE_BASE }}
+      - run: npm run typecheck
+      - run: npm run validate
+      - run: npm run build
 
-      - uses: actions/configure-pages@v6
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config lychee.toml --root-dir "${{ github.workspace }}/apps/web/dist" "apps/web/dist/**/*.html"
+          fail: true
+
+      - name: Lighthouse budget
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./lighthouserc.json
+          uploadArtifacts: true
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: apps/web/dist
 
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v6
       - id: deployment
         uses: actions/deploy-pages@v5

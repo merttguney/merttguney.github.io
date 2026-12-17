@@ -1,82 +1,54 @@
 # Mert Güney — Portfolio
 
-**Live site: [merttguney.github.io](https://merttguney.github.io)**
+[![CI & Deploy](https://github.com/merttguney/merttguney.github.io/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/merttguney/merttguney.github.io/actions/workflows/deploy-pages.yml)
 
-AI Engineer Intern · AI agents, MCP, RAG · [LinkedIn](https://www.linkedin.com/in/merttguney/) · [GitHub](https://github.com/merttguney)
+**Live: [merttguney.github.io](https://merttguney.github.io)** · AI Engineer Intern · AI agents, MCP, RAG ·
+[LinkedIn](https://www.linkedin.com/in/merttguney/) · [GitHub](https://github.com/merttguney)
 
-Source for my personal portfolio (static bilingual TR/EN site built with Vite), plus an optional React admin CMS.
+A fast, bilingual (TR/EN) static portfolio. Content is typed and schema-validated, and every change
+passes a quality gate before it is deployed.
 
 ## Architecture
 
 ```
-Browser → Nginx (web) → Express API → Supabase (production)
-                              ↘ data/portfolio.json (local dev fallback)
+apps/web/src/content/content.ts ──► schema.ts (zod) ──► npm run validate ─┐
+apps/web/src/{render,main}.ts   ──► tsc --noEmit                          ├─► CI gate ─► GitHub Pages
+apps/web/index.html + css       ──► vite build ──► links ──► Lighthouse ──┘
 ```
 
-- **/** — Public site, fetches `GET /api/portfolio` (client-side render)
-- **/admin** — Content editor
-- **API** — Portfolio CRUD + static `/assets`
+- **No server, no database, no secrets.** The site is plain HTML/CSS plus ~9 kB of gzipped TypeScript.
+- **Content as code.** All text lives in [`content.ts`](apps/web/src/content/content.ts). Every
+  translatable field is `{ tr, en }`; the [zod schema](apps/web/src/content/schema.ts) makes a missing
+  translation, a bad URL or a missing asset a failing check, not a broken page.
+- **Quality gate** ([workflow](.github/workflows/deploy-pages.yml)), on every push and PR:
+  typecheck → content validation → build → link check ([lychee](lychee.toml)) →
+  Lighthouse budget ([config](lighthouserc.json): accessibility, SEO ≥ 95, best practices ≥ 90).
+  Only a green run on `main` is deployed.
+- Motion: scroll reveals, cursor spotlight and View Transitions for theme/language, all disabled
+  under `prefers-reduced-motion`.
 
-## Public site content
+Why it is static: see [docs/adr/0001-static-site.md](docs/adr/0001-static-site.md).
 
-The public page (`apps/web/index.html`) is a static, bilingual (TR/EN) site. All of its text lives in
-[`apps/web/js/content.js`](apps/web/js/content.js); every translatable field is `{ tr, en }`.
-Edit that file and push to `main` to update the site. The admin panel / API below still work,
-but they no longer drive the public page.
-
-## GitHub Pages (static)
-
-Public site only (content is bundled from `data/portfolio.json`; no API/admin on Pages).
-
-**User site URL:** https://merttguney.github.io/ — requires the GitHub repo to be named **`merttguney.github.io`** (not `PortfolioWebsite`).
-
-1. On GitHub: **Settings → General → Repository name** → rename to `merttguney.github.io` (or create that repo and push this code).
-2. Update local remote: `git remote set-url origin git@github.com:merttguney/merttguney.github.io.git`
-3. Push `main` — workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) deploys automatically.
-4. **Settings → Pages → Build and deployment → Source: GitHub Actions** (first time only).
-
-Local preview (user site): `VITE_BASE=/ npm run build:pages && npx vite preview --config apps/web/vite.config.ts --outDir apps/web/dist`
-
-## Local development
+## Develop
 
 ```bash
-npm install
-cp .env.example .env
-npm run dev
+npm ci
+npm run dev        # http://localhost:5173
+npm run check      # typecheck + validate + build (what CI runs before links/Lighthouse)
 ```
 
-| URL | Service |
-|-----|---------|
-| http://localhost:5173 | Public + Admin |
-| http://localhost:4000 | API |
+To change content, edit `apps/web/src/content/content.ts`, run `npm run check`, push to `main`.
 
-Without Supabase env vars, API uses `data/portfolio.json`. Admin save → refresh public page.
+## Layout
 
-## Supabase (production)
-
-1. Create project at [supabase.com](https://supabase.com)
-2. SQL Editor → run [`supabase/schema.sql`](supabase/schema.sql)
-3. Run [`supabase/seed.sql`](supabase/seed.sql)
-4. `.env`:
-
-```env
-SUPABASE_URL=https://xxx.supabase.co
-SUPABASE_SERVICE_ROLE_KEY=eyJ...
-ADMIN_TOKEN=your-secure-token
-VITE_ADMIN_TOKEN=your-secure-token
 ```
-
-5. `docker compose up --build`
-
-Check API: `GET http://localhost:4000/health` → `"storage": "supabase"`
-
-## Docker
-
-```bash
-docker compose up --build
+apps/web/
+  index.html            page shell (sections are filled from content)
+  css/styles.css        design tokens, light/dark themes, motion
+  public/               photo, CV, favicon (copied as-is)
+  src/content/          content.ts + schema.ts
+  src/render.ts         content → DOM
+  src/main.ts           language, theme, reveals, nav
+scripts/validate-content.ts
+docs/adr/               architecture decisions
 ```
-
-- Web: http://localhost:8080
-- API: http://localhost:4000
-
-Full context for AI assistants: [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md)
