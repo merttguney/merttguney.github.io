@@ -39,8 +39,16 @@ let raw = false;
 async function boot(): Promise<void> {
   show("loading");
   const { data } = await client.auth.getSession();
+  // A magic link that was already used or expired comes back as ?error=...; drop it from the URL.
+  const authError = new URLSearchParams(location.search).get("error");
+  if (authError) history.replaceState(null, "", location.pathname);
   if (!data?.session) {
     show("login");
+    if (authError) {
+      const msg = $("[data-login-msg]");
+      msg.className = "msg bad";
+      msg.textContent = "Giriş linki geçersiz ya da süresi dolmuş. Yeni bir link iste.";
+    }
     return;
   }
   $("[data-who]").textContent = data.user.email;
