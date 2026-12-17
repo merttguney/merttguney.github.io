@@ -2,7 +2,8 @@ import * as C from "./content/content.ts";
 import type { Job, Project, TextOrLocalized } from "./content/schema.ts";
 import { blogUrl, pageLabel, pageMain, pageMeta, projectUrl, publishedPosts, type Page } from "./pages.ts";
 
-const BASE = import.meta.env.BASE_URL;
+/** Vite's base path; scripts/prerender.ts sets __BASE__ when this module runs at build time in Node. */
+const BASE: string = import.meta.env?.BASE_URL ?? (globalThis as { __BASE__?: string }).__BASE__ ?? "/";
 /** Set on project and blog pages by scripts/prerender.ts; absent on the home page. */
 const PAGE: Page | null = (() => {
   const { page, slug } = document.body.dataset;
@@ -39,7 +40,7 @@ const ui = (key: string): string => {
 /** Prefixes site-relative asset paths with Vite's base so they work under a sub-path too. */
 export function publicUrl(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;
-  return import.meta.env.BASE_URL + url.replace(/^\//, "");
+  return BASE + url.replace(/^\//, "");
 }
 
 const ICONS = {

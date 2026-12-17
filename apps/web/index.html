@@ -20,6 +20,12 @@
           document.documentElement.dataset.theme = t;
           var l = localStorage.getItem("mg-lang");
           if (l) document.documentElement.lang = l;
+          // The HTML is prerendered in Turkish: hide <main> for English readers until main.ts has
+          // switched it (or 1.5 s pass, so a failed script never leaves the page blank).
+          if (l === "en") {
+            document.documentElement.dataset.pending = "";
+            setTimeout(function () { delete document.documentElement.dataset.pending; }, 1500);
+          }
         } catch (e) {}
       })();
     </script>

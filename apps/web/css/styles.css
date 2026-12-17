@@ -1769,3 +1769,7 @@ svg {
 a.ask-src__item {
   text-decoration: none;
 }
+html[data-pending] main,
+html[data-pending] .nav__links {
+  visibility: hidden;
+}

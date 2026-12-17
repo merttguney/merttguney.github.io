@@ -51,6 +51,7 @@ function observeReveals() {
 
 /* ── language ── */
 render(store.get("mg-lang") === "en" ? "en" : "tr");
+delete root.dataset.pending; // set by the head script for English readers (the HTML is in Turkish)
 observeReveals();
 bindSpotlight();
 
