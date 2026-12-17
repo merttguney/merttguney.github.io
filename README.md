@@ -41,6 +41,8 @@ Neon Postgres: site_content (+ revisions) ◄── anonymous read ── Sync c
 - Motion: scroll reveals, cursor spotlight and View Transitions for theme/language, all disabled
   under `prefers-reduced-motion`.
 
+Progress log: [docs/PROGRESS.md](docs/PROGRESS.md) · roadmap: [docs/ROADMAP.md](docs/ROADMAP.md).
+
 Decisions: [0001 static site](docs/adr/0001-static-site.md) · [0002 CMS on Neon](docs/adr/0002-cms-on-neon.md) · [0003 Ask assistant](docs/adr/0003-ask-assistant.md).
 
 ## Develop

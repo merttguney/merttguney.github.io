@@ -1,6 +1,7 @@
 # Roadmap
 
 What is done and what comes next, in order. Everything stays on free tiers.
+The full history and operating notes are in [PROGRESS.md](PROGRESS.md).
 
 ## Done
 
@@ -11,6 +12,7 @@ What is done and what comes next, in order. Everything stays on free tiers.
 - Admin "Şimdi yayınla" button (`publish` function). GitHub token expires **2027-12-17**.
 - GoatCounter page views (cookieless): https://mertguney.goatcounter.com
 - Google Search Console: domain verified, sitemap submitted; Person structured data on the home page.
+- GitHub profile website field points to mertguney.dev (LinkedIn already did).
 
 ## Next
 
