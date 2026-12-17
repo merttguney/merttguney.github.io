@@ -33,10 +33,13 @@ Neon Postgres: site_content (+ revisions) ◄── anonymous read ── Sync c
   typecheck → content validation → build → link check ([lychee](lychee.toml)) →
   Lighthouse budget ([config](lighthouserc.json): accessibility, SEO ≥ 95, best practices ≥ 90).
   Only a green run on `main` is deployed.
+- **Ask me** ([ADR 0003](docs/adr/0003-ask-assistant.md)): a RAG assistant on the site. A Neon Function
+  ([`functions/ask`](functions/ask/index.ts)) embeds the content into pgvector, retrieves the closest chunks
+  and answers with Gemini's free tier, behind an answer cache and daily limits.
 - Motion: scroll reveals, cursor spotlight and View Transitions for theme/language, all disabled
   under `prefers-reduced-motion`.
 
-Decisions: [0001 static site](docs/adr/0001-static-site.md) · [0002 CMS on Neon](docs/adr/0002-cms-on-neon.md).
+Decisions: [0001 static site](docs/adr/0001-static-site.md) · [0002 CMS on Neon](docs/adr/0002-cms-on-neon.md) · [0003 Ask assistant](docs/adr/0003-ask-assistant.md).
 
 ## Develop
 
@@ -46,6 +49,7 @@ npm run dev        # http://localhost:5173
 npm run sync       # pull content from Neon into content.json
 npm run check      # typecheck + validate + build site and admin
 npm run admin:dev  # admin on http://localhost:5174
+npm run fn:build   # bundle functions/ask → functions/dist/ask.zip (deployed over the Neon MCP)
 ```
 
 To change content, use the admin (https://merttguney-admin.netlify.app) or update `site_content` over
@@ -62,6 +66,7 @@ apps/web/
   src/content/          schema.ts, content.json (snapshot), content.ts
   src/render.ts         content → DOM
   src/main.ts           language, theme, reveals, nav
+functions/ask/         RAG endpoint (Neon Functions): chunking, retrieval, Gemini
 scripts/               sync-content.ts, validate-content.ts, neon.ts
 db/migrations/         Neon schema and policies
 docs/adr/               architecture decisions

@@ -5,3 +5,4 @@ apps/web/dist
 .claude/
 .lighthouseci/
 .DS_Store
+functions/dist/

@@ -1,4 +1,5 @@
 import { render, getLang, uiString, type Lang } from "./render.ts";
+import { initAsk } from "./ask.ts";
 
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -145,3 +146,4 @@ document.querySelector<HTMLButtonElement>("[data-copy-mail]")?.addEventListener(
 });
 
 document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());
+initAsk(getLang);
