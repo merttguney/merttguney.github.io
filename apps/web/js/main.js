@@ -20,6 +20,15 @@ const store = {
   }
 };
 
+/* ── smooth state changes (View Transitions, falls back to an instant swap) ── */
+function transition(update, kind) {
+  if (reduced || !document.startViewTransition) return update();
+  root.dataset.vt = kind;
+  const vt = document.startViewTransition(update);
+  vt.finished.finally(() => delete root.dataset.vt);
+  return vt;
+}
+
 /* ── reveal on scroll ── */
 const io = new IntersectionObserver(
   (entries) =>
@@ -48,18 +57,29 @@ document.querySelectorAll("[data-lang-btn]").forEach((b) =>
     const l = b.dataset.langBtn;
     if (l === getLang()) return;
     store.set("mg-lang", l);
-    render(l);
-    observeReveals();
-    bindSpotlight();
+    transition(() => {
+      render(l);
+      // content swapped in place: show it at once instead of replaying the scroll reveal
+      document.querySelectorAll(".reveal").forEach((el) => {
+        if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
+      });
+      observeReveals();
+      bindSpotlight();
+    }, "lang");
   })
 );
 
-/* ── theme ── */
-document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+/* ── theme: circular reveal from the toggle ── */
+document.querySelector("[data-theme-toggle]")?.addEventListener("click", (e) => {
   const next = root.dataset.theme === "dark" ? "light" : "dark";
-  root.dataset.theme = next;
-  store.set("mg-theme", next);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#f7f7f5");
+  const r = e.currentTarget.getBoundingClientRect();
+  root.style.setProperty("--vt-x", `${r.left + r.width / 2}px`);
+  root.style.setProperty("--vt-y", `${r.top + r.height / 2}px`);
+  transition(() => {
+    root.dataset.theme = next;
+    store.set("mg-theme", next);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#f7f7f5");
+  }, "theme");
 });
 
 /* ── cursor spotlight on tiles ── */
