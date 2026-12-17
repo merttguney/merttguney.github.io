@@ -224,3 +224,31 @@ legend {
     grid-template-columns: 1fr;
   }
 }
+.publish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+}
+.publish.ok span {
+  color: var(--ok);
+}
+.publish.bad span {
+  color: var(--bad);
+}
+.publish a {
+  color: var(--accent);
+}
+.hint {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}

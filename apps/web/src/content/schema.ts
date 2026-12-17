@@ -14,6 +14,10 @@ const url = z.string().url().startsWith("https://");
 const asset = z.string().regex(/^[\w./-]+$/, "relative path without leading slash");
 
 const iconKey = z.enum(["agent", "plug", "terminal", "search"]);
+/** URL segment: lowercase words joined by hyphens ("text2sql-assistant"). */
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, digits and hyphens");
+/** Long text in a small Markdown subset (see apps/web/src/md.ts). */
+const markdown = localized;
 
 export const profileSchema = z
   .object({
@@ -49,8 +53,23 @@ export const aboutSchema = z
   })
   .strict();
 
+/** The project's own page (/projects/<slug>/). Only projects with a detail get a page. */
+export const projectDetailSchema = z
+  .object({
+    period: localized.optional(),
+    role: localized.optional(),
+    problem: markdown,
+    solution: markdown,
+    architecture: markdown.optional(),
+    results: markdown.optional(),
+    links: z.array(z.object({ label: localized, url }).strict()).optional()
+  })
+  .strict();
+
 export const projectSchema = z
   .object({
+    slug: slug.optional(),
+    detail: projectDetailSchema.optional(),
     badge: localized,
     org: textOrLocalized,
     title: localized,
@@ -80,6 +99,18 @@ export const certificateSchema = z
   .object({ date: z.string().regex(/^\d{2}\.\d{4}$/, "MM.YYYY"), t: localized, o: text })
   .strict();
 
+export const postSchema = z
+  .object({
+    slug,
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD"),
+    published: z.boolean(),
+    title: localized,
+    summary: localized,
+    body: markdown,
+    tags: z.array(text)
+  })
+  .strict();
+
 export const uiSchema = z.record(z.union([localized, z.record(localized)]));
 
 export const contentSchema = z
@@ -92,12 +123,23 @@ export const contentSchema = z
     skills: z.array(skillGroupSchema).min(1),
     education: z.array(educationSchema),
     certificates: z.array(certificateSchema),
+    posts: z.array(postSchema).optional(),
     ui: uiSchema
   })
-  .strict();
+  .strict()
+  .superRefine((c, ctx) => {
+    c.projects.forEach((p, i) => {
+      if (p.detail && !p.slug) ctx.addIssue({ code: "custom", path: ["projects", i, "slug"], message: "a project with a detail page needs a slug" });
+    });
+    const dupes = (xs: (string | undefined)[]) => xs.filter((x, i) => x && xs.indexOf(x) !== i);
+    for (const d of dupes(c.projects.map((p) => p.slug))) ctx.addIssue({ code: "custom", path: ["projects"], message: `duplicate slug "${d}"` });
+    for (const d of dupes((c.posts ?? []).map((p) => p.slug))) ctx.addIssue({ code: "custom", path: ["posts"], message: `duplicate slug "${d}"` });
+  });
 
 export type Localized = z.infer<typeof localized>;
 export type TextOrLocalized = z.infer<typeof textOrLocalized>;
 export type Content = z.infer<typeof contentSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type Job = z.infer<typeof jobSchema>;
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
+export type Post = z.infer<typeof postSchema>;

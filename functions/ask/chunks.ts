@@ -4,6 +4,7 @@
  * widget (apps/web/src/ask.ts maps them to page sections).
  */
 import type { Content, Localized, TextOrLocalized } from "../../apps/web/src/content/schema.ts";
+import { mdText } from "../../apps/web/src/md.ts";
 
 export type Chunk = { id: string; title: string; body: string };
 
@@ -76,7 +77,14 @@ export function chunksFrom(c: Content): Chunk[] {
         both(pr.desc),
         ...(pr.points ?? []).map(both),
         `Stack: ${pr.stack.join(", ")}`,
-        pr.link && `Link: ${pr.link}`
+        pr.link && `Link: ${pr.link}`,
+        // The project page's long text, English only to keep the context small.
+        pr.detail?.period?.en && `Period: ${pr.detail.period.en}`,
+        pr.detail?.role?.en && `Role: ${pr.detail.role.en}`,
+        pr.detail && `Problem: ${mdText(pr.detail.problem.en)}`,
+        pr.detail && `What was built: ${mdText(pr.detail.solution.en)}`,
+        pr.detail?.architecture?.en && `Architecture: ${mdText(pr.detail.architecture.en)}`,
+        pr.detail?.results?.en && `Outcome: ${mdText(pr.detail.results.en)}`
       )
     })
   );
@@ -90,5 +98,14 @@ export function chunksFrom(c: Content): Chunk[] {
       )
     })
   );
+  (c.posts ?? [])
+    .filter((x) => x.published)
+    .forEach((x, i) =>
+      out.push({
+        id: `post-${i}`,
+        title: x.title.en,
+        body: lines(`Blog post (${x.date}): ${x.title.en} / ${x.title.tr}`, x.summary.en, mdText(x.body.en))
+      })
+    );
   return out;
 }

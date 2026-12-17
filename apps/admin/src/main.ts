@@ -26,8 +26,36 @@ const TABS: Record<string, string> = {
   skills: "Yetenekler",
   education: "Eğitim",
   certificates: "Sertifikalar",
+  posts: "Blog",
   ui: "Arayüz metinleri"
 };
+
+/* ── templates for things the content may not have yet ── */
+
+const L = (): Json => ({ tr: "", en: "" });
+const DETAIL = (): Json => ({ period: L(), role: L(), problem: L(), solution: L(), architecture: L(), results: L(), links: [] });
+const POST = (): Json => ({
+  slug: "",
+  date: new Date().toISOString().slice(0, 10),
+  published: false,
+  title: L(),
+  summary: L(),
+  body: L(),
+  tags: []
+});
+/** What "+ Ekle" puts into an empty list, by the list's key. */
+const ITEM: Record<string, () => Json> = {
+  posts: POST,
+  links: () => ({ label: L(), url: "https://" }),
+  tags: () => "",
+  points: L,
+  stack: () => ""
+};
+/** Long Markdown fields: always a big text box, with a syntax hint. */
+const MARKDOWN = new Set(["problem", "solution", "architecture", "results", "body"]);
+const MD_HINT = "Markdown: ## başlık, - madde, **kalın**, `kod`, [link](https://…). Boş satır = yeni paragraf.";
+
+const PUBLISH = "https://br-weathered-wave-bhaxpk2a-publish.compute.c-10.eu-central-1.aws.neon.tech/";
 
 let loaded: { data: Content; updatedAt: string } | null = null;
 let draft: Record<string, Json> = {};
@@ -60,7 +88,64 @@ async function boot(): Promise<void> {
   }
   await load();
   show("editor");
+  void refreshPublish();
 }
+
+/* ── publish now ── */
+
+type Run = { status: string; conclusion: string | null; url: string; at: string };
+
+async function callPublish(method: "GET" | "POST"): Promise<{ run?: Run | null; started?: boolean; running?: boolean; error?: string }> {
+  const { data } = await client.auth.getSession();
+  const token = data?.session?.token;
+  if (!token) return { error: "unauthorized" };
+  const res = await fetch(PUBLISH, { method, headers: { Authorization: `Bearer ${token}` } });
+  return res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+}
+
+function publishStatus(text: string, kind: "" | "ok" | "bad", url?: string): void {
+  const box = $("[data-publish]");
+  box.className = `publish ${kind}`;
+  const span = $("[data-publish-status]");
+  span.textContent = text;
+  if (url) span.append(" ", Object.assign(document.createElement("a"), { href: url, target: "_blank", rel: "noopener", textContent: "Ayrıntı ↗" }));
+}
+
+let poll: number | undefined;
+async function refreshPublish(): Promise<void> {
+  $("[data-publish]").hidden = false;
+  const r = await callPublish("GET").catch(() => ({ error: "network" }) as const);
+  if ("error" in r && r.error) {
+    $("[data-publish-btn]").toggleAttribute("disabled", r.error === "not_configured");
+    if (r.error === "not_configured") publishStatus("Yayınla butonu henüz kurulmadı; kayıtlar 15 dakikada bir otomatik yansır.", "");
+    return;
+  }
+  const run = "run" in r ? r.run : null;
+  const busy = !!run && run.status !== "completed";
+  $<HTMLButtonElement>("[data-publish-btn]").disabled = busy;
+  clearTimeout(poll);
+  if (!run) return publishStatus("Henüz yayın yok.", "");
+  const when = new Date(run.at).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
+  if (busy) {
+    publishStatus(`Yayınlanıyor (${when})… İçerik çekilip site yeniden derleniyor, birkaç dakika sürer.`, "", run.url);
+    poll = window.setTimeout(refreshPublish, 15_000);
+  } else if (run.conclusion === "success") publishStatus(`Son yayın: ${when} ✓`, "ok", run.url);
+  else publishStatus(`Son yayın başarısız (${when}).`, "bad", run.url);
+}
+
+$("[data-publish-btn]").addEventListener("click", async () => {
+  if (isDirty() && !confirm("Kaydedilmemiş değişiklikler yayına girmez. Yine de yayınlansın mı?")) return;
+  $<HTMLButtonElement>("[data-publish-btn]").disabled = true;
+  publishStatus("Başlatılıyor…", "");
+  const r = await callPublish("POST").catch(() => ({ error: "network" }));
+  if (r.error) {
+    publishStatus(r.error === "unauthorized" ? "Oturum düştü; sayfayı yenile." : "Başlatılamadı, biraz sonra tekrar dene.", "bad");
+    $<HTMLButtonElement>("[data-publish-btn]").disabled = false;
+    return;
+  }
+  // GitHub lists the new run a few seconds after the dispatch.
+  setTimeout(refreshPublish, 4000);
+});
 
 $("[data-login]").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -137,7 +222,7 @@ $("[data-save]").addEventListener("click", async () => {
   if (!data?.length) return setStatus("Başka bir yerden kaydedilmiş. Sayfayı yenileyip tekrar dene.", "bad");
   loaded = { data: parsed.data, updatedAt: (data[0] as { updated_at: string }).updated_at };
   validate();
-  setStatus("Kaydedildi. 15 dakika içinde siteye yansır.", "ok");
+  setStatus("Kaydedildi. Hemen görmek için “Şimdi yayınla”ya bas.", "ok");
   void loadHistory();
 });
 
@@ -222,6 +307,7 @@ function renderForm(): void {
     rawEl.value = JSON.stringify(draft, null, 2);
     return;
   }
+  if (tab === "posts" && !Array.isArray(draft.posts)) draft.posts = [];
   form.replaceChildren(editor(draft[tab] ?? null, [tab]));
 }
 
@@ -249,10 +335,13 @@ function editor(value: Json, path: Path): HTMLElement {
     for (const lang of ["tr", "en"] as const) {
       const wrap = document.createElement("div");
       wrap.append(Object.assign(document.createElement("small"), { textContent: lang.toUpperCase() }));
-      wrap.append(textInput(value[lang], (v) => set([...path, lang], v)));
+      wrap.append(textInput(value[lang], (v) => set([...path, lang], v), isMd(path)));
       pair.append(wrap);
     }
-    return pair;
+    if (!isMd(path)) return pair;
+    const box = document.createElement("div");
+    box.append(pair, Object.assign(document.createElement("small"), { className: "hint", textContent: MD_HINT }));
+    return box;
   }
   if (typeof value === "string") return textInput(value, (v) => set(path, v));
   if (typeof value === "boolean") {
@@ -291,8 +380,9 @@ function editor(value: Json, path: Path): HTMLElement {
     });
     box.append(
       button("+ Ekle", () => {
-        const template = value[value.length - 1] ?? "";
-        value.push(blank(template));
+        const key = String(path[path.length - 1]);
+        const last = value[value.length - 1];
+        value.push(last !== undefined ? blank(last) : (ITEM[key]?.() ?? ""));
         validate();
         renderForm();
       })
@@ -314,6 +404,19 @@ function editor(value: Json, path: Path): HTMLElement {
       }
       field.append(inner);
       fs.append(field);
+    }
+    // A project without its own page yet: offer one.
+    if (path.length === 2 && path[0] === "projects" && !("detail" in value)) {
+      fs.append(
+        button("+ Detay sayfası ekle", () => {
+          const p = value as Record<string, Json>;
+          const title = (p.title as { en?: string } | null)?.en ?? "";
+          p.slug ??= title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          p.detail = DETAIL();
+          validate();
+          renderForm();
+        })
+      );
     }
     return fs;
   }
@@ -337,11 +440,13 @@ function blank(v: Json): Json {
   return v;
 }
 
-function textInput(value: string, onInput: (v: string) => void): HTMLElement {
-  const long = value.length > 70;
+const isMd = (path: Path) => MARKDOWN.has(String(path[path.length - 1]));
+
+function textInput(value: string, onInput: (v: string) => void, markdown = false): HTMLElement {
+  const long = markdown || value.length > 70;
   const el = document.createElement(long ? "textarea" : "input");
   el.value = value;
-  if (long) (el as HTMLTextAreaElement).rows = Math.min(8, Math.ceil(value.length / 70));
+  if (long) (el as HTMLTextAreaElement).rows = markdown ? Math.min(24, Math.max(6, value.split("\n").length + Math.ceil(value.length / 90))) : Math.min(8, Math.ceil(value.length / 70));
   el.addEventListener("input", () => onInput(el.value));
   return el;
 }

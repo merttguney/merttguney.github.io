@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config apps/web/vite.config.ts",
-    "build": "vite build --config apps/web/vite.config.ts",
+    "build": "vite build --config apps/web/vite.config.ts && tsx scripts/prerender.ts",
     "preview": "vite preview --config apps/web/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate-content.ts",
@@ -14,7 +14,8 @@
     "admin:dev": "vite --config apps/admin/vite.config.ts",
     "admin:build": "vite build --config apps/admin/vite.config.ts",
     "fn:build": "esbuild functions/ask/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=functions/dist/index.mjs && cd functions/dist && rm -f ask.zip && zip -q -j -X ask.zip index.mjs",
-    "ask:eval": "GEMINI_API_KEY=$(security find-generic-password -s portfolio-gemini-key -w) node functions/ask/eval.ts"
+    "ask:eval": "GEMINI_API_KEY=$(security find-generic-password -s portfolio-gemini-key -w) node functions/ask/eval.ts",
+    "fn:build:publish": "esbuild functions/publish/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=functions/dist/publish/index.mjs"
   },
   "devDependencies": {
     "@neon/neon-js": "^0.10.3",

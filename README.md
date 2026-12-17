@@ -56,7 +56,15 @@ npm run ask:eval   # 18-question eval against Gemini (key from the macOS Keychai
 ```
 
 To change content, use the admin (https://merttguney-admin.netlify.app) or update `site_content` over
-the Neon MCP. It goes live on the next sync (or run **Sync content** in Actions).
+the Neon MCP. It goes live on the next sync, or at once with the admin's **Şimdi yayınla** button
+(the `publish` Neon Function: checks the caller with `am_i_admin()` and starts the sync workflow;
+deploy it with `bash scripts/deploy-publish.sh`).
+
+Project pages and the blog are part of the same content: give a project a `slug` and a `detail`
+(Markdown, see [`md.ts`](apps/web/src/md.ts)) and it gets `/projects/<slug>/`; posts with
+`published: true` appear under `/blog/`. `scripts/prerender.ts` writes them as static HTML after
+`vite build`, plus `sitemap.xml` and `robots.txt` (`DRAFTS=1 npm run build` also builds drafts for a
+local look). Page views are counted with GoatCounter (no cookies).
 
 ## Layout
 
@@ -70,7 +78,8 @@ apps/web/
   src/render.ts         content → DOM
   src/main.ts           language, theme, reveals, nav
 functions/ask/         assistant (Neon Functions): notes, prompt, limits, cache, eval
-scripts/               sync-content.ts, validate-content.ts, neon.ts
+functions/publish/     admin "publish now": admin check + GitHub workflow dispatch
+scripts/               sync-content.ts, validate-content.ts, prerender.ts, neon.ts, deploy-publish.sh
 db/migrations/         Neon schema and policies
 docs/adr/               architecture decisions
 ```

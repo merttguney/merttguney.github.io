@@ -1,5 +1,16 @@
 import * as C from "./content/content.ts";
 import type { Job, Project, TextOrLocalized } from "./content/schema.ts";
+import { blogUrl, pageLabel, pageMain, pageMeta, projectUrl, publishedPosts, type Page } from "./pages.ts";
+
+const BASE = import.meta.env.BASE_URL;
+/** Set on project and blog pages by scripts/prerender.ts; absent on the home page. */
+const PAGE: Page | null = (() => {
+  const { page, slug } = document.body.dataset;
+  if (page === "project" && slug) return { kind: "project", slug };
+  if (page === "post" && slug) return { kind: "post", slug };
+  if (page === "blog") return { kind: "blog" };
+  return null;
+})();
 
 export type Lang = "tr" | "en";
 let lang: Lang = "tr";
@@ -115,6 +126,21 @@ export function render(nextLang: Lang): void {
   href("github", p.github);
   href("github2", p.github);
   document.querySelectorAll<HTMLAnchorElement>("[data-cv-link]").forEach((a) => (a.href = publicUrl(p.cvUrl)));
+
+  // Blog link in the nav, only once there is something to read.
+  document.querySelectorAll<HTMLAnchorElement>("[data-blog-link]").forEach((a) => {
+    a.href = blogUrl(BASE);
+    a.textContent = pageLabel("blog", lang);
+    a.hidden = publishedPosts(C.content).length === 0 && PAGE?.kind !== "blog";
+  });
+
+  if (PAGE) {
+    const main = document.querySelector<HTMLElement>("main[data-page-main]");
+    if (main) main.innerHTML = pageMain(C.content, PAGE, lang, BASE);
+    const meta = pageMeta(C.content, PAGE, lang);
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description);
+  }
 }
 
 function renderProject(f: Project): string {
@@ -136,6 +162,7 @@ function renderProject(f: Project): string {
       <ul class="chips">${f.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
       ${link}
     </div>
+    ${f.slug && f.detail ? `<a class="proj__more" href="${projectUrl(BASE, f.slug)}">${lang === "tr" ? "Proje detayı" : "Project details"} <span aria-hidden="true">→</span></a>` : ""}
   </article>`;
 }
 

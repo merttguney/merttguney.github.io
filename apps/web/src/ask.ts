@@ -11,6 +11,7 @@
  */
 import { content } from "./content/content.ts";
 import { publicUrl } from "./render.ts";
+import { blogUrl, postUrl, projectUrl } from "./pages.ts";
 
 type Lang = "tr" | "en";
 type Source = { id: string; title: string };
@@ -77,34 +78,40 @@ const T = {
 type ErrorKey = keyof typeof T.errors;
 
 /** Where each source id lives on the page, and how it is labelled in the visitor's language. */
-function sourceTarget(id: string, l: Lang): { el: Element | null; label: string } {
-  const sec = (s: string) => document.getElementById(s);
-  const head = (s: string) => document.querySelector(`#${s} h2`)?.textContent?.trim() || s;
+/**
+ * Where a cited note lives. On the home page a source scrolls to its card or section; on project and
+ * blog pages, where those sections don't exist, it links to them instead (project page, post, or home).
+ */
+function sourceTarget(id: string, l: Lang): { el: Element | null; href: string | null; label: string } {
+  const base = import.meta.env.BASE_URL;
+  const ui = content.ui as unknown as { sec: Record<string, { tr: string; en: string }> };
   const idx = Number(id.split("-")[1]);
+  const on = (el: Element | null, label: string, href: string | null) => ({ el, href: el ? null : href, label });
   if (id.startsWith("project-")) {
     const p = content.projects[idx];
-    return { el: document.querySelectorAll("[data-bind=projects] > *")[idx] ?? sec("work"), label: p ? p.title[l] : head("work") };
+    const page = p?.slug && p.detail ? projectUrl(base, p.slug) : `${base}#work`;
+    return on(document.querySelectorAll("[data-bind=projects] > *")[idx] ?? null, p ? p.title[l] : ui.sec.work![l], page);
+  }
+  if (id.startsWith("post-")) {
+    const p = (content.posts ?? []).filter((x) => x.published)[idx];
+    return on(null, p ? p.title[l] : "Blog", p ? postUrl(base, p.slug) : blogUrl(base));
   }
   if (id.startsWith("job-")) {
     const j = content.experience[idx];
     const org = j ? (typeof j.org === "string" ? j.org : j.org[l]) : "";
-    return { el: document.querySelectorAll("[data-bind=experience] > *")[idx] ?? sec("experience"), label: j ? `${j.title[l]} · ${org}` : head("experience") };
+    return on(document.querySelectorAll("[data-bind=experience] > *")[idx] ?? null, j ? `${j.title[l]} · ${org}` : ui.sec.experience![l], `${base}#experience`);
   }
-  const map: Record<string, [string, string?]> = {
-    timeline: ["experience"],
-    profile: ["top"],
-    about: ["about"],
-    interests: ["interests"],
-    skills: ["skills", "[data-bind=skills]"],
-    education: ["skills", "[data-bind=education]"]
+  const map: Record<string, [section: string, label: string, inner?: string]> = {
+    timeline: ["experience", ui.sec.experience![l]],
+    profile: ["top", content.profile.name],
+    about: ["about", ui.sec.about![l]],
+    interests: ["interests", ui.sec.interests![l]],
+    skills: ["skills", ui.sec.skills![l], "[data-bind=skills]"],
+    education: ["skills", ui.sec.education![l], "[data-bind=education]"]
   };
-  const [s, inner] = map[id] ?? ["top"];
-  const el = (inner && document.querySelector(inner)?.closest(".tile")) || sec(s);
-  const label =
-    id === "education" ? document.querySelector("[data-bind=education]")?.closest(".tile")?.querySelector("h2")?.textContent?.trim() || head(s)
-    : id === "profile" ? content.profile.name
-    : head(s);
-  return { el, label };
+  const [s, label, inner] = map[id] ?? ["top", content.profile.name];
+  const el = (inner && document.querySelector(inner)?.closest(".tile")) || document.getElementById(s);
+  return on(el, label, `${base}#${s}`);
 }
 
 export function initAsk(getLang: () => Lang): void {
@@ -265,7 +272,13 @@ export function initAsk(getLang: () => Lang): void {
     const row = el("div", "ask-src");
     row.append(el("span", undefined, `${T.sources[l]}:`));
     for (const s of sources) {
-      const { el: target, label: text } = sourceTarget(s.id, l);
+      const { el: target, href, label: text } = sourceTarget(s.id, l);
+      if (href) {
+        const a = el("a", "ask-src__item", `${text} →`);
+        a.href = href;
+        row.append(a);
+        continue;
+      }
       const b = button("ask-src__item", text);
       b.addEventListener("click", () => jumpTo(target));
       row.append(b);
