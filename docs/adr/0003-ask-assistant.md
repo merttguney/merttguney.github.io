@@ -1,6 +1,6 @@
 # ADR 0003 — "Ask about Mert": RAG on Neon Functions + Gemini free tier
 
-- Status: accepted (2026-12-17)
+- Status: accepted (2026-12-17), revised 2026-12-18 (see Revision 1)
 - Builds on: [ADR 0002](0002-cms-on-neon.md)
 
 ## Context
@@ -36,3 +36,32 @@ controllable, and the free quotas must last.
 - If Gemini's free tier changes, swap the model in config, or move to another provider in `gemini()`.
 - Visitor questions are sent to Google's API; free-tier data may be used to improve Google's products.
   Only public portfolio content and the visitor's question are sent.
+
+## Revision 1 (2026-12-18): whole-portfolio context, pinned model, visitor features
+
+Research (architecture review, recruiter/engineer expectations, Gemini/Neon limits) and a local eval
+changed three decisions:
+
+- **No retrieval.** The portfolio is 17 notes, about 4k tokens. Top-5 retrieval left projects out of list
+  questions ("which projects used RAG?" matched 9 notes). Every question now carries all notes; this
+  removed the embedding call, the re-index race and the missing-project answers. `app.rag_chunks` stays
+  unused; retrieval can return from git history (8c36a61) if the content passes ~30k tokens.
+- **Pinned model: `gemini-3.1-flash-lite`.** `-latest` aliases are re-pointed by Google, sometimes to
+  preview models. On the 18-question eval, 3.1 Flash-Lite passed 36/36 runs at ~1.0 s average;
+  3.5 Flash-Lite passed 17/18 at ~3.4 s.
+- **Fixes:** the global daily counter no longer moves for visitors over their own limit; the visitor key
+  uses `x-forwarded-for`, which Neon's edge overwrites (a client-sent `x-real-ip` passes through, so it is
+  not trusted); the cache key keeps `#`/`+` (C#, C and C++ differ); empty or blocked model output gets
+  its own error.
+- **Visitor features:** sources jump to and highlight the page section; CV/email/LinkedIn buttons when the
+  answer is about hiring or missing; follow-ups (last 3 questions, not cached); copy; thumbs up/down
+  stored with the log; a "how it works" panel; Esc, focus trap and live region.
+- **Transparency and privacy:** a notice under the input says answers are AI-generated, processed by
+  Google Gemini and kept anonymously for 90 days (EU AI Act Art. 50 disclosure). Questions are stored with
+  emails and phone numbers removed and deleted after 90 days. We stay on the free tier knowingly: Google
+  may use free-tier prompts to improve its products, and its terms ask for paid services when serving
+  EEA/UK/CH users; the notice tells visitors, and moving to the paid tier is a config-free switch
+  (enable billing on the key's project).
+- **Deploys:** changes are tested on a separate `askdev` function (no logging) and the eval before the
+  production function is touched. Neon keeps serving older deployments' warm instances for a minute or
+  two after a deploy.

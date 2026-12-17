@@ -47,13 +47,13 @@ const T = {
   },
   howBody: {
     tr: [
-      "Model: Google Gemini 3.5 Flash-Lite. Her soruda bu sitenin tüm içeriği (yaklaşık 4 bin token) bağlam olarak gönderilir; içerik bu kadar küçükken parça seçmekten daha eksiksiz cevap verir.",
+      "Model: Google Gemini 3.1 Flash-Lite. Her soruda bu sitenin tüm içeriği (yaklaşık 4 bin token) bağlam olarak gönderilir; içerik bu kadar küçükken parça seçmekten daha eksiksiz cevap verir.",
       "Sadece sitedeki bilgilerle cevaplar; bilmediğini uydurmaz, Mert'e yönlendirir. Kullandığı bölümleri kaynak olarak gösterir.",
       "Altyapı: Neon Functions + Postgres. Aynı sorular önbellekten gelir; kişi başı ve günlük limitler ücretsiz kotayı korur. İçerik admin panelinden değişince asistan da otomatik güncellenir.",
       "Gizlilik: IP adresi saklanmaz. Sorular e-posta ve telefon numaraları silinerek 90 gün tutulur. Ücretsiz katmanda Google soruları ürünlerini geliştirmek için kullanabilir."
     ],
     en: [
-      "Model: Google Gemini 3.5 Flash-Lite. Every question is sent with this site's entire content (about 4k tokens) as context; at this size that is more complete than retrieving a few chunks.",
+      "Model: Google Gemini 3.1 Flash-Lite. Every question is sent with this site's entire content (about 4k tokens) as context; at this size that is more complete than retrieving a few chunks.",
       "It answers only from the site; when something isn't there it says so and points you to Mert. The sections it used are shown as sources.",
       "Stack: Neon Functions + Postgres. Repeated questions are served from a cache, and per-visitor and daily limits protect the free quota. When the content changes in the admin panel, the assistant follows automatically.",
       "Privacy: IP addresses are not stored. Questions are kept for 90 days with emails and phone numbers removed. On the free tier, Google may use them to improve its products."
@@ -221,12 +221,14 @@ export function initAsk(getLang: () => Lang): void {
     reset.hidden = true;
     input.focus();
   });
-  panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
+  // Esc closes the panel wherever focus is (after a source jump it may be on the page).
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) {
       e.preventDefault();
       toggle(false);
-      return;
     }
+  });
+  panel.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
     const items = [...panel.querySelectorAll<HTMLElement>("button, input, a[href]")].filter(
       (x) => !x.closest("[hidden]") && !(x as HTMLButtonElement).disabled

@@ -6,3 +6,5 @@ apps/web/dist
 .lighthouseci/
 .DS_Store
 functions/dist/
+.env.local
+*.local

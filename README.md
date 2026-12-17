@@ -33,9 +33,11 @@ Neon Postgres: site_content (+ revisions) ◄── anonymous read ── Sync c
   typecheck → content validation → build → link check ([lychee](lychee.toml)) →
   Lighthouse budget ([config](lighthouserc.json): accessibility, SEO ≥ 95, best practices ≥ 90).
   Only a green run on `main` is deployed.
-- **Ask me** ([ADR 0003](docs/adr/0003-ask-assistant.md)): a RAG assistant on the site. A Neon Function
-  ([`functions/ask`](functions/ask/index.ts)) embeds the content into pgvector, retrieves the closest chunks
-  and answers with Gemini's free tier, behind an answer cache and daily limits.
+- **Ask me** ([ADR 0003](docs/adr/0003-ask-assistant.md)): an assistant grounded in the site's content. A Neon
+  Function ([`functions/ask`](functions/ask/index.ts)) sends the whole portfolio as context to Gemini's
+  free tier, behind an answer cache and daily limits. Answers cite the page section they come from,
+  offer CV/email/LinkedIn when relevant, and take follow-up questions. A local eval
+  ([`functions/ask/eval.ts`](functions/ask/eval.ts)) checks 18 questions before any deploy.
 - Motion: scroll reveals, cursor spotlight and View Transitions for theme/language, all disabled
   under `prefers-reduced-motion`.
 
@@ -50,6 +52,7 @@ npm run sync       # pull content from Neon into content.json
 npm run check      # typecheck + validate + build site and admin
 npm run admin:dev  # admin on http://localhost:5174
 npm run fn:build   # bundle functions/ask → functions/dist/ask.zip (deployed over the Neon MCP)
+npm run ask:eval   # 18-question eval against Gemini (key from the macOS Keychain)
 ```
 
 To change content, use the admin (https://merttguney-admin.netlify.app) or update `site_content` over
@@ -66,7 +69,7 @@ apps/web/
   src/content/          schema.ts, content.json (snapshot), content.ts
   src/render.ts         content → DOM
   src/main.ts           language, theme, reveals, nav
-functions/ask/         RAG endpoint (Neon Functions): chunking, retrieval, Gemini
+functions/ask/         assistant (Neon Functions): notes, prompt, limits, cache, eval
 scripts/               sync-content.ts, validate-content.ts, neon.ts
 db/migrations/         Neon schema and policies
 docs/adr/               architecture decisions

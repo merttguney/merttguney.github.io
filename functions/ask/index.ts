@@ -20,7 +20,7 @@ import type { Content } from "../../apps/web/src/content/schema.ts";
 const env = (k: string, d = "") => process.env[k] ?? d;
 const CFG = {
   origins: env("ALLOWED_ORIGINS", "https://mertguney.dev,https://merttguney.github.io").split(","),
-  model: env("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+  model: env("GEMINI_MODEL", "gemini-3.1-flash-lite"),
   perVisitorDay: Number(env("LIMIT_PER_VISITOR_DAY", "15")),
   globalDay: Number(env("LIMIT_GLOBAL_DAY", "200")),
   log: env("ASK_LOG", "on") !== "off",
@@ -52,10 +52,12 @@ async function sha(s: string): Promise<string> {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** The client address as seen by the platform's edge (the last hop it appended), not a client-set value. */
+/**
+ * The client address for the per-visitor limit. Neon's edge overwrites x-forwarded-for with the
+ * real client IP (verified 2026-12-18: a client-sent value is replaced), while x-real-ip is passed
+ * through as the client sent it, so it must not be trusted.
+ */
 function clientIp(req: Request): string {
-  const real = req.headers.get("x-real-ip")?.trim();
-  if (real) return real;
   const hops = (req.headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return hops.at(-1) ?? "unknown";
 }
