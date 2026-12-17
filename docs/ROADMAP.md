@@ -13,6 +13,7 @@ The full history and operating notes are in [PROGRESS.md](PROGRESS.md).
 - GoatCounter page views (cookieless): https://mertguney.goatcounter.com
 - Google Search Console: domain verified, sitemap submitted; Person structured data on the home page.
 - GitHub profile website field points to mertguney.dev (LinkedIn already did).
+- Home page prerendered (real text in HTML); full Open Graph/Twitter tags and JSON-LD on every page.
 
 ## Next
 
@@ -24,10 +25,7 @@ available, and how well his work performed*. So the next sprint is **clarity and
    fırsatlarına açık" with a concrete line (role, start date, hours, İstanbul/remote, EU), clarify the
    "Now" box (last internship ended Sep 2026), and end every project page and post with a contact block
    (email, CV, LinkedIn). *Needs from Mert:* start date, hours, work mode, EU remote yes/no, target role.
-2. **Real content in the home page HTML + metadata** (SEO's #1). Prerender the home page's headline,
-   lead and project links into static HTML (today it is filled in by JS); absolute `og:image`,
-   `og:type`, `twitter:card`, `og:url`; `WebSite` + `ProfilePage` JSON-LD, `BlogPosting` on posts,
-   breadcrumbs on project pages; `lastmod` and `/blog/` in the sitemap. Then re-request indexing.
+2. ~~Real content in the home page HTML + metadata~~ **done 2026-12-18** (see PROGRESS.md).
 3. **Publish the first post** (all three reviewers). Optionally add one line on what changes at 100x
    the content. *Mert publishes it.*
 4. **GitHub profile as a second landing page** (AI reviewer). Bio, pin Foundry RAG + portfolio repo,

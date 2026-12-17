@@ -84,6 +84,14 @@ Son güncelleme: 18 Aralık 2026
   - Sitemap gönderildi (5 sayfa, "Başarılı"); ana sayfa için yeniden tarama istendi.
   - GitHub profilindeki web sitesi alanına `https://mertguney.dev` yazıldı.
 - **Dokümantasyon:** README güncellendi, [ROADMAP.md](ROADMAP.md) ve bu dosya eklendi.
+- **Sıradaki adımın belirlenmesi:** üç bağımsız inceleme yapıldı (İK uzmanı, teknik işe alımcı, SEO).
+  Ortak sonuç: site teknik olarak güçlü ama hedef rol, müsaitlik ve ölçülmüş sonuçlar yeterince net değil.
+  Sıradaki sprint "netlik ve kanıt" olarak ROADMAP'e yazıldı.
+- **SEO düzeltmesi:** ana sayfa artık build sırasında gerçek HTML olarak üretiliyor (başlık, açıklama, projeler,
+  deneyim; önceden sadece JS dolduruyordu). Her sayfada tam Open Graph/Twitter etiketleri (tam adresli görsel,
+  sayfa tipi, adres) ve yapılandırılmış veri: ana sayfada WebSite + ProfilePage + Person, projelerde
+  BreadcrumbList + CreativeWork, yazılarda BlogPosting. İngilizce okuyanlarda Türkçe metin bir anlığına bile
+  görünmüyor. Lighthouse 99/100/100/100.
 
 ## İşletme notları
 
@@ -105,5 +113,5 @@ Son güncelleme: 18 Aralık 2026
 ## Bilinen açık işler
 
 - İlk blog yazısının yayınlanması (Mert yapacak).
-- Proje sayfalarına görsel ve rakam eklenmesi, paylaşım kartı görselleri (ROADMAP'te).
+- "Netlik ve kanıt" sprinti: müsaitlik satırı ve iletişim bloğu (Mert'ten bilgi bekleniyor), GitHub profili, Foundry eval sonuçları, rakamlar (ROADMAP'te).
 - `askdev` test fonksiyonu duruyor; kullanılmayacaksa silinebilir.
