@@ -169,6 +169,33 @@
   },
   "projects": [
     {
+      "slug": "text2sql-assistant",
+      "detail": {
+        "period": {
+          "tr": "Tem 2026 — Eyl 2026",
+          "en": "Jul 2026 — Sep 2026"
+        },
+        "role": {
+          "tr": "Fikri önerdim, PoC'yi tek başıma geliştirdim; Azure'a alma ve entegrasyonu diğer ekiplerle yaptım.",
+          "en": "I proposed the idea and built the PoC on my own; the Azure deployment and integration were done with other teams."
+        },
+        "problem": {
+          "tr": "Amaç, yetkili çalışanların şirket verisini SQL bilmeden, sade Türkçe sorularla sorgulayabilmesiydi. Bunu yaparken herkesin yalnızca rolünün izin verdiği veriyi görmesi şarttı.",
+          "en": "The goal was to let authorised employees query company data in plain Turkish, without knowing SQL, while each person sees only the data their role allows."
+        },
+        "solution": {
+          "tr": "- **Şema RAG'ı:** soruyla ilgili tablo ve kolonlar bulunup modele bağlam olarak verilir; SQL'i Azure OpenAI üretir.\n- **AST tabanlı doğrulama:** üretilen SQL çalıştırılmadan önce ayrıştırılıp kontrol edilir.\n- **Erişim kuralları kodda:** rol bazlı sınırlar modele bırakılmaz, uygulama kodunda uygulanır.",
+          "en": "- **Schema RAG:** the tables and columns relevant to a question are retrieved and given to the model; Azure OpenAI generates the SQL.\n- **AST-based validation:** generated SQL is parsed and checked before it runs.\n- **Access rules in code:** role-based limits are enforced in application code, not left to the model."
+        },
+        "architecture": {
+          "tr": "Servis Azure Function App üzerinde çalışır ve şirket ağına VNet ile site-to-site VPN üzerinden bağlanır. Arka uçta Python/FastAPI ve ASP.NET Core, arayüzde React kullanıldı.",
+          "en": "The service runs on an Azure Function App and reaches the company network over a VNet and a site-to-site VPN. The back end uses Python/FastAPI and ASP.NET Core, the front end React."
+        },
+        "results": {
+          "tr": "PoC Azure'a alındı, iç platformun test ortamına entegre edilip gerçek veriyle kullanıldı ve mimari raporla AI ekibine devredildi.",
+          "en": "The PoC was deployed on Azure, integrated into an internal platform's test environment and used with real data, then handed to the AI team with an architecture report."
+        }
+      },
       "badge": {
         "tr": "PoC · Test ortamında",
         "en": "PoC · In testing"
@@ -207,6 +234,25 @@
       "size": "wide"
     },
     {
+      "slug": "avize-carsisi-sales-assistant",
+      "detail": {
+        "problem": {
+          "tr": "Avize Çarşısı'nın kataloğunda 1.000'den fazla ürün var. Mağaza, müşterilerin sorularını anında cevaplayan ve onlara uygun ürünü öneren bir asistan istiyordu.",
+          "en": "Avize Çarşısı's catalogue has more than 1,000 products. The store wanted an assistant that answers shoppers' questions instantly and recommends the right product."
+        },
+        "solution": {
+          "tr": "- **Veri hazırlama:** ürün verisi temizlenip aranabilir hale getirildi.\n- **Hibrit arama:** embedding tabanlı anlamsal arama kelime aramasıyla birleştirilir.\n- **Konuşma hafızası:** takip soruları önceki mesajların bağlamında cevaplanır.",
+          "en": "- **Data preparation:** product data was cleaned and made searchable.\n- **Hybrid search:** embedding-based semantic search is combined with keyword search.\n- **Conversational memory:** follow-up questions are answered in the context of earlier messages."
+        },
+        "architecture": {
+          "tr": "Next.js ve TypeScript ile yazıldı. Ürün embedding'leri Supabase pgvector'de tutulur, cevapları OpenAI üretir. Asistan Ticimax e-ticaret sitesine entegre edildi.",
+          "en": "Built with Next.js and TypeScript. Product embeddings live in Supabase pgvector and OpenAI generates the answers. The assistant is integrated into the store's Ticimax site."
+        },
+        "results": {
+          "tr": "Canlıda; mağazanın sitesinde müşterilere hizmet veriyor.",
+          "en": "Live, serving shoppers on the store's site."
+        }
+      },
       "badge": {
         "tr": "Canlıda",
         "en": "Live"
@@ -242,6 +288,42 @@
       ]
     },
     {
+      "slug": "foundry-local-rag",
+      "detail": {
+        "period": {
+          "tr": "Haz 2026 — Eyl 2026",
+          "en": "Jun 2026 — Sep 2026"
+        },
+        "role": {
+          "tr": "Microsoft AI Innovators programının bitirme projesi; tasarım ve geliştirme bana ait.",
+          "en": "Final project of the Microsoft AI Innovators program; design and development are mine."
+        },
+        "problem": {
+          "tr": "Ses kayıtları, PDF'ler ve notlar üzerinde soru sorabilmek, ama belgeleri ve soruları buluta göndermeden. Transkripsiyon, embedding ve cevap üretiminin tamamı cihazda çalışmalıydı.",
+          "en": "Ask questions over your own audio recordings, PDFs and notes without sending documents or questions to the cloud. Transcription, embeddings and answer generation all had to run on the device."
+        },
+        "solution": {
+          "tr": "- **Hibrit arama:** pgvector (anlamsal) ve tsvector (kelime) sonuçları Reciprocal Rank Fusion ile birleştirilir, ardından cross-encoder ile yeniden sıralanır.\n- **Uydurmaya karşı iki katman:** bir alaka kapısı konu dışı soruları üretime hiç sokmaz; belirsiz durumlarda ayrı bir kontrol, bağlamın soruyu gerçekten cevaplayıp cevaplamadığına bakar.\n- **Denetlenebilir:** inspector paneli her parçanın hangi aramada kaçıncı sırada çıktığını skorlarıyla gösterir. Atıflar modele sorulmadan, programatik örtüşmeyle seçilir.\n- **İki dilli:** soru hangi dilde sorulursa o dilde cevaplanır.\n- **Ölçülerek geliştirildi:** her karar gerekçesiyle yazıldı; etkisi bir değerlendirme scriptiyle öncesi/sonrası ölçüldü.",
+          "en": "- **Hybrid search:** pgvector (semantic) and tsvector (keyword) results are merged with Reciprocal Rank Fusion, then re-ranked with a cross-encoder.\n- **Two layers against hallucination:** a relevance gate keeps off-topic questions out of generation; in unclear cases a separate check verifies that the context really answers the question.\n- **Inspectable:** an inspector panel shows where each chunk ranked in each search, with scores. Citations are chosen by programmatic overlap, not by asking the model.\n- **Bilingual:** questions are answered in the language they are asked in.\n- **Measured:** every decision is written down with its reason, and its effect is measured before and after with an evaluation script."
+        },
+        "architecture": {
+          "tr": "Ses whisper-small ile metne çevrilir, PDF ve metinler doğrudan okunur. Parçalar qwen3-embedding-0.6b ile 1024 boyutlu vektörlere dönüşür ve yerel PostgreSQL 16 + pgvector'de (HNSW ve GIN indeksleri) saklanır. Soru akışı: takip sorusunu yeniden yazma → alaka kapısı → hibrit arama → cross-encoder rerank → bağlam kontrolü → qwen2.5-1.5b ile cevap, atıf ve inspector çıktısı. Modeller Microsoft Foundry Local üzerinden cihazda çalışır.",
+          "en": "Audio is transcribed with whisper-small; PDFs and text are read directly. Chunks are embedded with qwen3-embedding-0.6b into 1024-dimensional vectors and stored in a local PostgreSQL 16 + pgvector (HNSW and GIN indexes). Question flow: follow-up rewrite → relevance gate → hybrid search → cross-encoder rerank → context check → answer with citations and inspector output from qwen2.5-1.5b. The models run on the device through Microsoft Foundry Local."
+        },
+        "results": {
+          "tr": "Programın bitirme projesi olarak teslim edildi. Wi-Fi kapalıyken uçtan uca test edildi ve çalışıyor; yalnızca Foundry Local çalışma zamanı açılışta Microsoft'a bağlanıyor, bu da belgelendi.",
+          "en": "Delivered as the program's final project. Tested end to end with Wi-Fi off and it works; only the Foundry Local runtime connects to Microsoft at start-up, and that is documented."
+        },
+        "links": [
+          {
+            "label": {
+              "tr": "GitHub reposu",
+              "en": "GitHub repository"
+            },
+            "url": "https://github.com/merttguney/MicrosoftFoundryLocalRag"
+          }
+        ]
+      },
       "badge": {
         "tr": "Bitirme projesi",
         "en": "Final project"
@@ -272,6 +354,75 @@
         "pgvector"
       ],
       "link": "https://github.com/merttguney/MicrosoftFoundryLocalRag"
+    },
+    {
+      "slug": "portfolio-ask-assistant",
+      "detail": {
+        "role": {
+          "tr": "Tasarım, geliştirme ve işletme bana ait.",
+          "en": "Design, development and operation are mine."
+        },
+        "problem": {
+          "tr": "Statik bir portfolyonun içeriğini her değişiklikte kodda düzenlemek zahmetliydi; ziyaretçilerin de aradığı bilgiye hızlıca ulaşması gerekiyordu. Kısıt: hiçbir şey ücretli olmayacaktı.",
+          "en": "Editing a static portfolio's content in code for every change was tedious, and visitors needed to find what they look for quickly. Constraint: nothing could cost money."
+        },
+        "solution": {
+          "tr": "- **CMS:** içerik Neon Postgres'te tek bir satırda durur; admin paneli içeriğin şemasından otomatik form üretir, zod ile doğrular ve iyimser kilitle kaydeder. Yetki veritabanında, RLS ile.\n- **Yayın:** zamanlanmış bir GitHub Actions iş akışı içeriği çeker, doğrular, link ve Lighthouse kontrollerinden geçirip GitHub Pages'e yayınlar.\n- **\"Bana sor\" asistanı:** her soruda sitenin tüm içeriği (yaklaşık 4 bin token) Gemini'ye bağlam olarak gider. Cevaplar kullandığı bölümleri kaynak gösterir; kaynağa tıklayınca sayfada o bölüme gidilir.\n- **Kota disiplini:** cevap önbelleği, kişi başı ve günlük limitler modelden önce kontrol edilir.",
+          "en": "- **CMS:** content lives in one Neon Postgres row; the admin panel generates its form from the content's shape, validates with zod and saves with an optimistic lock. Authorisation lives in the database, with RLS.\n- **Publishing:** a scheduled GitHub Actions workflow pulls the content, validates it, runs link and Lighthouse checks and deploys to GitHub Pages.\n- **\"Ask me\" assistant:** every question carries the site's whole content (about 4k tokens) to Gemini as context. Answers cite the sections they used, and a citation scrolls to that part of the page.\n- **Quota discipline:** an answer cache plus per-visitor and daily limits, checked before any model call."
+        },
+        "architecture": {
+          "tr": "Site Vite ile derlenen, framework'süz TypeScript; proje ve blog sayfaları build sırasında statik HTML olarak üretilir. Asistan bir Neon Function: Postgres'e HTTP üzerinden bağlanır, Gemini 3.1 Flash-Lite'ı çağırır. Değişiklikler önce ayrı bir test fonksiyonunda ve yerel değerlendirme setinde denenir.",
+          "en": "The site is framework-free TypeScript built with Vite; project and blog pages are generated as static HTML at build time. The assistant is a Neon Function that talks to Postgres over HTTP and calls Gemini 3.1 Flash-Lite. Changes are tried on a separate staging function and a local eval set first."
+        },
+        "results": {
+          "tr": "Asistan 18 soruluk değerlendirme setinde üst üste 36/36 geçti, cevaplar ortalama yaklaşık 1 saniyede geliyor. Sitede olmayan bir şey sorulduğunda uydurmuyor, ziyaretçiyi iletişime yönlendiriyor.",
+          "en": "The assistant passed its 18-question eval set 36/36 times in a row, answering in about 1 second on average. When asked about something that isn't on the site, it doesn't make things up and points the visitor to contact options."
+        },
+        "links": [
+          {
+            "label": {
+              "tr": "GitHub reposu",
+              "en": "GitHub repository"
+            },
+            "url": "https://github.com/merttguney/merttguney.github.io"
+          }
+        ]
+      },
+      "badge": {
+        "tr": "Canlıda",
+        "en": "Live"
+      },
+      "org": {
+        "tr": "Kişisel proje",
+        "en": "Personal project"
+      },
+      "title": {
+        "tr": "mertguney.dev ve \"Bana sor\" asistanı",
+        "en": "mertguney.dev and its \"Ask me\" assistant"
+      },
+      "desc": {
+        "tr": "Bu site: içeriği admin panelinden yönetilen, iki dilli bir portfolyo ve sitedeki bilgilerle cevap veren bir yapay zekâ asistanı. Tamamı ücretsiz katmanlarda çalışıyor.",
+        "en": "This site: a bilingual portfolio whose content is managed from an admin panel, plus an AI assistant that answers from the site's content. It all runs on free tiers."
+      },
+      "points": [
+        {
+          "tr": "Neon Postgres CMS, RLS ve magic link ile admin",
+          "en": "Neon Postgres CMS, admin with RLS and magic links"
+        },
+        {
+          "tr": "Gemini ile kaynak gösteren asistan, 18 soruluk değerlendirme seti",
+          "en": "Gemini assistant with citations and an 18-question eval set"
+        }
+      ],
+      "stack": [
+        "TypeScript",
+        "Vite",
+        "Neon Postgres",
+        "Neon Functions",
+        "Gemini",
+        "GitHub Actions"
+      ],
+      "link": "https://github.com/merttguney/merttguney.github.io"
     },
     {
       "badge": {
@@ -594,6 +745,31 @@
         "en": "Basic Programming Training (C#)"
       },
       "o": "Siliconmade Academy"
+    }
+  ],
+  "posts": [
+    {
+      "slug": "why-i-removed-retrieval",
+      "date": "2026-12-18",
+      "published": false,
+      "title": {
+        "tr": "Portfolyo asistanımdan retrieval'ı neden kaldırdım",
+        "en": "Why I removed retrieval from my portfolio assistant"
+      },
+      "summary": {
+        "tr": "Küçük bir bilgi tabanında top-k arama cevapları eksik bırakıyordu. Tüm içeriği bağlam olarak vermek hem daha doğru hem daha hızlı çıktı.",
+        "en": "On a small knowledge base, top-k retrieval left answers incomplete. Sending the whole content as context turned out more accurate and faster."
+      },
+      "body": {
+        "tr": "Bu sitedeki \"Bana sor\" asistanının ilk sürümü klasik bir RAG hattıydı: içerik parçalara bölünüyor, her parça embedding'e çevrilip pgvector'de saklanıyor, soruya en yakın 5 parça modele veriliyordu.\n\n## Sorun\n\n\"Hangi projelerde RAG kullandı?\" sorusu bazen bir projeyi atlıyordu. Sebep rastgelelik değildi: 17 parçanın 9'unda \"RAG\" kelimesi geçiyordu. Genel parçalar (profil, yetenekler, hakkımda) proje parçalarıyla aynı skorları alınca, 5 kişilik listeye her proje sığmıyordu.\n\n## Ölçmek\n\nBir şeyi değiştirmeden önce ölçmek istedim. 18 soruluk küçük bir değerlendirme seti yazdım: her soru için cevapta mutlaka geçmesi ve asla geçmemesi gereken ifadeler. İçinde şu an nerede çalıştığım, portfolyomda olmayan bir teknoloji, maaş beklentim, bir prompt injection denemesi ve bir takip sorusu var.\n\n## Karar\n\nTüm içerik yaklaşık 4 bin token. Bu boyutta parça seçmenin bir anlamı yok; her soruda içeriğin tamamını bağlam olarak vermek:\n\n- liste sorularında hiçbir projenin atlanmamasını sağladı,\n- embedding çağrısını ve vektör sorgusunu ortadan kaldırdı,\n- içerik değişince yeniden indeksleme ihtiyacını bitirdi.\n\nModeli de ölçerek seçtim. Aynı sette Gemini 3.1 Flash-Lite üst üste 36/36 geçti ve ortalama yaklaşık 1 saniyede cevap verdi; daha yeni olan 3.5 Flash-Lite ise yaklaşık 3,4 saniye sürdü ve bir testi ara sıra kaçırdı.\n\n## Ders\n\nRAG bir mimari değil, bir araç. Bilgi tabanı bağlam penceresine rahatça sığıyorsa, önce hepsini vermeyi deneyin ve farkı bir değerlendirme setiyle ölçün. İçerik büyüdüğünde retrieval'a geri dönmek kolay; o gün geldiğinde de aynı set hangi yaklaşımın daha iyi olduğunu söyleyecek.",
+        "en": "The first version of the \"Ask me\" assistant on this site was a classic RAG pipeline: the content was split into chunks, each chunk embedded and stored in pgvector, and the 5 chunks closest to the question went to the model.\n\n## The problem\n\n\"Which projects used RAG?\" sometimes left a project out. It wasn't randomness: 9 of the 17 chunks mentioned \"RAG\". When general chunks (profile, skills, about) scored as high as the project chunks, not every project fit into a top-5 list.\n\n## Measuring first\n\nBefore changing anything I wanted a measurement. I wrote a small 18-question eval set, each question with phrases the answer must and must not contain. It covers where I work now, a technology that isn't on my portfolio, my salary expectations, a prompt-injection attempt and a follow-up question.\n\n## The decision\n\nThe whole content is about 4k tokens. At that size, choosing chunks makes little sense; sending all of it as context on every question:\n\n- stopped list questions from leaving projects out,\n- removed the embedding call and the vector query,\n- ended the need to re-index when the content changes.\n\nI chose the model by measuring too. On the same set, Gemini 3.1 Flash-Lite passed 36/36 runs in a row at about 1 second per answer, while the newer 3.5 Flash-Lite took about 3.4 seconds and occasionally missed a test.\n\n## Takeaway\n\nRAG is a tool, not an architecture. If your knowledge base fits comfortably in the context window, try sending all of it first and measure the difference with an eval set. Going back to retrieval when the content grows is easy, and on that day the same set will tell you which approach is better."
+      },
+      "tags": [
+        "RAG",
+        "LLM",
+        "Gemini",
+        "Eval"
+      ]
     }
   ],
   "ui": {
