@@ -10,9 +10,23 @@ const both = (v: Localized | null | undefined) => (v ? `${v.en}\n${v.tr}` : "");
 const plain = (v: TextOrLocalized) => (typeof v === "string" ? v : `${v.en} / ${v.tr}`);
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
+/** Always sent with every question, so "now / current / latest" questions never depend on retrieval. */
+export const PINNED = "timeline";
+
 export function chunksFrom(c: Content): Chunk[] {
   const p = c.profile;
   const out: Chunk[] = [
+    {
+      id: PINNED,
+      title: "Timeline (current status and all roles, newest first)",
+      body: lines(
+        `Current: ${p.now.t.en} (${p.now.d.en})`,
+        `Studying: ${p.study.t.en}, ${p.study.d.en}`,
+        ...c.experience.map(
+          (j) => `- ${j.period.en}${j.current ? " (CURRENT)" : ""}: ${j.title.en} at ${plain(j.org)}`
+        )
+      )
+    },
     {
       id: "profile",
       title: "Profile",
@@ -72,7 +86,7 @@ export function chunksFrom(c: Content): Chunk[] {
       id: `job-${i}`,
       title: `${j.title.en} · ${plain(j.org)}`,
       body: lines(
-        `Role: ${j.title.en} / ${j.title.tr} at ${plain(j.org)} (${j.period.en})${j.current ? ", current" : ""}`,
+        `Role: ${j.title.en} / ${j.title.tr} at ${plain(j.org)} (${j.period.en})${j.current ? ", current role" : ", past role"}`,
         both(j.d)
       )
     })
