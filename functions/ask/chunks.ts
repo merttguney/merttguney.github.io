@@ -1,6 +1,7 @@
 /**
- * Turns the site content into retrieval chunks. Each chunk holds both languages, so one embedding
- * serves TR and EN questions (half the embedding calls, and the model answers in either language).
+ * Turns the site content into numbered notes for the model. Each note holds both languages, so the
+ * model can answer TR and EN questions from one set. Note ids double as citation targets in the
+ * widget (apps/web/src/ask.ts maps them to page sections).
  */
 import type { Content, Localized, TextOrLocalized } from "../../apps/web/src/content/schema.ts";
 
@@ -10,16 +11,14 @@ const both = (v: Localized | null | undefined) => (v ? `${v.en}\n${v.tr}` : "");
 const plain = (v: TextOrLocalized) => (typeof v === "string" ? v : `${v.en} / ${v.tr}`);
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
-/** Always sent with every question, so "now / current / latest" questions never depend on retrieval. */
-export const PINNED = "timeline";
-
 export function chunksFrom(c: Content): Chunk[] {
   const p = c.profile;
   const out: Chunk[] = [
     {
-      id: PINNED,
-      title: "Timeline (current status and all roles, newest first)",
+      id: "timeline",
+      title: "Timeline",
       body: lines(
+        "Current status and all roles, newest first.",
         `Current: ${p.now.t.en} (${p.now.d.en})`,
         `Studying: ${p.study.t.en}, ${p.study.d.en}`,
         ...c.experience.map(
