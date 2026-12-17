@@ -46,6 +46,27 @@ function build(page: Page, path: string): void {
   writeFileSync(file, html);
 }
 
+// Home page: who this site is about, for search engines (a name search should find this site).
+const p = c.profile;
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: p.name,
+  alternateName: p.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""),
+  url: `${SITE}${BASE}`,
+  image: `${SITE}${BASE}${p.photo}`,
+  jobTitle: p.role.en,
+  description: p.lead.en,
+  address: { "@type": "PostalAddress", addressLocality: "Istanbul", addressCountry: "TR" },
+  sameAs: [p.linkedin, p.github],
+  knowsAbout: ["Artificial intelligence", "Large language models", "Retrieval-augmented generation", "Text-to-SQL", "Model Context Protocol"]
+};
+const home = join(dist, "index.html");
+writeFileSync(
+  home,
+  template.replace("</head>", `    <script type="application/ld+json">${JSON.stringify(person).replace(/</g, "\\u003c")}</script>\n  </head>`)
+);
+
 const urls: string[] = [`${SITE}${BASE}`];
 for (const p of projectPages(c)) {
   build({ kind: "project", slug: p.slug }, `projects/${p.slug}/`);
