@@ -81,8 +81,14 @@ async function boot(): Promise<void> {
   }
   $("[data-who]").textContent = data.user.email;
   $("[data-signout]").hidden = false;
-  const { data: isAdmin, error } = await client.rpc("am_i_admin");
-  if (error || isAdmin !== true) {
+  // A sleeping database can fail the first call; that is not a "no access" answer.
+  let { data: isAdmin, error } = await client.rpc("am_i_admin");
+  if (error) {
+    await new Promise((r) => setTimeout(r, 2000));
+    ({ data: isAdmin, error } = await client.rpc("am_i_admin"));
+  }
+  if (error) throw new Error(`yetki kontrol edilemedi (${error.message}); sayfayı yenile`);
+  if (isAdmin !== true) {
     show("denied");
     return;
   }
@@ -112,6 +118,8 @@ function publishStatus(text: string, kind: "" | "ok" | "bad", url?: string): voi
 }
 
 let poll: number | undefined;
+/** Set when the button is clicked: until GitHub lists a run started after it, show "queued". */
+let waitingSince = 0;
 async function refreshPublish(): Promise<void> {
   $("[data-publish]").hidden = false;
   const r = await callPublish("GET").catch(() => ({ error: "network" }) as const);
@@ -121,9 +129,17 @@ async function refreshPublish(): Promise<void> {
     return;
   }
   const run = "run" in r ? r.run : null;
+  clearTimeout(poll);
+  if (waitingSince && (!run || Date.parse(run.at) < waitingSince - 10_000)) {
+    if (Date.now() - waitingSince < 60_000) {
+      publishStatus("Başlatıldı, GitHub sıraya alıyor…", "");
+      poll = window.setTimeout(refreshPublish, 4000);
+      return;
+    }
+  }
+  waitingSince = 0;
   const busy = !!run && run.status !== "completed";
   $<HTMLButtonElement>("[data-publish-btn]").disabled = busy;
-  clearTimeout(poll);
   if (!run) return publishStatus("Henüz yayın yok.", "");
   const when = new Date(run.at).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
   if (busy) {
@@ -144,7 +160,8 @@ $("[data-publish-btn]").addEventListener("click", async () => {
     return;
   }
   // GitHub lists the new run a few seconds after the dispatch.
-  setTimeout(refreshPublish, 4000);
+  if ("started" in r && r.started) waitingSince = Date.now();
+  setTimeout(refreshPublish, 3000);
 });
 
 $("[data-login]").addEventListener("submit", async (e) => {
