@@ -1,5 +1,4 @@
-import { render, getLang, t, type Lang } from "./render.ts";
-import { ui } from "./content/content.ts";
+import { render, getLang, uiString, type Lang } from "./render.ts";
 
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,10 +136,10 @@ document.querySelector<HTMLButtonElement>("[data-copy-mail]")?.addEventListener(
   }
   const span = btn.querySelector("span");
   if (!span) return;
-  span.textContent = t(ui.copied);
+  span.textContent = uiString("copied");
   btn.classList.add("is-done");
   setTimeout(() => {
-    span.textContent = t(ui.copy);
+    span.textContent = uiString("copy");
     btn.classList.remove("is-done");
   }, 1600);
 });

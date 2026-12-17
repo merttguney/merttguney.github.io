@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Portfolio Admin</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/admin.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <strong>Portfolio Admin</strong>
+      <span class="who" data-who></span>
+      <a href="https://merttguney.github.io/" target="_blank" rel="noopener">Siteyi aç ↗</a>
+      <button type="button" data-signout hidden>Çıkış</button>
+    </header>
+
+    <main>
+      <section class="card" data-view="loading">Yükleniyor…</section>
+
+      <section class="card login" data-view="login" hidden>
+        <h1>Giriş</h1>
+        <p>E-posta adresine tek kullanımlık bir giriş linki gönderilir. Şifre yok.</p>
+        <form data-login>
+          <input type="email" name="email" required autocomplete="email" placeholder="e-posta" />
+          <button type="submit">Giriş linki gönder</button>
+        </form>
+        <p class="msg" data-login-msg role="status"></p>
+      </section>
+
+      <section class="card" data-view="denied" hidden>
+        <h1>Yetki yok</h1>
+        <p>Bu hesap içerik düzenleyemez.</p>
+      </section>
+
+      <section data-view="editor" hidden>
+        <div class="toolbar">
+          <nav class="tabs" data-tabs></nav>
+          <div class="actions">
+            <span class="status" data-status role="status"></span>
+            <button type="button" data-raw-toggle>JSON</button>
+            <button type="button" data-reset>Değişiklikleri geri al</button>
+            <button type="button" class="primary" data-save disabled>Kaydet</button>
+          </div>
+        </div>
+        <ul class="errors" data-errors hidden></ul>
+        <div class="card" data-form></div>
+        <textarea class="card raw" data-raw spellcheck="false" hidden></textarea>
+        <details class="card history">
+          <summary>Geçmiş kayıtlar</summary>
+          <ul data-history></ul>
+        </details>
+        <p class="hint">
+          Kaydedilen içerik en geç 15 dakika içinde siteye yansır (GitHub Actions → Sync content). Geçersiz içerik
+          kaydedilemez.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

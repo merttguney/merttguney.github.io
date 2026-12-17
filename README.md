@@ -5,21 +5,30 @@
 **Live: [merttguney.github.io](https://merttguney.github.io)** · AI Engineer Intern · AI agents, MCP, RAG ·
 [LinkedIn](https://www.linkedin.com/in/merttguney/) · [GitHub](https://github.com/merttguney)
 
-A fast, bilingual (TR/EN) static portfolio. Content is typed and schema-validated, and every change
-passes a quality gate before it is deployed.
+A fast, bilingual (TR/EN) static portfolio with a small headless CMS. Content lives in Neon
+Postgres, is edited in a separate admin app, schema-validated, and every change passes a quality
+gate before it is deployed.
 
 ## Architecture
 
 ```
-apps/web/src/content/content.ts ──► schema.ts (zod) ──► npm run validate ─┐
-apps/web/src/{render,main}.ts   ──► tsc --noEmit                          ├─► CI gate ─► GitHub Pages
-apps/web/index.html + css       ──► vite build ──► links ──► Lighthouse ──┘
+admin (Netlify) ──magic link──► Neon Auth
+      │ save (JWT, RLS: owner only)
+      ▼
+Neon Postgres: site_content (+ revisions) ◄── anonymous read ── Sync content (every 15 min)
+                                                                     │ changed → commit content.json
+                                                                     ▼
+            typecheck ► validate (zod) ► build ► links ► Lighthouse ► GitHub Pages
 ```
 
-- **No server, no database, no secrets.** The site is plain HTML/CSS plus ~9 kB of gzipped TypeScript.
-- **Content as code.** All text lives in [`content.ts`](apps/web/src/content/content.ts). Every
-  translatable field is `{ tr, en }`; the [zod schema](apps/web/src/content/schema.ts) makes a missing
+- **Static output, no secrets.** The public site is plain HTML/CSS plus ~9 kB of gzipped TypeScript;
+  content is baked in at build time.
+- **Content in Neon.** One `site_content` row ([schema + RLS](db/migrations/0001_site_content.sql)),
+  edited in [`apps/admin`](apps/admin/src/main.ts). Anonymous tokens can only read; only the owner can
+  update; every save keeps a revision. The [zod schema](apps/web/src/content/schema.ts) makes a missing
   translation, a bad URL or a missing asset a failing check, not a broken page.
+- **Snapshot.** [`content.json`](apps/web/src/content/content.json) is the last validated copy: the
+  build fallback when Neon is unreachable and the content's history in git.
 - **Quality gate** ([workflow](.github/workflows/deploy-pages.yml)), on every push and PR:
   typecheck → content validation → build → link check ([lychee](lychee.toml)) →
   Lighthouse budget ([config](lighthouserc.json): accessibility, SEO ≥ 95, best practices ≥ 90).
@@ -27,28 +36,33 @@ apps/web/index.html + css       ──► vite build ──► links ──► L
 - Motion: scroll reveals, cursor spotlight and View Transitions for theme/language, all disabled
   under `prefers-reduced-motion`.
 
-Why it is static: see [docs/adr/0001-static-site.md](docs/adr/0001-static-site.md).
+Decisions: [0001 static site](docs/adr/0001-static-site.md) · [0002 CMS on Neon](docs/adr/0002-cms-on-neon.md).
 
 ## Develop
 
 ```bash
 npm ci
 npm run dev        # http://localhost:5173
-npm run check      # typecheck + validate + build (what CI runs before links/Lighthouse)
+npm run sync       # pull content from Neon into content.json
+npm run check      # typecheck + validate + build site and admin
+npm run admin:dev  # admin on http://localhost:5174
 ```
 
-To change content, edit `apps/web/src/content/content.ts`, run `npm run check`, push to `main`.
+To change content, use the admin (https://merttguney-admin.netlify.app) or update `site_content` over
+the Neon MCP. It goes live on the next sync (or run **Sync content** in Actions).
 
 ## Layout
 
 ```
+apps/admin/            CMS: magic-link sign-in, form editor, revisions (Netlify)
 apps/web/
   index.html            page shell (sections are filled from content)
   css/styles.css        design tokens, light/dark themes, motion
   public/               photo, CV, favicon (copied as-is)
-  src/content/          content.ts + schema.ts
+  src/content/          schema.ts, content.json (snapshot), content.ts
   src/render.ts         content → DOM
   src/main.ts           language, theme, reveals, nav
-scripts/validate-content.ts
+scripts/               sync-content.ts, validate-content.ts, neon.ts
+db/migrations/         Neon schema and policies
 docs/adr/               architecture decisions
 ```

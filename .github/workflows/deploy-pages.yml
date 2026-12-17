@@ -1,17 +1,24 @@
 name: CI & Deploy
 
 # Every push and PR runs the quality gate. Only a green gate on main is deployed.
+# Content is pulled from Neon before the build (falls back to the committed snapshot).
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build (the content sync passes main after committing a snapshot)
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - uses: actions/setup-node@v6
         with:
@@ -35,6 +44,9 @@ jobs:
           else
             echo "VITE_BASE=/${{ github.event.repository.name }}/" >> "$GITHUB_ENV"
           fi
+
+      - name: Pull content from Neon
+        run: npm run sync
 
       - run: npm run typecheck
       - run: npm run validate

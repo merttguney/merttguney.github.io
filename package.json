@@ -9,14 +9,18 @@
     "preview": "vite preview --config apps/web/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "validate": "tsx scripts/validate-content.ts",
-    "check": "npm run typecheck && npm run validate && npm run build"
+    "check": "npm run typecheck && npm run validate && npm run build && npm run admin:build",
+    "sync": "tsx scripts/sync-content.ts",
+    "admin:dev": "vite --config apps/admin/vite.config.ts",
+    "admin:build": "vite build --config apps/admin/vite.config.ts"
   },
   "devDependencies": {
+    "@neon/neon-js": "^0.10.3",
+    "@types/node": "^22.15.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
-    "zod": "^3.25.0",
-    "@types/node": "^22.15.0"
+    "zod": "^3.25.0"
   },
   "engines": {
     "node": ">=22"

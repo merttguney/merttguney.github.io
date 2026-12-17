@@ -1,5 +1,5 @@
 import * as C from "./content/content.ts";
-import type { Job, Localized, Project, TextOrLocalized } from "./content/schema.ts";
+import type { Job, Project, TextOrLocalized } from "./content/schema.ts";
 
 export type Lang = "tr" | "en";
 let lang: Lang = "tr";
@@ -19,14 +19,11 @@ const href = (key: string, url: string): void => {
   if (el) el.href = url;
 };
 
-/** Resolves "nav.about"-style keys from data-i18n attributes against ui strings. */
-function lookup(path: string): Localized | undefined {
-  const [a, b] = path.split(".");
-  const v = (C.ui as Record<string, Localized | Record<string, Localized>>)[a ?? ""];
-  if (!v) return undefined;
-  if (b === undefined) return "tr" in v && typeof v.tr === "string" ? (v as Localized) : undefined;
-  return (v as Record<string, Localized>)[b];
-}
+const lookup = C.uiText;
+const ui = (key: string): string => {
+  const v = lookup(key);
+  return v ? t(v) : key;
+};
 
 /** Prefixes site-relative asset paths with Vite's base so they work under a sub-path too. */
 export function publicUrl(url: string): string {
@@ -122,7 +119,7 @@ export function render(nextLang: Lang): void {
 
 function renderProject(f: Project): string {
   const link = f.link
-    ? `<a class="proj__link" href="${esc(f.link)}" target="_blank" rel="noopener">${esc(t(C.ui.repo))} ↗</a>`
+    ? `<a class="proj__link" href="${esc(f.link)}" target="_blank" rel="noopener">${esc(ui("repo"))} ↗</a>`
     : "";
   const points = f.points ? `<ul class="proj__points">${f.points.map((b) => `<li>${esc(t(b))}</li>`).join("")}</ul>` : "";
   const live = /canl|live/i.test(t(f.badge)) ? " is-live" : "";
@@ -143,7 +140,7 @@ function renderProject(f: Project): string {
 }
 
 function renderJob(j: Job): string {
-  const badge = j.current ? `<span class="badge is-live">${esc(t(C.ui.current))}</span>` : "";
+  const badge = j.current ? `<span class="badge is-live">${esc(ui("current"))}</span>` : "";
   const d = j.d ? `<p>${esc(t(j.d))}</p>` : "";
   return `
   <li class="job reveal${j.current ? " is-current" : ""}">
@@ -157,3 +154,4 @@ function renderJob(j: Job): string {
 }
 
 export const getLang = (): Lang => lang;
+export { ui as uiString };

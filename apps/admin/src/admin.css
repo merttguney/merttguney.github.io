@@ -1,0 +1,226 @@
+:root {
+  --bg: #0a0a0b;
+  --card: #141416;
+  --line: #26262a;
+  --text: #ececef;
+  --muted: #a1a1aa;
+  --accent: #e07a55;
+  --bad: #f87171;
+  --ok: #4ade80;
+  color-scheme: dark;
+  font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 20px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.bar .who {
+  margin-left: auto;
+  color: var(--muted);
+}
+a {
+  color: var(--accent);
+}
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.login {
+  max-width: 420px;
+  margin: 10vh auto;
+}
+.login form {
+  display: flex;
+  gap: 8px;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  background: #0d0d0f;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+  min-height: 38px;
+}
+input:focus,
+textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-color: transparent;
+}
+button {
+  background: #1d1d21;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover {
+  border-color: var(--muted);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.toolbar {
+  position: sticky;
+  top: 53px;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  background: var(--bg);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tabs button[aria-current="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.status {
+  color: var(--muted);
+}
+.status.ok {
+  color: var(--ok);
+}
+.status.bad,
+.msg.bad {
+  color: var(--bad);
+}
+.errors {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent);
+  border-radius: 8px;
+  padding: 10px 10px 10px 28px;
+}
+.raw {
+  width: 100%;
+  min-height: 70vh;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+}
+.field {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 10px;
+  align-items: start;
+  margin: 8px 0;
+}
+.field > label {
+  color: var(--muted);
+  padding-top: 8px;
+  word-break: break-word;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.pair > div {
+  position: relative;
+}
+.pair small {
+  position: absolute;
+  top: -8px;
+  left: 8px;
+  padding: 0 4px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 14px 12px;
+  margin: 10px 0;
+}
+legend {
+  color: var(--muted);
+  padding: 0 6px;
+}
+.item {
+  border-left: 2px solid var(--line);
+  padding-left: 12px;
+  margin: 12px 0;
+}
+.item-bar {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.item-bar button {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.history ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+.history li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+@media (max-width: 720px) {
+  .field,
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,55 @@
+name: Sync content
+
+# Content lives in Neon (edited in the admin panel or over MCP). Every 15 minutes this checks it;
+# when it changed, it commits the new snapshot (history + backup) and redeploys the site.
+# Needs no secrets: reads use an anonymous token that RLS limits to SELECT.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-content
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - id: sync
+        run: npm run sync -- --strict
+
+      - name: Commit snapshot
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "content-sync[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/src/content/content.json
+          git commit -m "content: sync from Neon"
+          git push origin HEAD:main
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      ref: main
