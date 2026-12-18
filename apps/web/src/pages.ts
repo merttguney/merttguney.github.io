@@ -76,7 +76,7 @@ export function projectMain(c: Content, slug: string, l: Lang, base: string): st
 
   return `
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${base}#work">← ${esc(T.projects[l])}</a></nav>
-  <header class="tile page__head reveal">
+  <header class="tile page__head">
     <div class="proj__top"><span class="badge${live}">${esc(tx(p.badge, l))}</span><span class="proj__org">${esc(tx(p.org, l))}</span></div>
     <h1>${esc(p.title[l])}</h1>
     <p class="page__lead">${esc(p.desc[l])}</p>
@@ -112,7 +112,7 @@ function postCard(p: Post, l: Lang, base: string): string {
 export function blogMain(c: Content, l: Lang, base: string): string {
   const posts = publishedPosts(c);
   return `
-  <header class="page__intro reveal">
+  <header class="page__intro">
     <h1>${esc(T.blog[l])}</h1>
     <p>${esc(T.blogLead[l])}</p>
   </header>
@@ -125,7 +125,7 @@ export function postMain(c: Content, slug: string, l: Lang, base: string): strin
   return `
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${blogUrl(base)}">← ${esc(T.allPosts[l])}</a></nav>
   <article class="post">
-    <header class="page__head tile reveal">
+    <header class="page__head tile">
       <p class="post-meta"><time datetime="${p.date}">${esc(date(p.date, l))}</time> · ${minutes(p.body[l])} ${esc(T.readTime[l])}</p>
       <h1>${esc(p.title[l])}</h1>
       <p class="page__lead">${esc(p.summary[l])}</p>

@@ -1,5 +1,5 @@
 import * as C from "./content/content.ts";
-import type { Job, Project, TextOrLocalized } from "./content/schema.ts";
+import type { Job, Localized, Project, TextOrLocalized } from "./content/schema.ts";
 import { blogUrl, pageLabel, pageMain, pageMeta, projectUrl, publishedPosts, type Page } from "./pages.ts";
 
 /** Vite's base path; scripts/prerender.ts sets __BASE__ when this module runs at build time in Node. */
@@ -51,9 +51,36 @@ const ICONS = {
 } as const;
 const icon = (k: keyof typeof ICONS): string => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
+/** Interface labels that are part of the page chrome, not of the content in Neon. */
+const LABELS = {
+  skip: { tr: "İçeriğe geç", en: "Skip to content" },
+  primary: { tr: "Ana menü", en: "Main menu" },
+  lang: { tr: "Dil", en: "Language" },
+  menu: { tr: "Menü", en: "Menu" },
+  email: { tr: "E-posta", en: "Email" },
+  toLight: { tr: "Açık temaya geç", en: "Switch to light theme" },
+  toDark: { tr: "Koyu temaya geç", en: "Switch to dark theme" }
+} as const satisfies Record<string, Localized>;
+type LabelKey = keyof typeof LABELS;
+
+/** The theme button says what it will do, in the current language. Also called after a theme change. */
+export function labelThemeToggle(): void {
+  const dark = document.documentElement.dataset.theme !== "light";
+  document.querySelector("[data-theme-toggle]")?.setAttribute("aria-label", LABELS[dark ? "toLight" : "toDark"][lang]);
+}
+
 export function render(nextLang: Lang): void {
   lang = nextLang;
   document.documentElement.lang = lang;
+  document.querySelectorAll<HTMLElement>("[data-l]").forEach((el) => {
+    const v = LABELS[el.dataset.l as LabelKey];
+    if (v) el.textContent = v[lang];
+  });
+  document.querySelectorAll<HTMLElement>("[data-l-aria]").forEach((el) => {
+    const v = LABELS[el.dataset.lAria as LabelKey];
+    if (v) el.setAttribute("aria-label", v[lang]);
+  });
+  labelThemeToggle();
 
   document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
     const v = lookup(el.dataset.i18n ?? "");

@@ -1,4 +1,4 @@
-import { render, getLang, uiString, type Lang } from "./render.ts";
+import { render, getLang, labelThemeToggle, uiString, type Lang } from "./render.ts";
 import { initAsk } from "./ask.ts";
 
 const root = document.documentElement;
@@ -81,6 +81,7 @@ document.querySelector<HTMLElement>("[data-theme-toggle]")?.addEventListener("cl
   transition(() => {
     root.dataset.theme = next;
     store.set("mg-theme", next);
+    labelThemeToggle();
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#f7f7f5");
   }, "theme");
 });

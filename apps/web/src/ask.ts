@@ -43,8 +43,8 @@ const T = {
   email: { tr: "E-posta", en: "Email" },
   how: { tr: "Nasıl çalışıyor?", en: "How does this work?" },
   notice: {
-    tr: "Yapay zekâ cevaplarıdır, hata yapabilir. Sorular Google Gemini ile işlenir ve anonim olarak 90 gün saklanır; kişisel bilgi yazma.",
-    en: "AI-generated answers can be wrong. Questions are processed by Google Gemini and kept anonymously for 90 days; please don't share personal data."
+    tr: "Yapay zekâ cevaplarıdır, hata yapabilir. Sorular Google Gemini ile işlenir; e-posta ve telefon numaraları silinerek 90 gün saklanır. Kişisel bilgi yazma.",
+    en: "AI-generated answers can be wrong. Questions are processed by Google Gemini and kept for 90 days with emails and phone numbers removed; please don't share personal data."
   },
   howBody: {
     tr: [
