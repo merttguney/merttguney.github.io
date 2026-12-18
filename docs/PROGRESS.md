@@ -92,6 +92,12 @@ Son güncelleme: 18 Aralık 2026
   sayfa tipi, adres) ve yapılandırılmış veri: ana sayfada WebSite + ProfilePage + Person, projelerde
   BreadcrumbList + CreativeWork, yazılarda BlogPosting. İngilizce okuyanlarda Türkçe metin bir anlığına bile
   görünmüyor. Lighthouse 99/100/100/100.
+- **Site denetimi (5 bağımsız inceleme) ve ilk düzeltmeler:** bulgular kaynağından doğrulandı. Bilgi gerektirmeyenler
+  yapıldı: ilk ekran animasyonsuz ve fotoğraf öncelikli (telefonda LCP 3,7 → 2,4 sn, performans 87 → 96),
+  projeler ve deneyim hero'nun hemen arkasında (telefonda projeler 4,5 → 1,6 ekran), açık temada kontrast
+  düzeltildi, arayüz etiketleri iki dilli, asistan bildirimindeki "anonim" ifadesi düzeltildi.
+  Bekleyenler (Mert'in cevabına bağlı): Microsoft unvanı, müsaitlik satırı, Pi Mask metni, Foundry reposundaki
+  staj özeti dosyası (mentor isimleri), proje kanıtları, görsel sadeleştirme, /en/ adresi.
 
 ## İşletme notları
 
