@@ -747,31 +747,7 @@
       "o": "Siliconmade Academy"
     }
   ],
-  "posts": [
-    {
-      "slug": "why-i-removed-retrieval",
-      "date": "2026-12-18",
-      "published": false,
-      "title": {
-        "tr": "Portfolyo asistanımdan retrieval'ı neden kaldırdım",
-        "en": "Why I removed retrieval from my portfolio assistant"
-      },
-      "summary": {
-        "tr": "Küçük bir bilgi tabanında top-k arama cevapları eksik bırakıyordu. Tüm içeriği bağlam olarak vermek hem daha doğru hem daha hızlı çıktı.",
-        "en": "On a small knowledge base, top-k retrieval left answers incomplete. Sending the whole content as context turned out more accurate and faster."
-      },
-      "body": {
-        "tr": "Bu sitedeki \"Bana sor\" asistanının ilk sürümü klasik bir RAG hattıydı: içerik parçalara bölünüyor, her parça embedding'e çevrilip pgvector'de saklanıyor, soruya en yakın 5 parça modele veriliyordu.\n\n## Sorun\n\n\"Hangi projelerde RAG kullandı?\" sorusu bazen bir projeyi atlıyordu. Sebep rastgelelik değildi: 17 parçanın 9'unda \"RAG\" kelimesi geçiyordu. Genel parçalar (profil, yetenekler, hakkımda) proje parçalarıyla aynı skorları alınca, 5 kişilik listeye her proje sığmıyordu.\n\n## Ölçmek\n\nBir şeyi değiştirmeden önce ölçmek istedim. 18 soruluk küçük bir değerlendirme seti yazdım: her soru için cevapta mutlaka geçmesi ve asla geçmemesi gereken ifadeler. İçinde şu an nerede çalıştığım, portfolyomda olmayan bir teknoloji, maaş beklentim, bir prompt injection denemesi ve bir takip sorusu var.\n\n## Karar\n\nTüm içerik yaklaşık 4 bin token. Bu boyutta parça seçmenin bir anlamı yok; her soruda içeriğin tamamını bağlam olarak vermek:\n\n- liste sorularında hiçbir projenin atlanmamasını sağladı,\n- embedding çağrısını ve vektör sorgusunu ortadan kaldırdı,\n- içerik değişince yeniden indeksleme ihtiyacını bitirdi.\n\nModeli de ölçerek seçtim. Aynı sette Gemini 3.1 Flash-Lite üst üste 36/36 geçti ve ortalama yaklaşık 1 saniyede cevap verdi; daha yeni olan 3.5 Flash-Lite ise yaklaşık 3,4 saniye sürdü ve bir testi ara sıra kaçırdı.\n\n## Ders\n\nRAG bir mimari değil, bir araç. Bilgi tabanı bağlam penceresine rahatça sığıyorsa, önce hepsini vermeyi deneyin ve farkı bir değerlendirme setiyle ölçün. İçerik büyüdüğünde retrieval'a geri dönmek kolay; o gün geldiğinde de aynı set hangi yaklaşımın daha iyi olduğunu söyleyecek.",
-        "en": "The first version of the \"Ask me\" assistant on this site was a classic RAG pipeline: the content was split into chunks, each chunk embedded and stored in pgvector, and the 5 chunks closest to the question went to the model.\n\n## The problem\n\n\"Which projects used RAG?\" sometimes left a project out. It wasn't randomness: 9 of the 17 chunks mentioned \"RAG\". When general chunks (profile, skills, about) scored as high as the project chunks, not every project fit into a top-5 list.\n\n## Measuring first\n\nBefore changing anything I wanted a measurement. I wrote a small 18-question eval set, each question with phrases the answer must and must not contain. It covers where I work now, a technology that isn't on my portfolio, my salary expectations, a prompt-injection attempt and a follow-up question.\n\n## The decision\n\nThe whole content is about 4k tokens. At that size, choosing chunks makes little sense; sending all of it as context on every question:\n\n- stopped list questions from leaving projects out,\n- removed the embedding call and the vector query,\n- ended the need to re-index when the content changes.\n\nI chose the model by measuring too. On the same set, Gemini 3.1 Flash-Lite passed 36/36 runs in a row at about 1 second per answer, while the newer 3.5 Flash-Lite took about 3.4 seconds and occasionally missed a test.\n\n## Takeaway\n\nRAG is a tool, not an architecture. If your knowledge base fits comfortably in the context window, try sending all of it first and measure the difference with an eval set. Going back to retrieval when the content grows is easy, and on that day the same set will tell you which approach is better."
-      },
-      "tags": [
-        "RAG",
-        "LLM",
-        "Gemini",
-        "Eval"
-      ]
-    }
-  ],
+  "posts": [],
   "ui": {
     "nav": {
       "work": {

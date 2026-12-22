@@ -6,6 +6,7 @@
 import { createClient } from "@neon/neon-js";
 import { contentSchema, type Content } from "../../web/src/content/schema.ts";
 import { NEON } from "../../../scripts/neon.ts";
+import { dropEmptyOptionals } from "./tidy.ts";
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
 type Path = (string | number)[];
@@ -125,7 +126,7 @@ async function refreshPublish(): Promise<void> {
   const r = await callPublish("GET").catch(() => ({ error: "network" }) as const);
   if ("error" in r && r.error) {
     $("[data-publish-btn]").toggleAttribute("disabled", r.error === "not_configured");
-    if (r.error === "not_configured") publishStatus("Yayınla butonu henüz kurulmadı; kayıtlar 15 dakikada bir otomatik yansır.", "");
+    if (r.error === "not_configured") publishStatus("Yayınla butonu henüz kurulmadı; kayıtlar birkaç saat içinde kendiliğinden yansır.", "");
     return;
   }
   const run = "run" in r ? r.run : null;
@@ -139,7 +140,8 @@ async function refreshPublish(): Promise<void> {
   }
   waitingSince = 0;
   const busy = !!run && run.status !== "completed";
-  $<HTMLButtonElement>("[data-publish-btn]").disabled = busy;
+  // While one is running you can start another (it waits its turn): the running one may have missed the last save.
+  $<HTMLButtonElement>("[data-publish-btn]").disabled = busy && run.status !== "in_progress";
   if (!run) return publishStatus("Henüz yayın yok.", "");
   const when = new Date(run.at).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" });
   if (busy) {
@@ -225,7 +227,7 @@ async function loadHistory(): Promise<void> {
 }
 
 $("[data-save]").addEventListener("click", async () => {
-  const parsed = contentSchema.safeParse(draft);
+  const parsed = contentSchema.safeParse(dropEmptyOptionals(draft));
   if (!parsed.success || !loaded) return;
   setStatus("Kaydediliyor…", "");
   // Optimistic lock: only update if nobody saved since we loaded.
@@ -276,7 +278,7 @@ addEventListener("beforeunload", (e) => {
 const isDirty = () => !!loaded && JSON.stringify(draft) !== JSON.stringify(loaded.data);
 
 function validate(): void {
-  const parsed = contentSchema.safeParse(draft);
+  const parsed = contentSchema.safeParse(dropEmptyOptionals(draft));
   const errors = parsed.success ? [] : parsed.error.issues.map((i) => `${i.path.join(" › ")}: ${i.message}`);
   showErrors(errors);
   $<HTMLButtonElement>("[data-save]").disabled = !parsed.success || !isDirty();

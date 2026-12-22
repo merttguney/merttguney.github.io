@@ -111,7 +111,7 @@ export const postSchema = z
   })
   .strict();
 
-export const uiSchema = z.record(z.union([localized, z.record(localized)]));
+export const uiSchema = z.record(z.string(), z.union([localized, z.record(z.string(), localized)]));
 
 export const contentSchema = z
   .object({

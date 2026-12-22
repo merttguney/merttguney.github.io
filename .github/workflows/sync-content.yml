@@ -1,7 +1,9 @@
 name: Sync content
 
-# Content lives in Neon (edited in the admin panel or over MCP). Every 15 minutes this checks it;
-# when it changed, it commits the new snapshot (history + backup) and redeploys the site.
+# Content lives in Neon (edited in the admin panel or over MCP). This checks it on a schedule; when it
+# changed, it commits the new snapshot (history + backup) and redeploys the site. GitHub runs busy
+# schedules late (often hours, not 15 minutes): the admin's "Şimdi yayınla" button starts it at once.
+# Started by hand it always redeploys, so it also repairs a deploy that failed after its commit.
 # Needs no secrets: reads use an anonymous token that RLS limits to SELECT.
 on:
   schedule:
@@ -20,23 +22,31 @@ jobs:
     outputs:
       changed: ${{ steps.sync.outputs.changed }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: main
+          # The write token is handed only to the commit step below, not to npm packages.
+          persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "22"
           cache: npm
 
-      - run: npm ci
+      - run: npm ci --ignore-scripts
 
       - id: sync
         run: npm run sync -- --strict
 
+      # Checks assets and labels too, so a broken snapshot is never committed.
+      - run: npm run validate
+
       - name: Commit snapshot
         if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh auth setup-git
           git config user.name "content-sync[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps/web/src/content/content.json
@@ -45,7 +55,7 @@ jobs:
 
   deploy:
     needs: sync
-    if: needs.sync.outputs.changed == 'true'
+    if: needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
       pages: write

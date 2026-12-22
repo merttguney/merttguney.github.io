@@ -70,7 +70,8 @@ export function chunksFrom(c: Content): Chunk[] {
   ];
   c.projects.forEach((pr, i) =>
     out.push({
-      id: `project-${i}`,
+      // By slug, so a source still points at the right card when projects were reordered but not yet published.
+      id: `project-${pr.slug ?? i}`,
       title: pr.title.en,
       body: lines(
         `Project: ${pr.title.en} / ${pr.title.tr} (${plain(pr.org)}) — ${pr.badge.en}`,
@@ -100,9 +101,9 @@ export function chunksFrom(c: Content): Chunk[] {
   );
   (c.posts ?? [])
     .filter((x) => x.published)
-    .forEach((x, i) =>
+    .forEach((x) =>
       out.push({
-        id: `post-${i}`,
+        id: `post-${x.slug}`,
         title: x.title.en,
         body: lines(`Blog post (${x.date}): ${x.title.en} / ${x.title.tr}`, x.summary.en, mdText(x.body.en))
       })

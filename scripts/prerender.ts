@@ -10,13 +10,15 @@
  *   (Person + WebSite + ProfilePage on home, BreadcrumbList everywhere else, BlogPosting on posts).
  * - sitemap.xml and robots.txt.
  *
- *   tsx scripts/prerender.ts      (part of `npm run build`; DRAFTS=1 also builds unpublished posts)
+ *   tsx scripts/prerender.ts      (part of `npm run build`; unpublished posts never leave the database)
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHTML } from "linkedom";
 import content from "../apps/web/src/content/content.json" with { type: "json" };
+import { ASK_ENDPOINT } from "../apps/web/src/endpoint.ts";
 import { contentSchema, type Post } from "../apps/web/src/content/schema.ts";
 import { pageMain, pageMeta, pageLabel, projectPages, publishedPosts, type Page } from "../apps/web/src/pages.ts";
 
@@ -42,6 +44,23 @@ render(LANG);
 document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());
 // Stale tags from index.html; each page writes its own set below.
 document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]').forEach((m) => m.remove());
+// GitHub Pages can't send headers, so the content security policy is a meta tag. Inline scripts run only
+// if their hash is listed; styles stay open because the page sets a few inline style values.
+const hashes = [...document.querySelectorAll("script:not([src])")]
+  .map((s) => `'sha256-${createHash("sha256").update(s.textContent ?? "").digest("base64")}'`)
+  .join(" ");
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${hashes} https://gc.zgo.at`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: https://mertguney.goatcounter.com",
+  `connect-src 'self' https://mertguney.goatcounter.com ${new URL(process.env.VITE_ASK_ENDPOINT ?? ASK_ENDPOINT).origin}`,
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'"
+].join("; ");
+document.querySelector("meta[charset]")!.insertAdjacentHTML("afterend", `\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
 const template = "<!doctype html>\n" + document.documentElement.outerHTML;
 
 /* ── 2. per-page head and body ── */
@@ -83,10 +102,10 @@ function head(html: string, h: Head): string {
     `<script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": h.ld })}</script>`
   ];
   return html
-    .replace(/<title>[^<]*<\/title>/, `<title>${attr(h.title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${attr(h.description)}$2`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${h.url}$2`)
-    .replace("</head>", `  ${tags.join("\n    ")}\n  </head>`);
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${attr(h.title)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (_, a: string, b: string) => a + attr(h.description) + b)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a: string, b: string) => a + h.url + b)
+    .replace("</head>", () => `  ${tags.join("\n    ")}\n  </head>`);
 }
 
 function write(path: string, html: string): void {
@@ -138,7 +157,7 @@ function build(page: Page, path: string): void {
     // Home-page anchors point back to the home page from here.
     .replace(/href="#(?!main")/g, `href="${BASE}#`)
     .replace(/<body>/, body)
-    .replace(/<main id="main" class="wrap">[\s\S]*?<\/main>/, `<main id="main" class="wrap page" data-page-main>${pageMain(c, page, LANG, BASE)}</main>`);
+    .replace(/<main id="main" class="wrap">[\s\S]*?<\/main>/, () => `<main id="main" class="wrap page" data-page-main>${pageMain(c, page, LANG, BASE)}</main>`);
   if (!html.includes("data-page-main")) throw new Error(`prerender: <main> not found in index.html (${path})`);
   write(path, html);
 }
@@ -169,8 +188,6 @@ for (const pr of projectPages(c)) {
 }
 build({ kind: "blog" }, "blog/");
 const posts = publishedPosts(c);
-if (process.env.DRAFTS === "1")
-  for (const d of (c.posts ?? []).filter((x) => !x.published)) build({ kind: "post", slug: d.slug }, `blog/${d.slug}/`);
 if (posts.length) urls.push({ loc: `${HOME}blog/`, lastmod: posts[0]!.date });
 for (const post of posts) {
   build({ kind: "post", slug: post.slug }, `blog/${post.slug}/`);

@@ -10,6 +10,7 @@
  * - dialog semantics: Esc closes, focus is kept inside while open and returned on close.
  */
 import { content } from "./content/content.ts";
+import { ASK_ENDPOINT } from "./endpoint.ts";
 import { publicUrl } from "./render.ts";
 import { blogUrl, postUrl, projectUrl } from "./pages.ts";
 
@@ -17,8 +18,7 @@ type Lang = "tr" | "en";
 type Source = { id: string; title: string };
 type Reply = { answer?: string; sources?: Source[]; contact?: boolean; token?: string | null; error?: string };
 
-const ENDPOINT = (import.meta.env.VITE_ASK_ENDPOINT as string | undefined) ??
-  "https://br-weathered-wave-bhaxpk2a-ask.compute.c-10.eu-central-1.aws.neon.tech/";
+const ENDPOINT = (import.meta.env.VITE_ASK_ENDPOINT as string | undefined) ?? ASK_ENDPOINT;
 const MAX_HISTORY = 3;
 
 const T = {
@@ -85,18 +85,23 @@ type ErrorKey = keyof typeof T.errors;
 function sourceTarget(id: string, l: Lang): { el: Element | null; href: string | null; label: string } {
   const base = import.meta.env.BASE_URL;
   const ui = content.ui as unknown as { sec: Record<string, { tr: string; en: string }> };
-  const idx = Number(id.split("-")[1]);
+  // "project-<slug>", "post-<slug>" or a position ("job-0"; also projects without a slug).
+  const ref = id.slice(id.indexOf("-") + 1);
+  const at = (slugs: (string | undefined)[]) => (slugs.includes(ref) ? slugs.indexOf(ref) : Number(ref));
   const on = (el: Element | null, label: string, href: string | null) => ({ el, href: el ? null : href, label });
   if (id.startsWith("project-")) {
+    const idx = at(content.projects.map((x) => x.slug));
     const p = content.projects[idx];
     const page = p?.slug && p.detail ? projectUrl(base, p.slug) : `${base}#work`;
     return on(document.querySelectorAll("[data-bind=projects] > *")[idx] ?? null, p ? p.title[l] : ui.sec.work![l], page);
   }
   if (id.startsWith("post-")) {
-    const p = (content.posts ?? []).filter((x) => x.published)[idx];
+    const posts = (content.posts ?? []).filter((x) => x.published);
+    const p = posts[at(posts.map((x) => x.slug))];
     return on(null, p ? p.title[l] : "Blog", p ? postUrl(base, p.slug) : blogUrl(base));
   }
   if (id.startsWith("job-")) {
+    const idx = Number(ref);
     const j = content.experience[idx];
     const org = j ? (typeof j.org === "string" ? j.org : j.org[l]) : "";
     return on(document.querySelectorAll("[data-bind=experience] > *")[idx] ?? null, j ? `${j.title[l]} · ${org}` : ui.sec.experience![l], `${base}#experience`);
