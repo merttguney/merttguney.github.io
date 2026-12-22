@@ -41,3 +41,12 @@ active projects, one of them a live client app, which is the free limit).
 - The free Neon plan limits (compute hours, 0.5 GB storage) are far above what one JSON row and a
   few builds a day use.
 - Ready for phase 3: pgvector on the same database for an "ask about me" RAG assistant.
+
+## Revision 1 (2026-12-22): private drafts, honest schedule
+
+- **Drafts are private.** The anonymous read returned the whole row, so unpublished posts reached the public
+  repo, the site's bundle and the API. Anonymous callers now get `published_content()`, which leaves them out
+  ([0004](../../db/migrations/0004_published_content.sql), [0005](../../db/migrations/0005_private_drafts.sql)).
+- **The schedule is a fallback.** GitHub runs the 15-minute cron every few hours. The admin's publish button is
+  the way to publish; it uses a GitHub token held by the `publish` function, so "no GitHub token" above no
+  longer holds. A run started by hand always redeploys, which also repairs a deploy that failed after its commit.

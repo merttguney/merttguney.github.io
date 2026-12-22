@@ -3,7 +3,7 @@
 Bu portfolyo sitesinde şimdiye kadar yapılan işler, kurulan servisler ve işletme notları.
 Sıradaki işler [ROADMAP.md](ROADMAP.md) dosyasında. Bir iş bittiğinde ikisini birden güncelle.
 
-Son güncelleme: 18 Aralık 2026
+Son güncelleme: 22 Aralık 2026
 
 ## Özet
 
@@ -99,20 +99,41 @@ Son güncelleme: 18 Aralık 2026
   Bekleyenler (Mert'in cevabına bağlı): Microsoft unvanı, müsaitlik satırı, Pi Mask metni, Foundry reposundaki
   staj özeti dosyası (mentor isimleri), proje kanıtları, görsel sadeleştirme, /en/ adresi.
 
+### 22 Aralık 2026: sistem ve güvenlik denetimi, düzeltmeler
+
+Kod hazır ve yerelde test edildi (dal `audit-hardening`). Yayına alma sırası, atlanmadan:
+
+1. `0004_published_content.sql` veritabanına uygulanır (yalnızca ekleme yapar).
+2. Dal main'e birleşir; "Sync content" elle bir kez çalıştırılır ve yeşil olduğu görülür.
+3. `0005_private_drafts.sql` uygulanır (tabloyu anonim okumaya kapatır).
+4. `ask` ve `publish` fonksiyonları, ardından admin deploy edilir.
+
+- **Asistan:** görünmez karakterler temizleniyor, önbellek anahtarı modelin gördüğü metinle aynı; önbellekten gelen
+  cevapların kaydı sınırlı; bir IPv6 ağı tek ziyaretçi; bozuk, büyük ve izinsiz kaynaktan gelen istekler reddediliyor.
+- **Yayın hattı:** "Şimdi yayınla" her zaman yeniden yayınlar; commit'ten önce tam doğrulama; dış link kırılması
+  yayını durdurmaz; eski derleme yenisinin üstüne çıkamaz; GitHub action'ları commit'e sabit, ayda bir güncelleme önerilir.
+- **Taslaklar gizli:** yayınlanmamış yazılar repoya, site paketine ve anonim API'ye çıkmaz. `DRAFTS=1` kaldırıldı.
+  Eski taslak git geçmişinde duruyor.
+- **Admin:** boş bırakılan isteğe bağlı alanlar kaydı engellemiyor; yanlış "15 dakika" metinleri düzeltildi.
+- **Diğer:** birim testleri (`npm test`), içerik güvenlik politikası (CSP), paket güncellemeleri (npm audit: 0),
+  özel yedek betiği (`scripts/backup-db.sh`).
+
 ## İşletme notları
 
 - **İçerik değiştirmek:** admin panelinden kaydet, sonra "Şimdi yayınla". Butona basılmazsa otomatik senkron
-  her 15 dakikada bir çalışır (GitHub bunu bazen geciktirir). `content.json` elle düzenlenmez; veritabanından gelir.
+  birkaç saatte bir çalışır (15 dakikaya ayarlı ama GitHub geciktirir). `content.json` elle düzenlenmez; veritabanından gelir.
 - **Blog yazısı yayınlamak:** admin → Blog → `published` işaretle → Kaydet → Şimdi yayınla.
 - **Asistanı değiştirmek:** `npm run ask:eval` geçmeden canlıya çıkılmaz. Kod deploy'u:
   `npm run fn:build` ve `neonctl functions deploy ask …` (README'de). Prompt değişince `PROMPT_REV` artırılır ki önbellek temizlensin.
 - **Yayın fonksiyonunu deploy etmek:** `bash scripts/deploy-publish.sh` (token'ı Keychain'deki `portfolio-github-dispatch` kaydından okur).
 - **Gizli bilgiler:** hiçbiri repoda yok. Gemini anahtarı Keychain'de `portfolio-gemini-key`, GitHub token'ı `portfolio-github-dispatch`;
   ikisi de Neon Functions'ta yazılabilir ama okunamaz gizli değişken olarak duruyor.
-- **Kontrol:** `npm run check` (tip kontrolü, içerik doğrulama, site ve admin build'i).
+- **Yedek:** ayda bir `bash scripts/backup-db.sh`; dosya `~/Backups/portfolio` altında, ziyaretçi soruları içerir, paylaşılmaz.
+- **Kontrol:** `npm run check` (tip kontrolü, testler, içerik doğrulama, site ve admin build'i).
 
 ## Tarihli hatırlatmalar
 
+- **Şubat 2027 ortası:** repoda 60 gün hiç commit olmazsa GitHub zamanlanmış senkronu kapatır; Actions sayfasından yeniden açılır.
 - **17 Aralık 2027:** GitHub token'ının süresi doluyor, yenisi oluşturulup `scripts/deploy-publish.sh` ile yüklenmeli.
 - **17 Aralık 2027:** alan adı yenilemesi; öncesinde daha ucuz bir kayıt firmasına transfer düşünülüyor.
 

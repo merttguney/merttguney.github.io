@@ -17,20 +17,22 @@ on:
 permissions:
   contents: read
 
+# One run at a time per branch, so an older build can never finish last and overwrite a newer one.
 concurrency:
-  group: ci-${{ github.ref }}-${{ inputs.ref || github.sha }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: Typecheck, validate, build, links, Lighthouse
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "22"
           cache: npm
@@ -49,22 +51,35 @@ jobs:
         run: npm run sync
 
       - run: npm run typecheck
+      - run: npm test
       - run: npm run validate
       - run: npm run build
 
-      - name: Check links
-        uses: lycheeverse/lychee-action@v2
+      # Not deployed from here, but a change that breaks them should not reach main.
+      - name: Build admin and functions
+        run: npm run admin:build && npm run fn:build && npm run fn:build:publish
+
+      - name: Check internal links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --config lychee.toml --root-dir "${{ github.workspace }}/apps/web/dist" "apps/web/dist/**/*.html"
+          fail: true
+
+      # Someone else's site being down is worth a warning, not a blocked deploy.
+      - name: Check external links
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config lychee.toml --root-dir "${{ github.workspace }}/apps/web/dist" "apps/web/dist/**/*.html"
           fail: true
 
       - name: Lighthouse budget
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12
         with:
           configPath: ./lighthouserc.json
           uploadArtifacts: true
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: apps/web/dist
@@ -83,6 +98,6 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

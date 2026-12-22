@@ -8,8 +8,9 @@
     "build": "vite build --config apps/web/vite.config.ts && tsx scripts/prerender.ts",
     "preview": "vite preview --config apps/web/vite.config.ts",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "validate": "tsx scripts/validate-content.ts",
-    "check": "npm run typecheck && npm run validate && npm run build && npm run admin:build",
+    "check": "npm run typecheck && npm test && npm run validate && npm run build && npm run admin:build",
     "sync": "tsx scripts/sync-content.ts",
     "admin:dev": "vite --config apps/admin/vite.config.ts",
     "admin:build": "vite build --config apps/admin/vite.config.ts",
@@ -25,7 +26,7 @@
     "tsx": "^4.19.4",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
-    "zod": "^3.25.0"
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=22"

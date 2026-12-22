@@ -22,7 +22,7 @@ export class ModelError extends Error {
 }
 
 /** Bump when prompts or note layout change: cached answers from older revisions are dropped. */
-export const PROMPT_REV = "5";
+export const PROMPT_REV = "6";
 
 export const systemPrompt = (lang: Lang, today: string, notes: string) => `You are the "Ask me" assistant on Mert Güney's portfolio website (mertguney.dev).
 Visitors are mostly recruiters, hiring managers and engineers who want quick, reliable facts about Mert.
@@ -59,8 +59,19 @@ export function buildNotes(content: Content): { chunks: Chunk[]; text: string } 
   return { chunks, text: chunks.map((c, i) => `[${i + 1}] ${c.title}\n${c.body}`).join("\n\n") };
 }
 
+/**
+ * Drops characters a person can't see (Unicode tags, zero-width, variation selectors, controls), which
+ * could carry hidden instructions to the model, and folds look-alike forms (full-width letters etc.).
+ */
+export const clean = (s: string) =>
+  s
+    .normalize("NFKC")
+    .replace(/\s+/g, " ")
+    .replace(/[\p{C}\p{Default_Ignorable_Code_Point}]/gu, "")
+    .trim();
+
 /** Visitor text goes inside a fence it cannot close. */
-const fence = (s: string) => s.replace(/"{3,}/g, '"').replace(/\s+/g, " ").trim();
+const fence = (s: string) => clean(s).replace(/"{3,}/g, '"');
 
 export function userMessage(q: string, history: string[]): string {
   const earlier = history.length
@@ -135,10 +146,29 @@ export const redact = (s: string) =>
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]")
     .replace(/\+?\d[\d\s().-]{7,}\d/g, "[phone]");
 
-/** Cache key text: case/punctuation-insensitive, but keeps "#" and "+" so C#, C and C++ differ. */
+/**
+ * Cache key text. A cached answer is shown to other visitors, so two questions may share a key only if
+ * the model would see the same thing: just case, spacing and ordinary sentence punctuation are ignored.
+ * Everything else (symbols, emoji, "#" and "+" as in C#/C++) stays in the key.
+ */
 export const normalize = (q: string) =>
-  q
+  clean(q)
     .toLocaleLowerCase("tr")
-    .replace(/[^\p{L}\p{N}#+\s]/gu, " ")
+    .replace(/[.,!?;:…'"’‘“”]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+/**
+ * What counts as one visitor: the IPv4 address, or the /64 network for IPv6, because one connection
+ * gets a whole /64 and could otherwise use a new address for every question.
+ */
+export function visitorNet(ip: string): string {
+  const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (mapped) return mapped[1]!;
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail] = ip.toLowerCase().split("::");
+  const a = head ? head.split(":") : [];
+  const b = tail ? tail.split(":") : [];
+  const groups = tail === undefined ? a : [...a, ...Array<string>(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}

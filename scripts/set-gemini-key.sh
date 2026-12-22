@@ -13,13 +13,13 @@ echo "1/3 Building the function bundle…"
 npm run -s fn:build >/dev/null
 
 echo "2/3 Neon sign-in (a browser window opens if you are not signed in)…"
-npx -y neonctl@latest me >/dev/null 2>&1 || npx -y neonctl@latest auth
+npx -y neonctl@9.22.5 me >/dev/null 2>&1 || npx -y neonctl@9.22.5 auth
 
 read -rsp "3/3 Paste the Gemini API key (hidden) and press Enter: " KEY
 echo
 [ -n "$KEY" ] || { echo "No key given, nothing changed."; exit 1; }
 
-npx -y neonctl@latest functions deploy ask \
+npx -y neonctl@9.22.5 functions deploy ask \
   --project-id "$PROJECT" --branch "$BRANCH" \
   --src functions/dist/index.mjs --no-bundle --runtime nodejs24 \
   --env "GEMINI_API_KEY=$KEY" >/dev/null

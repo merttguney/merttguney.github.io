@@ -65,3 +65,14 @@ changed three decisions:
 - **Deploys:** changes are tested on a separate `askdev` function (no logging) and the eval before the
   production function is touched. Neon keeps serving older deployments' warm instances for a minute or
   two after a deploy.
+
+## Revision 2 (2026-12-22): abuse hardening
+
+- **Cache key = what the model sees.** Invisible characters were dropped from the key but sent to the model, so
+  a doctored question could have stored its answer under a normal one. They are now removed from the question
+  itself, and the key ignores only case, spacing and sentence punctuation. Cached answers expire after 7 days.
+- **Cached answers have a log budget** (30 per visitor, 1,000 in total per day). Past it they are still served,
+  but nothing more is stored, so repeats can't fill the free database.
+- One IPv6 /64 counts as one visitor; requests from other origins, oversized or malformed ones are refused.
+- Known limit: about 14 different networks can still use up the 200 daily questions. The assistant is then off
+  until midnight UTC; nothing else is affected.

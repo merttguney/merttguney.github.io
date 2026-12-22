@@ -22,7 +22,7 @@ type Run = { status: string; conclusion: string | null; url: string; at: string 
 
 function cors(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
-  const ok = CFG.origins.includes(origin) || /^http:\/\/localhost:\d+$/.test(origin);
+  const ok = CFG.origins.includes(origin) || origin === "http://localhost:5174";
   return {
     ...(ok ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {}),
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -77,8 +77,9 @@ export default async function handler(req: Request): Promise<Response> {
     const run = await latestRun();
     if (req.method === "GET") return json(req, 200, { run });
 
-    // One sync at a time; a second click while one is queued or running changes nothing.
-    if (run && run.status !== "completed") return json(req, 200, { running: true, run });
+    // A queued run will still read the newest content. A running one may already have read it before the
+    // last save, so start another: the workflow's concurrency group makes it wait its turn.
+    if (run && run.status !== "completed" && run.status !== "in_progress") return json(req, 200, { running: true, run });
     const res = await github("/dispatches", { method: "POST", body: JSON.stringify({ ref: "main" }) });
     if (res.status !== 204) {
       console.error("dispatch failed", res.status, (await res.text()).slice(0, 300));
