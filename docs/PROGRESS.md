@@ -114,6 +114,8 @@ Kod hazır ve yerelde test edildi (dal `audit-hardening`). Yayına alma sırası
   yayını durdurmaz; eski derleme yenisinin üstüne çıkamaz; GitHub action'ları commit'e sabit, ayda bir güncelleme önerilir.
 - **Taslaklar gizli:** yayınlanmamış yazılar repoya, site paketine ve anonim API'ye çıkmaz. `DRAFTS=1` kaldırıldı.
   Eski taslak git geçmişinde duruyor.
+- **İnceleme akışı:** kod değişiklikleri artık dal → PR → bağımsız Claude incelemesi → testli düzeltme → birleştirme
+  adımlarıyla main'e gider; kurallar [CLAUDE.md](../CLAUDE.md) dosyasında.
 - **Admin:** boş bırakılan isteğe bağlı alanlar kaydı engellemiyor; yanlış "15 dakika" metinleri düzeltildi.
 - **Diğer:** birim testleri (`npm test`), içerik güvenlik politikası (CSP), paket güncellemeleri (npm audit: 0),
   özel yedek betiği (`scripts/backup-db.sh`).
