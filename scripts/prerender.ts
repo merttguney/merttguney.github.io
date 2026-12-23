@@ -42,6 +42,8 @@ Object.assign(globalThis, { document, __BASE__: BASE });
 const { render } = await import("../apps/web/src/render.ts");
 render(LANG);
 document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());
+const empty = [...document.querySelectorAll("[data-i18n]")].filter((e) => !e.textContent?.trim()).map((e) => e.getAttribute("data-i18n"));
+if (empty.length) throw new Error(`No text in the prerendered page for: ${empty.join(", ")}`);
 // Stale tags from index.html; each page writes its own set below.
 document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]').forEach((m) => m.remove());
 // GitHub Pages can't send headers, so the content security policy is a meta tag. Inline scripts run only

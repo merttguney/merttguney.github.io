@@ -92,7 +92,7 @@ export function render(nextLang: Lang): void {
   labelLangToggle();
 
   document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
-    const v = C.uiText(el.dataset.i18n ?? "");
+    const v = C.uiText(el.getAttribute("data-i18n") ?? "");
     if (v) el.textContent = t(v);
   });
 

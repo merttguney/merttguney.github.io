@@ -1191,6 +1191,10 @@ dd {
   .page__lead {
     font-size: 17.5px;
   }
+  .page__side .info a {
+    display: inline-block;
+    padding-block: 10px;
+  }
   .page__body {
     row-gap: 40px;
     padding-top: 28px;
@@ -1207,6 +1211,48 @@ dd {
   }
   .nav__tools {
     gap: 10px;
+  }
+}
+/* Folded phones (280px wide) */
+@media (max-width: 319px) {
+  .nav__tools {
+    gap: 4px;
+  }
+  .nav__bar .nav__tools .nav__ask {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+  .nav__lang {
+    min-width: 24px;
+  }
+  .nav__theme {
+    margin-left: -4px;
+  }
+  .flow-line {
+    column-gap: 5px;
+    font-size: 13px;
+  }
+}
+/* Small phones on their side: photo beside the text, so the assistant isn't three screens down */
+@media (min-width: 480px) and (max-width: 699px) and (max-height: 480px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    column-gap: 24px;
+  }
+  .hero :is(h1, .hero__lead, .hero__work, .hero__ask, .hero__links) {
+    grid-column: 1;
+  }
+  .hero h1 {
+    font-size: 8.6vw;
+  }
+  .hero__photo {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+    height: calc(100svh - 84px);
+    min-height: 236px;
+    margin-top: 0;
+    aspect-ratio: auto;
   }
 }
 
@@ -1285,14 +1331,52 @@ html:not(.js) .nav__links {
   border: 0;
 }
 @media print {
+  :root,
+  [data-theme] {
+    --bg: #fff;
+    --panel: #fff;
+    --ink: #151a24;
+    --soft: #4f5868;
+    --line: #d6dae1;
+    --edge: #7b8496;
+    --link: #151a24;
+    --pad: 0px;
+    --gap: 32px;
+    --sec: 36px;
+    color-scheme: light;
+  }
+  body {
+    font-size: 14px;
+  }
   .nav,
   .chat,
   .q,
-  .skip {
+  .skip,
+  .btn,
+  .contact__mail button {
     display: none !important;
   }
   .js .reveal {
     opacity: 1;
     transform: none;
+  }
+  .hero {
+    --hero: 380px;
+  }
+  .hero__photo {
+    max-height: 380px;
+  }
+  .footer {
+    padding-block: 16px;
+  }
+  h2,
+  h3,
+  .section__head {
+    break-after: avoid;
+  }
+  li,
+  dl > div,
+  article {
+    break-inside: avoid;
   }
 }

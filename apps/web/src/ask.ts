@@ -234,6 +234,7 @@ export function initAsk(getLang: () => Lang): void {
     send.disabled = false;
     if (mine !== round) return;
     if (ok) history = [...history, q].slice(-MAX_HISTORY);
+    else if (!input.value) input.value = q; // so trying again doesn't mean typing it again
     // Show the answer from its question on, inside the log only: the page itself never jumps.
     log.scrollTop = question.offsetTop - log.offsetTop;
     if (matchMedia("(hover: hover)").matches) input.focus({ preventScroll: true }); // on phones this would reopen the keyboard
