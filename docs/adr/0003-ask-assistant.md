@@ -101,3 +101,6 @@ A streamed copy of the request showed why: the first word came after 6.9 s, but 
   their 7 days. The content sync workflow calls it on every run; after deploying `ask`, run `npm run ask:warm`.
 - **Abuse:** anyone can call it, but it costs one query when nothing is missing and is limited to 24 working calls a day.
 - **Gap:** between saving new content and the next sync, these questions go to the model like any other.
+- **Limits:** now 30 questions per visitor and 250 overall a day (were 15 and 200). People on one school or mobile
+  network share an address, so 15 could run out between strangers. Gemini's free tier allows 500 requests a day per
+  Google project for this model (`quotaValue` in its 429 answer); 250 leaves room for retries and prepared answers.
