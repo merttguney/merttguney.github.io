@@ -103,4 +103,6 @@ A streamed copy of the request showed why: the first word came after 6.9 s, but 
 - **Gap:** between saving new content and the next sync, these questions go to the model like any other.
 - **Limits:** now 30 questions per visitor and 250 overall a day (were 15 and 200). People on one school or mobile
   network share an address, so 15 could run out between strangers. Gemini's free tier allows 500 requests a day per
-  Google project for this model (`quotaValue` in its 429 answer); 250 leaves room for retries and prepared answers.
+  Google project for this model (`quotaValue` in its 429 answer); 250 leaves room for retries and prepared answers. The live
+  values are stored on the function and win over the defaults in the code: change them with
+  `neonctl functions deploy ask … --config-var LIMIT_PER_VISITOR_DAY=30 --config-var LIMIT_GLOBAL_DAY=250`.
