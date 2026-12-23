@@ -1,6 +1,6 @@
 # Yeni tasarımın yayın planı
 
-23 Aralık 2026. Kod `redesign` dalında, yalnızca bu bilgisayarda. mertguney.dev eski haliyle duruyor.
+23 Aralık 2026. Kod `redesign` dalında, GitHub'a gönderildi. mertguney.dev eski haliyle duruyor.
 
 ## Kısaca
 
@@ -14,7 +14,7 @@ Site yalnızca 4. adımın sonunda değişir.
 
 ## 1. Asistan (yayından önce şart)
 
-**Durum: bitti, yalnızca bu bilgisayarda.** Yayındaki asistan 4. adımda değişecek.
+**Durum: kod hazır, yayında değil.** Yayındaki asistan 4. adımda değişecek.
 
 **Sorun:** Gemini bazen hiç cevap vermiyor. Bugün yeni metinlerle bilgisayarda sorduğum 28 sorunun 3'ü 25 saniyede cevapsız kaldı.
 Aynı soruları tekrar sorunca cevap geldi. Bu, yayındaki sitede de oluyor.
@@ -35,7 +35,7 @@ Aynı soruları tekrar sorunca cevap geldi. Bu, yayındaki sitede de oluyor.
 
 ## 3. Kodu GitHub'a gönder (onay ister)
 
-- [ ] `redesign` dalını gönder, main'e birleştirme isteği aç.
+- [x] `redesign` dalını gönder, main'e birleştirme isteği aç.
 - [ ] GitHub'daki kontroller geçsin: testler, bağlantılar, Lighthouse.
 
 ## 4. Yayın (tek onay, sıra değişmez)

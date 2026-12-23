@@ -450,7 +450,7 @@ a:hover {
 /* ── First screen ── */
 .hero {
   /* One height for the photo and the text beside it. A long answer may grow past it; the photo stays put. */
-  --hero: clamp(620px, calc(100svh - 110px), 760px);
+  --hero: clamp(620px, calc(100svh - 110px), 700px);
   align-items: start;
   padding-top: 20px;
 }
@@ -469,7 +469,23 @@ a:hover {
   min-height: var(--hero);
   display: flex;
   flex-direction: column;
-  justify-content: center;
+}
+/* The text starts at the photo's top edge and the assistant ends at its bottom edge; the slack goes in between. */
+@media (min-width: 1024px) {
+  .hero__lead {
+    margin-top: -6px;
+  }
+  .hero .hero__work,
+  .hero .hero__ask {
+    margin-top: auto;
+  }
+  .hero .hero__links,
+  .hero .hero__work {
+    margin-bottom: 28px;
+  }
+  .hero .hero__work a {
+    padding: 16px 0;
+  }
 }
 h1 {
   letter-spacing: -0.036em;
@@ -478,8 +494,8 @@ h1 {
 /* The name is in the top bar, so the page opens with a plain introduction instead of a headline. */
 .hero__lead {
   max-width: 34em;
-  font-size: 21px;
-  line-height: 1.55;
+  font-size: clamp(21px, 1.9vw, 25px);
+  line-height: 1.5;
 }
 .hero__photo {
   width: 100%;
