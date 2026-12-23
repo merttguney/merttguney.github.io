@@ -345,6 +345,9 @@ a:hover {
   opacity: 1;
   visibility: visible;
 }
+.nav__ask-short {
+  display: none;
+}
 .nav__bar .nav__ask:hover {
   background: var(--gold-hover);
 }
@@ -394,7 +397,6 @@ a:hover {
     padding: 0 6px 0 10px;
     gap: 8px;
   }
-  /* The assistant's button takes the name's place once the first screen is out of view. */
   html:not([data-ask-away]) .nav__bar .nav__ask {
     display: none;
   }
@@ -408,13 +410,22 @@ a:hover {
   }
 }
 @media (max-width: 479px) {
-  [data-ask-away] .nav__brand span {
+  /* The name always stays; the photo and the long label make room for the assistant's button. */
+  [data-ask-away] .nav__brand img,
+  .nav__ask span:first-child {
     display: none;
   }
+  .nav__ask-short {
+    display: inline;
+  }
 }
-@media (max-width: 429px) {
-  [data-ask-away] .nav__bar .nav__brand {
-    display: none;
+@media (max-width: 399px) {
+  .nav__tools {
+    gap: 3px;
+  }
+  .nav__theme,
+  .nav__menu {
+    width: 36px;
   }
 }
 @media (max-width: 379px) {
@@ -425,12 +436,8 @@ a:hover {
     gap: 8px;
     font-size: 16.5px;
   }
-  .nav__tools {
-    gap: 3px;
-  }
-  .nav__theme,
-  .nav__menu {
-    width: 36px;
+  [data-ask-away] .nav__bar .nav__theme {
+    display: none;
   }
 }
 /* The narrowest phones: the name without the photo, and only the language you would switch to */
@@ -718,7 +725,8 @@ h1 {
   display: flex;
   flex-direction: column;
   width: min(440px, calc(100vw - 2 * var(--pad)));
-  max-height: calc(100dvh - var(--bar) - 30px);
+  max-height: calc(var(--seen, 100dvh) - var(--bar) - 22px);
+  overscroll-behavior: contain;
   padding: 18px 20px 16px;
   overflow-y: auto;
   border: 1px solid var(--line);
@@ -731,6 +739,9 @@ h1 {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+}
+.panel__title:focus {
+  outline: none;
 }
 .panel__title {
   font-size: 1.15rem;
@@ -762,7 +773,7 @@ h1 {
 }
 .panel .chat__log {
   order: -1;
-  max-height: min(380px, 45dvh);
+  max-height: min(380px, calc(var(--seen, 100dvh) * 0.45));
   margin: 0 0 14px;
 }
 .q {
@@ -1361,12 +1372,13 @@ dd {
   .contact > div {
     padding-top: 18px;
   }
+  /* Under the top bar, not at the bottom: the keyboard opens there and would cover the question box. */
   .panel {
-    inset: auto 0 0;
-    width: 100%;
-    max-height: calc(100dvh - var(--bar) - 12px);
-    border-width: 1px 0 0;
-    border-radius: 10px 10px 0 0;
+    right: var(--pad);
+    left: var(--pad);
+    width: auto;
+    padding: 14px 16px;
+    border-radius: 8px;
   }
   .page {
     padding-top: 12px;
@@ -1403,8 +1415,12 @@ dd {
 }
 /* Folded phones (280px wide) */
 @media (max-width: 319px) {
-  [data-ask-away] .nav__bar .nav__theme {
-    display: none;
+  .nav__bar {
+    gap: 4px;
+    padding: 0 2px 0 8px;
+  }
+  .nav__bar .nav__brand {
+    font-size: 15px;
   }
   .flow-line {
     column-gap: 5px;

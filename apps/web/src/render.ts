@@ -50,6 +50,7 @@ const LABELS = {
   lang: { tr: "Dil", en: "Language" },
   cv: { tr: "CV'yi indir", en: "Download CV" },
   ask: { tr: "Asistanıma sor", en: "Ask my assistant" },
+  askShort: { tr: "Sor", en: "Ask" },
   email: { tr: "E-posta", en: "Email" },
   sendMail: { tr: "E-posta gönder", en: "Send an email" },
   details: { tr: "Projenin ayrıntıları", en: "Project details" },
@@ -140,7 +141,7 @@ export function render(nextLang: Lang): void {
     document.title = meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute("content", meta.description);
   } else {
-    document.title = `${p.name} — ${t(p.role)}`;
+    document.title = p.name;
   }
 }
 
