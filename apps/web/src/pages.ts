@@ -3,21 +3,19 @@
  * (so every page is real HTML for search engines and link previews), and the browser calls the same
  * functions to switch language in place.
  */
-import type { Content, Localized, Post, Project, TextOrLocalized } from "./content/schema.ts";
+import type { Content, Localized, Post, Project } from "./content/schema.ts";
 import { md, mdText } from "./md.ts";
+import { esc, flowDiagram, pointList, questionButton, whoLine, type Lang } from "./parts.ts";
 
-export type Lang = "tr" | "en";
+export type { Lang } from "./parts.ts";
 export type Page =
   | { kind: "project"; slug: string }
   | { kind: "blog" }
   | { kind: "post"; slug: string };
 
-const esc = (s: string): string =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
-const tx = (v: TextOrLocalized, l: Lang) => (typeof v === "string" ? v : v[l]);
-
 const T = {
   projects: { tr: "Projeler", en: "Projects" },
+  crumbs: { tr: "Sayfa yolu", en: "Breadcrumb" },
   blog: { tr: "Yazılar", en: "Writing" },
   blogLead: {
     tr: "Yapay zekâ, RAG ve geliştirdiğim projeler üzerine kısa teknik notlar.",
@@ -27,11 +25,11 @@ const T = {
   period: { tr: "Dönem", en: "Period" },
   role: { tr: "Rolüm", en: "My role" },
   stack: { tr: "Teknolojiler", en: "Stack" },
-  status: { tr: "Durum", en: "Status" },
   problem: { tr: "Problem", en: "Problem" },
   solution: { tr: "Ne yaptım", en: "What I built" },
   architecture: { tr: "Mimari", en: "Architecture" },
   results: { tr: "Sonuç", en: "Outcome" },
+  links: { tr: "Bağlantılar", en: "Links" },
   prev: { tr: "Önceki proje", en: "Previous project" },
   next: { tr: "Sonraki proje", en: "Next project" },
   allPosts: { tr: "Tüm yazılar", en: "All posts" },
@@ -62,76 +60,84 @@ export function projectMain(c: Content, slug: string, l: Lang, base: string): st
   const p = list[i];
   if (!p?.detail) return "";
   const d = p.detail;
-  const live = /canl|live/i.test(tx(p.badge, l)) ? " is-live" : "";
-  const fact = (label: Localized, value: string) => `<div><dt>${esc(label[l])}</dt><dd>${value}</dd></div>`;
   // Fields left empty in the admin are simply not shown.
   const has = (v?: Localized): v is Localized => !!v && v[l].trim() !== "";
+  const fact = (label: Localized, value: string) => `<div><dt>${esc(label[l])}</dt><dd>${value}</dd></div>`;
   const section = (label: Localized, body?: Localized) =>
-    has(body) ? `<section class="tile prose page__sec reveal"><h2>${esc(label[l])}</h2>${md(body[l])}</section>` : "";
+    has(body) ? `<section class="prose reveal"><h2>${esc(label[l])}</h2>${md(body[l])}</section>` : "";
   const links = (d.links ?? [])
-    .map((x) => `<a class="btn btn--ghost btn--sm" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label[l])} ↗</a>`)
-    .join("");
+    .map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label[l])}</a>`)
+    .join("<br>");
   const nav = (q: (typeof list)[number] | undefined, label: Localized, cls: string) =>
-    q ? `<a class="tile page__nav-item ${cls}" href="${projectUrl(base, q.slug)}"><small>${esc(label[l])}</small><b>${esc(q.title[l])}</b></a>` : "<span></span>";
+    q ? `<a class="${cls}" href="${projectUrl(base, q.slug)}"><small>${esc(label[l])}</small><b>${esc(q.title[l])}</b></a>` : "";
 
   return `
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${base}#work">← ${esc(T.projects[l])}</a></nav>
-  <header class="tile page__head">
-    <div class="proj__top"><span class="badge${live}">${esc(tx(p.badge, l))}</span><span class="proj__org">${esc(tx(p.org, l))}</span></div>
+  <nav class="crumbs" aria-label="${esc(T.crumbs[l])}"><a href="${base}#work">← ${esc(T.projects[l])}</a></nav>
+  <header class="page__head">
     <h1>${esc(p.title[l])}</h1>
+    <p class="project__who">${esc(whoLine(p, l))}</p>
     <p class="page__lead">${esc(p.desc[l])}</p>
-    <dl class="page__facts">
-      ${has(d.period) ? fact(T.period, esc(d.period[l])) : ""}
-      ${has(d.role) ? fact(T.role, esc(d.role[l])) : ""}
-      ${fact(T.stack, `<ul class="chips">${p.stack.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`)}
-    </dl>
-    ${links ? `<div class="page__links">${links}</div>` : ""}
   </header>
-  ${section(T.problem, d.problem)}
-  ${section(T.solution, d.solution)}
-  ${section(T.architecture, d.architecture)}
-  ${section(T.results, d.results)}
-  <nav class="page__nav" aria-label="${esc(T.projects[l])}">
-    ${nav(list[i - 1], T.prev, "is-prev")}
-    ${nav(list[i + 1], T.next, "is-next")}
-  </nav>`;
+  <div class="grid page__body">
+    <div class="page__side">
+      ${flowDiagram(p, l)}
+      <dl class="info">
+        ${has(d.period) ? fact(T.period, esc(d.period[l].replace(" — ", " – "))) : ""}
+        ${has(d.role) ? fact(T.role, esc(d.role[l])) : ""}
+        ${fact(T.stack, p.stack.map(esc).join(", "))}
+        ${links ? fact(T.links, links) : ""}
+      </dl>
+    </div>
+    <div class="page__text">
+      ${pointList(p, l)}
+      ${questionButton(p, l)}
+      ${section(T.problem, d.problem)}
+      ${section(T.solution, d.solution)}
+      ${section(T.architecture, d.architecture)}
+      ${section(T.results, d.results)}
+    </div>
+  </div>
+  <nav class="page__nav" aria-label="${esc(T.projects[l])}">${nav(list[i - 1], T.prev, "is-prev")}${nav(list[i + 1], T.next, "is-next")}</nav>`;
 }
 
 /* ── blog ── */
 
-function postCard(p: Post, l: Lang, base: string): string {
-  return `
-  <article class="tile post-card reveal">
-    <p class="post-meta"><time datetime="${p.date}">${esc(date(p.date, l))}</time> · ${minutes(p.body[l])} ${esc(T.readTime[l])}</p>
-    <h2><a href="${postUrl(base, p.slug)}">${esc(p.title[l])}</a></h2>
-    <p>${esc(p.summary[l])}</p>
-    ${p.tags.length ? `<ul class="chips">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+const postMeta = (p: Post, l: Lang) =>
+  `<p class="post-meta"><time datetime="${p.date}">${esc(date(p.date, l))}</time>, ${minutes(p.body[l])} ${esc(T.readTime[l])}</p>`;
+const tags = (p: Post) => (p.tags.length ? `<p class="project__stack">${p.tags.map(esc).join(", ")}</p>` : "");
+
+const postRow = (p: Post, l: Lang, base: string): string => `
+  <article class="grid row reveal">
+    <div class="project__text">
+      <h2><a href="${postUrl(base, p.slug)}">${esc(p.title[l])}</a></h2>
+      <p>${esc(p.summary[l])}</p>
+    </div>
+    <div class="project__side">${postMeta(p, l)}${tags(p)}</div>
   </article>`;
-}
 
 export function blogMain(c: Content, l: Lang, base: string): string {
   const posts = publishedPosts(c);
   return `
-  <header class="page__intro">
+  <header class="page__head">
     <h1>${esc(T.blog[l])}</h1>
-    <p>${esc(T.blogLead[l])}</p>
+    <p class="page__lead">${esc(T.blogLead[l])}</p>
   </header>
-  <div class="posts">${posts.length ? posts.map((p) => postCard(p, l, base)).join("") : `<p class="tile">${esc(T.noPosts[l])}</p>`}</div>`;
+  ${posts.length ? posts.map((p) => postRow(p, l, base)).join("") : `<p class="soft">${esc(T.noPosts[l])}</p>`}`;
 }
 
 export function postMain(c: Content, slug: string, l: Lang, base: string): string {
   const p = (c.posts ?? []).find((x) => x.slug === slug);
   if (!p) return "";
   return `
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="${blogUrl(base)}">← ${esc(T.allPosts[l])}</a></nav>
-  <article class="post">
-    <header class="page__head tile">
-      <p class="post-meta"><time datetime="${p.date}">${esc(date(p.date, l))}</time> · ${minutes(p.body[l])} ${esc(T.readTime[l])}</p>
+  <nav class="crumbs" aria-label="${esc(T.crumbs[l])}"><a href="${blogUrl(base)}">← ${esc(T.allPosts[l])}</a></nav>
+  <article>
+    <header class="page__head">
       <h1>${esc(p.title[l])}</h1>
       <p class="page__lead">${esc(p.summary[l])}</p>
-      ${p.tags.length ? `<ul class="chips">${p.tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+      ${postMeta(p, l)}
+      ${tags(p)}
     </header>
-    <div class="tile prose post__body reveal">${md(p.body[l])}</div>
+    <div class="prose post__body">${md(p.body[l])}</div>
   </article>`;
 }
 

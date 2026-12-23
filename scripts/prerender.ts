@@ -52,8 +52,8 @@ const hashes = [...document.querySelectorAll("script:not([src])")]
 const CSP = [
   "default-src 'self'",
   `script-src 'self' ${hashes} https://gc.zgo.at`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: https://mertguney.goatcounter.com",
   `connect-src 'self' https://mertguney.goatcounter.com ${new URL(process.env.VITE_ASK_ENDPOINT ?? ASK_ENDPOINT).origin}`,
   "object-src 'none'",
@@ -165,7 +165,7 @@ function build(page: Page, path: string): void {
 /* ── 3. pages ── */
 
 const homeTitle = `${p.name} — ${p.role[LANG]}`;
-const homeDesc = document.querySelector('meta[name="description"]')?.getAttribute("content") ?? p.lead[LANG];
+const homeDesc = p.lead[LANG];
 write(
   "",
   head(template, {

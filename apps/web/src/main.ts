@@ -31,7 +31,7 @@ function transition(update: () => void, kind: "theme" | "lang"): void {
   void vt.finished.finally(() => delete root.dataset.vt);
 }
 
-/* ── reveal on scroll ── */
+/* ── rows below the first screen settle in as they are reached ── */
 const io = new IntersectionObserver(
   (entries) =>
     entries.forEach((e) => {
@@ -40,9 +40,9 @@ const io = new IntersectionObserver(
         io.unobserve(e.target);
       }
     }),
-  { rootMargin: "0px 0px -6% 0px", threshold: 0.06 }
+  { rootMargin: "0px 0px -6% 0px", threshold: 0.04 }
 );
-function observeReveals() {
+function observeReveals(): void {
   document.querySelectorAll<HTMLElement>(".reveal:not(.in)").forEach((el) => {
     if (reduced || el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
     else io.observe(el);
@@ -53,28 +53,19 @@ function observeReveals() {
 render(store.get("mg-lang") === "en" ? "en" : "tr");
 delete root.dataset.pending; // set by the head script for English readers (the HTML is in Turkish)
 observeReveals();
-bindSpotlight();
 
-document.querySelectorAll<HTMLElement>("[data-lang-btn]").forEach((b) =>
-  b.addEventListener("click", () => {
-    const l: Lang = b.dataset.langBtn === "en" ? "en" : "tr";
-    if (l === getLang()) return;
-    store.set("mg-lang", l);
-    transition(() => {
-      render(l);
-      // content swapped in place: show it at once instead of replaying the scroll reveal
-      document.querySelectorAll<HTMLElement>(".reveal").forEach((el) => {
-        if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
-      });
-      observeReveals();
-      bindSpotlight();
-    }, "lang");
-  })
-);
+document.querySelector("[data-lang-toggle]")?.addEventListener("click", () => {
+  const l: Lang = getLang() === "tr" ? "en" : "tr";
+  store.set("mg-lang", l);
+  transition(() => {
+    render(l);
+    observeReveals();
+  }, "lang");
+});
 
 /* ── theme: circular reveal from the toggle ── */
 document.querySelector<HTMLElement>("[data-theme-toggle]")?.addEventListener("click", (e) => {
-  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  const next = root.dataset.theme === "light" ? "dark" : "light";
   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
   root.style.setProperty("--vt-x", `${r.left + r.width / 2}px`);
   root.style.setProperty("--vt-y", `${r.top + r.height / 2}px`);
@@ -82,69 +73,56 @@ document.querySelector<HTMLElement>("[data-theme-toggle]")?.addEventListener("cl
     root.dataset.theme = next;
     store.set("mg-theme", next);
     labelThemeToggle();
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#f7f7f5");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#12151b" : "#f6f7f8");
   }, "theme");
 });
 
-/* ── cursor spotlight on tiles ── */
-function bindSpotlight(): void {
-  if (reduced || !matchMedia("(hover: hover)").matches) return;
-  document.querySelectorAll<HTMLElement>(".tile:not([data-spot])").forEach((el) => {
-    el.dataset.spot = "";
-    el.addEventListener("pointermove", (e) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    });
-  });
-}
-
-/* ── nav: scrolled state, active link, mobile menu ── */
+/* ── nav: scrolled state, active link, phone menu ── */
 const nav = document.querySelector<HTMLElement>("[data-nav]")!;
 const onScroll = () => nav.classList.toggle("is-scrolled", scrollY > 8);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav__links a")];
+const setActive = (id: string | null) =>
+  links.forEach((a) => {
+    if (id && a.getAttribute("href") === `#${id}`) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
 const spy = new IntersectionObserver(
-  (entries) =>
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${e.target.id}`));
-    }),
+  (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id === "skills" ? "about" : e.target.id)),
   { rootMargin: "-40% 0px -55% 0px" }
 );
-document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
+document.querySelectorAll("main > section[id]").forEach((s) => spy.observe(s));
 
-const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-menuBtn?.addEventListener("click", () => {
-  const open = nav.classList.toggle("is-open");
-  menuBtn?.setAttribute("aria-expanded", String(open));
+const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+const setMenu = (open: boolean) => {
+  nav.classList.toggle("is-open", open);
+  menuBtn.setAttribute("aria-expanded", String(open));
+};
+menuBtn.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+document.addEventListener("click", (e) => {
+  if (!nav.classList.contains("is-open") || menuBtn.contains(e.target as Node)) return;
+  const inMenu = (e.target as HTMLElement).closest(".nav__links");
+  if (!inMenu || (e.target as HTMLElement).closest("a")) setMenu(false);
 });
-links.forEach((a) =>
-  a.addEventListener("click", () => {
-    nav.classList.remove("is-open");
-    menuBtn?.setAttribute("aria-expanded", "false");
-  })
-);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !nav.classList.contains("is-open")) return;
+  setMenu(false);
+  menuBtn.focus();
+});
 
 /* ── copy email ── */
 document.querySelector<HTMLButtonElement>("[data-copy-mail]")?.addEventListener("click", async (e) => {
-  const btn = e.currentTarget as HTMLButtonElement;
-  const mail = (document.querySelector('[data-bind="mail"]')?.getAttribute("href") ?? "").replace("mailto:", "");
+  const span = (e.currentTarget as HTMLElement).querySelector("span")!;
+  const mail = document.querySelector('[data-bind="mail"]')?.textContent ?? "";
   try {
     await navigator.clipboard.writeText(mail);
   } catch {
-    /* clipboard blocked */
+    return; // blocked: don't claim it was copied; the address is there to select
   }
-  const span = btn.querySelector("span");
-  if (!span) return;
   span.textContent = uiString("copied");
-  btn.classList.add("is-done");
-  setTimeout(() => {
-    span.textContent = uiString("copy");
-    btn.classList.remove("is-done");
-  }, 1600);
+  setTimeout(() => (span.textContent = uiString("copy")), 1600);
 });
 
 document.querySelector("[data-year]")!.textContent = String(new Date().getFullYear());
