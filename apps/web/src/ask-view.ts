@@ -22,18 +22,15 @@ export const T = {
     tr: "Cevapları yapay zekâ yazıyor, hata yapabilir. Sorular Google Gemini'ye gidiyor, kişisel bilgi yazma.",
     en: "Answers are written by AI and can be wrong. Questions go to Google Gemini, so don't share personal data."
   },
+  // Only what a visitor needs: where answers come from and what happens to a question. The rest is on the project page.
   howBody: {
     tr: [
-      "Asistan yalnızca bu sitedeki bilgilerle cevap veriyor. Bilmediği bir şeyi uydurmuyor, bana yönlendiriyor. Cevabın altındaki kaynağa tıklayınca sayfadaki o bölüme gidiyorsun.",
-      "Modeli Google Gemini 3.1 Flash-Lite. Her soruda sitenin tamamını (yaklaşık 4 bin token) modele gönderiyorum. İçerik bu kadar küçükken bu yol, parça seçmekten daha eksiksiz cevap veriyor.",
-      "Neon Functions ve Postgres üzerinde çalışıyor. Aynı soruların cevabı önbellekten geliyor. Ücretsiz kotayı aşmamak için kişi başı ve günlük sınır var.",
-      "IP adresini saklamıyorum. Sorular, e-posta ve telefon numaraları silinerek 90 gün tutuluyor. Ücretsiz planda Google soruları kendi ürünlerini geliştirmek için kullanabilir."
+      "Asistan yalnızca bu sitedeki bilgilerle cevap veriyor, bilmediğini bana yönlendiriyor.",
+      "Sorular, e-posta ve telefon numaraları silinerek 90 gün saklanıyor. IP adresini saklamıyorum. Google, soruları ürünlerini geliştirmek için kullanabilir."
     ],
     en: [
-      "The assistant answers only from this site. If something isn't here, it says so and points you to me. Click the source under an answer to go to that part of the page.",
-      "The model is Google Gemini 3.1 Flash-Lite. Every question goes out with the whole site (about 4k tokens). With content this small, that gives more complete answers than picking a few chunks.",
-      "It runs on Neon Functions and Postgres. Repeated questions are answered from a cache, and per-visitor and daily limits keep it within the free quota.",
-      "I don't store IP addresses. Questions are kept for 90 days with emails and phone numbers removed. On the free plan, Google may use them to improve its products."
+      "The assistant answers only from this site. If something isn't here, it points you to me.",
+      "Questions are kept for 90 days with emails and phone numbers removed. I don't store IP addresses. Google may use questions to improve its products."
     ]
   },
   suggestions: {
