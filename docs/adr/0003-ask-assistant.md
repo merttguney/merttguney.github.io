@@ -88,3 +88,16 @@ changed three decisions:
   gets an English answer.
 - **Eval:** 27 questions, now with the ones offered on the page and a check for stiff Turkish. 53/54 over two runs,
   1.26 s on average, 2.3 s at p95. The one miss got no answer from Gemini in three tries; a second one was saved by a retry.
+
+## Revision 3 (2026-12-24): overlapping tries and prepared answers
+
+On release night Gemini was slow for a few minutes and one of the home page's own questions failed every time.
+A streamed copy of the request showed why: the first word came after 6.9 s, but the first try was cancelled at 6 s.
+
+- **Overlapping tries:** a slow request is no longer cancelled. A second one starts after 5 s and a third after 12 s;
+  the first answer wins, and the function gives up after 30 s. This replaces the 6, 8 and 10 second limits of Revision 2.
+- **Prepared answers:** the site offers 12 questions of its own (two suggestions and four project questions, in two
+  languages). `POST { warm: true }` answers those missing from the cache, four per call, and renews them after 5 of
+  their 7 days. The content sync workflow calls it on every run; after deploying `ask`, run `npm run ask:warm`.
+- **Abuse:** anyone can call it, but it costs one query when nothing is missing and is limited to 24 working calls a day.
+- **Gap:** between saving new content and the next sync, these questions go to the model like any other.

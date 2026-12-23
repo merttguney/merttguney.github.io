@@ -55,6 +55,7 @@ npm test           # unit tests (assistant input handling, content rules, Markdo
 npm run check      # typecheck + tests + validate + build site and admin
 npm run admin:dev  # admin on http://localhost:5174
 npm run fn:build   # bundle functions/ask → functions/dist/ask.zip (deployed over the Neon MCP)
+npm run ask:warm   # prepare answers to the site's own questions (after deploying ask)
 npm run ask:eval   # 27-question eval against Gemini (key from the macOS Keychain)
 ```
 

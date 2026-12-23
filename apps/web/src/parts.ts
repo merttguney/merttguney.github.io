@@ -43,8 +43,11 @@ export function flowDiagram(p: Project, l: Lang): string {
   return `<ol class="flow" aria-label="${T.flow[l]}">${steps.map(li).join("")}</ol>`;
 }
 
+/** What the button below asks: the function prepares answers for the same text (functions/ask/ready.ts). */
+export const questionText = (p: Project, l: Lang): string => (p.question ? `${tx(p.title, l)}: ${p.question[l]}` : "");
+
 /** A question the assistant answers in place (see ask.ts). Works only with JavaScript, so it is hidden without it. */
 export const questionButton = (p: Project, l: Lang): string =>
   p.question
-    ? `<div class="q"><button type="button" class="q__btn" data-q="${esc(`${tx(p.title, l)}: ${p.question[l]}`)}" aria-expanded="false"><span>${T.ask[l]}</span> ${esc(p.question[l])}</button><div class="q__answer" aria-live="polite" hidden></div></div>`
+    ? `<div class="q"><button type="button" class="q__btn" data-q="${esc(questionText(p, l))}" aria-expanded="false"><span>${T.ask[l]}</span> ${esc(p.question[l])}</button><div class="q__answer" aria-live="polite" hidden></div></div>`
     : "";

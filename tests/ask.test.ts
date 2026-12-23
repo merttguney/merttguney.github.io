@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clean, fetchWithRetry, isTurkish, normalize, parseOutput, redact, userMessage, visitorNet } from "../functions/ask/core.ts";
+import { readyQuestions } from "../functions/ask/ready.ts";
+import { suggestionButtons } from "../apps/web/src/ask-view.ts";
+import { esc, questionButton } from "../apps/web/src/parts.ts";
+import content from "../apps/web/src/content/content.json" with { type: "json" };
+import type { Content } from "../apps/web/src/content/schema.ts";
 
 /** Text as Unicode tag characters: invisible on screen, readable to a model. */
 const hidden = (s: string) => [...s].map((c) => String.fromCodePoint(0xe0000 + c.codePointAt(0)!)).join("");
@@ -44,33 +49,54 @@ test("metadata lines are split off the answer", () => {
   assert.deepEqual(r, { answer: "Mert built X.", sources: [{ id: "project-x", title: "X" }], contact: true });
 });
 
-test("a model request that hangs or fails is asked again, a full quota is not", async (t) => {
+test("a slow model request gets company instead of being cancelled, a full quota is not retried", async (t) => {
   let calls = 0;
-  const reply = (steps: (number | "hang")[]) => {
+  /** Each step is a status, optionally after some milliseconds; "hang" never answers. */
+  const reply = (steps: (number | [number, number] | "hang")[]) => {
     calls = 0;
     t.mock.method(globalThis, "fetch", (_: string, init: RequestInit) => {
       const step = steps[calls++]!;
-      if (step !== "hang") return Promise.resolve(new Response("x", { status: step }));
-      return new Promise((_ok, fail) => init.signal!.addEventListener("abort", () => fail(init.signal!.reason)));
+      return new Promise<Response>((ok, fail) => {
+        init.signal!.addEventListener("abort", () => fail(init.signal!.reason));
+        if (step === "hang") return;
+        const [status, after] = Array.isArray(step) ? step : [step, 0];
+        setTimeout(() => ok(new Response(String(status), { status })), after);
+      });
     });
   };
-  const limits = [20, 20, 20];
-  // AbortSignal.timeout doesn't keep Node alive by itself.
-  const alive = setInterval(() => undefined, 5);
-  try {
-    reply(["hang", 200]);
-    assert.deepEqual(await fetchWithRetry("u", {}, limits), { status: 200, body: "x", tries: 2 });
-    reply([503, "hang", 200]);
-    assert.equal((await fetchWithRetry("u", {}, limits)).tries, 3);
-    reply([429, 200]);
-    assert.equal((await fetchWithRetry("u", {}, limits)).status, 429);
-    assert.equal(calls, 1);
-    reply(["hang", "hang", "hang", 200]);
-    await assert.rejects(fetchWithRetry("u", {}, limits), /no answer after 3 tries/);
-    assert.equal(calls, 3);
-  } finally {
-    clearInterval(alive);
-  }
+  const plan = { startAt: [0, 40, 80], giveUp: 300 };
+  reply([200]);
+  assert.deepEqual(await fetchWithRetry("u", {}, plan), { status: 200, body: "200", tries: 1 });
+  assert.equal(calls, 1);
+  reply(["hang", 200]);
+  assert.deepEqual(await fetchWithRetry("u", {}, plan), { status: 200, body: "200", tries: 2 });
+  // The first request is late but still wins over two that never answer.
+  reply([[200, 150], "hang", "hang"]);
+  assert.deepEqual(await fetchWithRetry("u", {}, plan), { status: 200, body: "200", tries: 3 });
+  reply([503, 503, 200]);
+  assert.equal((await fetchWithRetry("u", {}, plan)).tries, 3);
+  reply([503, 503, 503]);
+  assert.equal((await fetchWithRetry("u", {}, plan)).status, 503);
+  reply([429, 200]);
+  assert.equal((await fetchWithRetry("u", {}, plan)).status, 429);
+  assert.equal(calls, 1);
+  // A full quota on the second try doesn't throw away the first one.
+  reply([[200, 100], 429, 200]);
+  assert.equal((await fetchWithRetry("u", {}, plan)).status, 200);
+  assert.equal(calls, 2);
+  reply(["hang", "hang", "hang", 200]);
+  await assert.rejects(fetchWithRetry("u", {}, plan), /no answer in 300 ms \(3 tries\)/);
+  assert.equal(calls, 3);
+});
+
+test("answers are prepared for exactly the questions the site offers", () => {
+  const c = content as unknown as Content;
+  const ready = readyQuestions(c);
+  const shown = (["tr", "en"] as const).flatMap((l) =>
+    [suggestionButtons(l), ...c.projects.map((p) => questionButton(p, l))].join("").match(/data-(?:suggest>|q=")[^<"]+/g)!.map((m) => m.replace(/^data-(?:suggest>|q=")/, ""))
+  );
+  assert.deepEqual(ready.map((r) => esc(r.q)), shown);
+  assert.ok(ready.every((r) => r.q.length <= 300));
 });
 
 test("the Turkish style rules go only with Turkish questions", () => {

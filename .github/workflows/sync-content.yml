@@ -53,6 +53,27 @@ jobs:
           git commit -m "content: sync from Neon"
           git push origin HEAD:main
 
+  # The answers to the questions the site offers are prepared ahead, so a slow Gemini doesn't show there.
+  # Costs one query when nothing changed. A failure here only means the next run tries again.
+  warm:
+    needs: sync
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+
+      - run: node scripts/warm-ask.ts
+
   deploy:
     needs: sync
     if: needs.sync.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
