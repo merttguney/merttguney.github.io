@@ -33,12 +33,12 @@ Neon Postgres: site_content (+ revisions) ◄── anonymous read ── Sync c
   typecheck → tests → content validation → build → link check ([lychee](lychee.toml); external links only warn) →
   Lighthouse budget ([config](lighthouserc.json): accessibility, SEO ≥ 95, best practices ≥ 90).
   Only a green run on `main` is deployed.
-- **Ask me** ([ADR 0003](docs/adr/0003-ask-assistant.md)): an assistant grounded in the site's content. A Neon
+- **Assistant** ([ADR 0003](docs/adr/0003-ask-assistant.md)): an assistant grounded in the site's content. A Neon
   Function ([`functions/ask`](functions/ask/index.ts)) sends the whole portfolio as context to Gemini's
   free tier, behind an answer cache and daily limits. Answers cite the page section they come from,
   offer CV/email/LinkedIn when relevant, and take follow-up questions. A local eval
-  ([`functions/ask/eval.ts`](functions/ask/eval.ts)) checks 18 questions before any deploy.
-- Motion: scroll reveals, cursor spotlight and View Transitions for theme/language, all disabled
+  ([`functions/ask/eval.ts`](functions/ask/eval.ts)) checks 24 questions before any deploy.
+- Motion: scroll reveals and View Transitions for theme/language, all disabled
   under `prefers-reduced-motion`.
 
 Progress log: [docs/PROGRESS.md](docs/PROGRESS.md) · roadmap: [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -55,7 +55,7 @@ npm test           # unit tests (assistant input handling, content rules, Markdo
 npm run check      # typecheck + tests + validate + build site and admin
 npm run admin:dev  # admin on http://localhost:5174
 npm run fn:build   # bundle functions/ask → functions/dist/ask.zip (deployed over the Neon MCP)
-npm run ask:eval   # 18-question eval against Gemini (key from the macOS Keychain)
+npm run ask:eval   # 24-question eval against Gemini (key from the macOS Keychain)
 ```
 
 To change content, use the admin (https://merttguney-admin.netlify.app) or update `site_content` over

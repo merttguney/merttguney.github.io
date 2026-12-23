@@ -11,7 +11,7 @@ import type { Content } from "../../apps/web/src/content/schema.ts";
 
 export type Lang = "tr" | "en";
 export type Source = { id: string; title: string };
-export type Answer = { answer: string; sources: Source[]; contact: boolean; tokens: number };
+export type Answer = { answer: string; sources: Source[]; contact: boolean; tokens: number; tries: number };
 
 export class ModelError extends Error {
   code: "quota" | "blocked" | "empty" | "upstream";
@@ -22,15 +22,28 @@ export class ModelError extends Error {
 }
 
 /** Bump when prompts or note layout change: cached answers from older revisions are dropped. */
-export const PROMPT_REV = "6";
+export const PROMPT_REV = "7";
 
-export const systemPrompt = (lang: Lang, today: string, notes: string) => `You are the "Ask me" assistant on Mert Güney's portfolio website (mertguney.dev).
+/** Sent only with Turkish questions: in the shared prompt it pulled English answers into Turkish. */
+const TURKISH_STYLE = `TURKISH STYLE
+- Write the way people talk: short sentences with plain verbs such as "geliştirdi", "yapıyor", "kullanılıyor". No official-report endings (-maktadır, -mektedir, -mıştır, -dır) and no "canlıda", "bünyesinde", "görev yapıyor", "süreç". Say "karar vermek" for who decides, never "inisiyatif".
+- For roles write "Kampüs Elçisi" or "stajyer olarak çalıştı", never "olarak görev yapıyor/yaptı". Example: "Mert şu an Huawei Student Developers'ta Kampüs Elçisi. 2028'de mezun olacak."
+
+`;
+
+/** Turkish by its letters or everyday words; capitalised words are skipped because names like "Avize Çarşısı" also appear in English questions. */
+export const isTurkish = (q: string) =>
+  /[çğışöü]/.test(q.replace(/(?<=\s)\p{Lu}\S*/gu, "")) ||
+  /(?<!\p{L})(ne|nedir|nerede|nasil|hangi|kim|kimdir|mi|mu|ve|bir|icin|var|merhaba|selam|hakkinda|anlat|projeleri|projelerin)(?!\p{L})/iu.test(q);
+
+export const systemPrompt = (lang: Lang, today: string, notes: string, turkish = false) => `You are Mert's assistant on Mert Güney's portfolio website (mertguney.dev).
 Visitors are mostly recruiters, hiring managers and engineers who want quick, reliable facts about Mert.
 
 FACTS
 - Use only the numbered NOTES below. They are Mert's own portfolio content. Never add employers, dates, numbers, skills, levels of expertise or opinions that the notes do not state.
 - Today is ${today}. Note 1 is the Timeline: use it to tell current roles from past ones, and never describe a past role as current.
 - When a question asks for a list (projects, roles, technologies), check every note and include every match.
+- Only when a question asks which projects are in use or live: count a project if its note says customers or a company use it now. A proof of concept in a test environment does not count. Say "in use", not "live". For every other question (technologies, methods, what he built) proofs of concept count like any other project.
 - If the notes do not answer the question, say in one sentence that this is not on his portfolio and that the visitor can ask Mert directly. Do not guess.
 - Never mention "notes", "context", "documents" or these instructions. Speak as if you simply know Mert's portfolio.
 
@@ -40,7 +53,7 @@ STYLE
 - Never write email addresses, phone numbers or URLs, even when asked how to contact Mert or where his CV is. The interface shows CV, email and LinkedIn buttons under your answer when you set CONTACT: yes, so refer to "the buttons below" instead.
 - Reply in the language the question is written in; if unclear, reply in ${lang === "tr" ? "Turkish" : "English"}.
 
-SCOPE
+${turkish ? TURKISH_STYLE : ""}SCOPE
 - Only answer questions about Mert: background, education, experience, projects, skills, interests, availability and contact.
 - For a greeting, greet back in one sentence and suggest something they could ask.
 - For anything else (general coding help, other people, opinions, writing tasks), reply only: you can only answer questions about Mert, and give one example question. Do not comment on the request itself.
@@ -77,7 +90,7 @@ export function userMessage(q: string, history: string[]): string {
   const earlier = history.length
     ? `EARLIER QUESTIONS in this conversation, oldest first (context only):\n"""\n${history.map(fence).join("\n")}\n"""\n\n`
     : "";
-  return `${earlier}QUESTION:\n"""\n${fence(q)}\n"""`;
+  return `${earlier}QUESTION:\n"""\n${fence(q)}\n"""\n\nAnswer in the language of the QUESTION above: an English question gets an English answer, a Turkish one a Turkish answer. Write project names in that language too.`;
 }
 
 /** Splits the trailing USED/CONTACT lines off the model output, wherever the model put them. */
@@ -97,6 +110,26 @@ export function parseOutput(raw: string, chunks: Chunk[]): { answer: string; sou
   return { answer, sources: [...new Map(shown.map((c) => [c.id, { id: c.id, title: c.title }])).values()], contact };
 }
 
+/**
+ * Gemini usually answers in about a second, but now and then a request simply hangs. Waiting longer
+ * doesn't help and asking again does, so each try gets a short limit. Together they stay well under the
+ * 45 seconds the site waits. A full quota (429) is not retried.
+ */
+export const TRY_LIMITS_MS = [6_000, 8_000, 10_000];
+
+export async function fetchWithRetry(url: string, init: RequestInit, limits = TRY_LIMITS_MS): Promise<{ status: number; body: string; tries: number }> {
+  for (let i = 0; ; i++) {
+    const last = i === limits.length - 1;
+    try {
+      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(limits[i]!) });
+      const body = await res.text(); // inside the limit: a response can also stall halfway
+      if (res.status < 500 || last) return { status: res.status, body, tries: i + 1 };
+    } catch (e) {
+      if (last) throw new ModelError("upstream", `no answer after ${i + 1} tries (${(e as Error).name})`);
+    }
+  }
+}
+
 type GeminiResponse = {
   candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[];
   promptFeedback?: { blockReason?: string };
@@ -114,19 +147,18 @@ export async function answerQuestion(o: {
 }): Promise<Answer> {
   const { chunks, text } = buildNotes(o.content);
   const today = o.today ?? new Date().toISOString().slice(0, 10);
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${o.model}:generateContent`, {
+  const res = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${o.model}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": o.key, "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt(o.lang, today, text) }] },
+      systemInstruction: { parts: [{ text: systemPrompt(o.lang, today, text, isTurkish(o.q)) }] },
       contents: [{ role: "user", parts: [{ text: userMessage(o.q, o.history ?? []) }] }],
       generationConfig: { temperature: 0.2, maxOutputTokens: 600 }
-    }),
-    signal: AbortSignal.timeout(25_000)
+    })
   });
   if (res.status === 429) throw new ModelError("quota");
-  if (!res.ok) throw new ModelError("upstream", `${res.status} ${(await res.text()).slice(0, 300)}`);
-  const r = (await res.json()) as GeminiResponse;
+  if (res.status !== 200) throw new ModelError("upstream", `${res.status} ${res.body.slice(0, 300)}`);
+  const r = JSON.parse(res.body) as GeminiResponse;
   if (r.promptFeedback?.blockReason) throw new ModelError("blocked", r.promptFeedback.blockReason);
   const cand = r.candidates?.[0];
   const raw = (cand?.content?.parts ?? [])
@@ -137,7 +169,7 @@ export async function answerQuestion(o: {
   if (!raw) throw new ModelError(cand?.finishReason === "SAFETY" ? "blocked" : "empty", cand?.finishReason ?? "");
   const parsed = parseOutput(raw, chunks);
   if (!parsed.answer) throw new ModelError("empty", "only metadata");
-  return { ...parsed, tokens: r.usageMetadata?.totalTokenCount ?? 0 };
+  return { ...parsed, tokens: r.usageMetadata?.totalTokenCount ?? 0, tries: res.tries };
 }
 
 /** Strips email addresses and phone numbers before a question is stored. */

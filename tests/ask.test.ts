@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clean, normalize, parseOutput, redact, userMessage, visitorNet } from "../functions/ask/core.ts";
+import { clean, fetchWithRetry, isTurkish, normalize, parseOutput, redact, userMessage, visitorNet } from "../functions/ask/core.ts";
 
 /** Text as Unicode tag characters: invisible on screen, readable to a model. */
 const hidden = (s: string) => [...s].map((c) => String.fromCodePoint(0xe0000 + c.codePointAt(0)!)).join("");
@@ -42,4 +42,40 @@ test("metadata lines are split off the answer", () => {
   ];
   const r = parseOutput("Mert built X.\nUSED: 1, 2, 9\nCONTACT: yes", chunks);
   assert.deepEqual(r, { answer: "Mert built X.", sources: [{ id: "project-x", title: "X" }], contact: true });
+});
+
+test("a model request that hangs or fails is asked again, a full quota is not", async (t) => {
+  let calls = 0;
+  const reply = (steps: (number | "hang")[]) => {
+    calls = 0;
+    t.mock.method(globalThis, "fetch", (_: string, init: RequestInit) => {
+      const step = steps[calls++]!;
+      if (step !== "hang") return Promise.resolve(new Response("x", { status: step }));
+      return new Promise((_ok, fail) => init.signal!.addEventListener("abort", () => fail(init.signal!.reason)));
+    });
+  };
+  const limits = [20, 20, 20];
+  // AbortSignal.timeout doesn't keep Node alive by itself.
+  const alive = setInterval(() => undefined, 5);
+  try {
+    reply(["hang", 200]);
+    assert.deepEqual(await fetchWithRetry("u", {}, limits), { status: 200, body: "x", tries: 2 });
+    reply([503, "hang", 200]);
+    assert.equal((await fetchWithRetry("u", {}, limits)).tries, 3);
+    reply([429, 200]);
+    assert.equal((await fetchWithRetry("u", {}, limits)).status, 429);
+    assert.equal(calls, 1);
+    reply(["hang", "hang", "hang", 200]);
+    await assert.rejects(fetchWithRetry("u", {}, limits), /no answer after 3 tries/);
+    assert.equal(calls, 3);
+  } finally {
+    clearInterval(alive);
+  }
+});
+
+test("the Turkish style rules go only with Turkish questions", () => {
+  for (const q of ["Şu an nerede çalışıyor?", "Hangi projelerde RAG var", "Mert kimdir", "Avize Çarşısı AI satış asistanı: Müşteriye uygun ürünü nasıl buluyor?", "IC Holding'de ne yaptın?"])
+    assert.equal(isTurkish(q), true, q);
+  for (const q of ["Which projects used RAG?", "Tell me about the Avize Çarşısı project", "Does he know C#?", "Has he worked in Türkiye?", "What did he do at IC Holding?"])
+    assert.equal(isTurkish(q), false, q);
 });
