@@ -3,6 +3,7 @@
  *
  *   POST { q, lang, history? }   →  { answer, sources: [{id,title}], contact, token, cached }
  *   POST { token, vote: 1 | -1 } →  { ok }                       (thumbs up/down on an answer)
+ *   POST { warm: true }          →  { total, prepared, left }    (prepares answers to the site's own questions)
  *   GET                          →  { ok, configured, model }
  *
  * Free-tier budget, in the order a request meets it:
@@ -15,7 +16,8 @@
  * Stored: questions with emails/phones redacted, kept 90 days; daily counters keyed by a salted,
  * daily-rotating hash of the client IP (the raw IP is never stored).
  */
-import { answerQuestion, clean, ModelError, normalize, PROMPT_REV, redact, visitorNet, type Lang } from "./core.ts";
+import { answerQuestion, clean, ModelError, normalize, PROMPT_REV, redact, visitorNet, type Answer, type Lang } from "./core.ts";
+import { readyQuestions } from "./ready.ts";
 import type { Content } from "../../apps/web/src/content/schema.ts";
 
 const env = (k: string, d = "") => process.env[k] ?? d;
@@ -116,7 +118,61 @@ async function withinLimits(req: Request, secret: string, kind: { prefix: string
   return !!u && u.g !== null && Number(u.g) <= kind.global;
 }
 
-type Body = { q?: unknown; lang?: unknown; history?: unknown; token?: unknown; vote?: unknown };
+/** Changes when the content or the prompt does. */
+async function currentVersion(): Promise<string> {
+  const [row] = await sql(`select updated_at::text || '|p' || $1 as version from public.site_content where id = 'main'`, [PROMPT_REV]);
+  if (!row) throw new Error("no content");
+  return String(row.version);
+}
+
+const cacheKeyOf = (q: string, lang: Lang) => sha(`${lang}|${normalize(q)}`);
+
+async function store(cacheKey: string, lang: Lang, a: Answer, version: string): Promise<void> {
+  await sql(
+    `insert into app.ask_cache (key, lang, answer, sources, content_version) values ($1, $2, $3, $4, $5)
+       on conflict (key) do update set answer = excluded.answer, sources = excluded.sources,
+         content_version = excluded.content_version, created_at = now(), hits = 0`,
+    [cacheKey, lang, a.answer, JSON.stringify({ sources: a.sources, contact: a.contact }), version]
+  );
+  await sql(`delete from app.ask_cache where content_version <> $1`, [version]);
+}
+
+/**
+ * Answers the site's own questions before anyone asks them, a few per call. A cached answer lives 7 days, so
+ * it is renewed after 5. Anyone may call this: when everything is ready it costs one query, and model calls
+ * have their own daily limit here, separate from the visitors'.
+ */
+const WARM_PER_CALL = 4;
+const WARM_CALLS_PER_DAY = 24;
+async function warm(req: Request, key: string): Promise<{ total: number; prepared: number; left: number } | null> {
+  const version = await currentVersion();
+  const content = await contentFor(version);
+  const ready = await Promise.all(readyQuestions(content).map(async (r) => ({ ...r, cacheKey: await cacheKeyOf(clean(r.q), r.lang) })));
+  const fresh = await sql(
+    `select key from app.ask_cache where content_version = $1 and created_at > now() - interval '5 days' and key = any($2::text[])`,
+    [version, ready.map((r) => r.cacheKey)]
+  );
+  const have = new Set(fresh.map((r) => r.key));
+  const missing = ready.filter((r) => !have.has(r.cacheKey));
+  if (!missing.length) return { total: ready.length, prepared: 0, left: 0 };
+  if (!(await withinLimits(req, key, { prefix: "w", all: "warm", perVisitor: WARM_CALLS_PER_DAY, global: WARM_CALLS_PER_DAY }))) return null;
+
+  const results = await Promise.all(
+    missing.slice(0, WARM_PER_CALL).map(async (r) => {
+      try {
+        await store(r.cacheKey, r.lang, await answerQuestion({ content, q: clean(r.q), lang: r.lang, key, model: CFG.model }), version);
+        return 1;
+      } catch (e) {
+        console.warn(`not prepared: ${(e as Error).message}`);
+        return 0;
+      }
+    })
+  );
+  const prepared = results.filter(Boolean).length;
+  return { total: ready.length, prepared, left: missing.length - prepared };
+}
+
+type Body = { warm?: unknown; q?: unknown; lang?: unknown; history?: unknown; token?: unknown; vote?: unknown };
 
 /* ── handler ── */
 
@@ -160,6 +216,17 @@ export default async function handler(req: Request): Promise<Response> {
     }
   }
 
+  if (b.warm === true) {
+    if (!key) return json({ error: "not_configured" }, 503);
+    try {
+      const r = await warm(req, key);
+      return r ? json(r) : json({ error: "limit" }, 429);
+    } catch (e) {
+      console.error(e);
+      return json({ error: "server" }, 500);
+    }
+  }
+
   const q = typeof b.q === "string" ? clean(b.q) : "";
   const lang: Lang = b.lang === "tr" ? "tr" : "en";
   const history = (Array.isArray(b.history) ? b.history : [])
@@ -182,7 +249,7 @@ export default async function handler(req: Request): Promise<Response> {
   };
 
   try {
-    const cacheKey = await sha(`${lang}|${normalize(q)}`);
+    const cacheKey = await cacheKeyOf(q, lang);
     const [cur] = await sql(
       `select c.updated_at::text || '|p' || $2 as version, k.answer, k.sources
          from public.site_content c
@@ -213,13 +280,7 @@ export default async function handler(req: Request): Promise<Response> {
     if (a.tries > 1) console.warn(`model answered on try ${a.tries}`);
 
     if (history.length === 0) {
-      await sql(
-        `insert into app.ask_cache (key, lang, answer, sources, content_version) values ($1, $2, $3, $4, $5)
-           on conflict (key) do update set answer = excluded.answer, sources = excluded.sources,
-             content_version = excluded.content_version, created_at = now(), hits = 0`,
-        [cacheKey, lang, a.answer, JSON.stringify({ sources: a.sources, contact: a.contact }), version]
-      );
-      await sql(`delete from app.ask_cache where content_version <> $1`, [version]);
+      await store(cacheKey, lang, a, version);
       await sql(`delete from app.ask_usage where day < current_date - 90`);
     }
     return json({ answer: a.answer, sources: a.sources, contact: a.contact, token: await log(false), cached: false });

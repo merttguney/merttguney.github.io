@@ -212,6 +212,7 @@ export function initAsk(getLang: () => Lang): void {
 
   let history: string[] = [];
   let busy = false;
+  const hasMouse = () => matchMedia("(hover: hover)").matches;
   let round = 0; // "New chat" starts a new round; a late answer from the old one is dropped
 
   async function ask(raw: string): Promise<void> {
@@ -224,6 +225,7 @@ export function initAsk(getLang: () => Lang): void {
     log.hidden = false;
     reset.hidden = false;
     const mine = round;
+    if (!hasMouse()) input.blur(); // puts the phone keyboard away, so the answer has room
 
     const question = el("p", "chat__q", q);
     const box = el("div", "answer");
@@ -237,7 +239,7 @@ export function initAsk(getLang: () => Lang): void {
     else if (!input.value) input.value = q; // so trying again doesn't mean typing it again
     // Show the answer from its question on, inside the log only: the page itself never jumps.
     log.scrollTop = question.offsetTop - log.offsetTop;
-    if (matchMedia("(hover: hover)").matches) input.focus({ preventScroll: true }); // on phones this would reopen the keyboard
+    if (hasMouse()) input.focus({ preventScroll: true }); // on phones this would reopen the keyboard
   }
 
   form.addEventListener("submit", (e) => {
@@ -272,6 +274,7 @@ export function initAsk(getLang: () => Lang): void {
   panel.setAttribute("aria-modal", "false");
   panel.setAttribute("aria-labelledby", "ask-title");
   const title = el("h2", "panel__title");
+  title.tabIndex = -1;
   title.id = "ask-title";
   const close = button("panel__close");
   close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>';
@@ -281,6 +284,16 @@ export function initAsk(getLang: () => Lang): void {
   document.body.append(panel);
   openBtn.setAttribute("aria-expanded", "false");
   openBtn.setAttribute("aria-controls", panel.id);
+
+  // Phone keyboards cover the page without changing its height; only the visual viewport knows what is left.
+  const fit = () => panel.style.setProperty("--seen", `${Math.round(window.visualViewport?.height ?? innerHeight)}px`);
+  window.visualViewport?.addEventListener("resize", () => {
+    if (panel.hidden) return;
+    fit();
+    // Keep the box in sight on the smallest screens, where even the shortened answer doesn't leave room for it.
+    const below = form.getBoundingClientRect().bottom + 12 - panel.getBoundingClientRect().bottom;
+    if (document.activeElement === input && below > 0) panel.scrollTop += below;
+  });
 
   function toggle(open: boolean, returnFocus = true): void {
     if (open === !panel.hidden) return;
@@ -294,7 +307,9 @@ export function initAsk(getLang: () => Lang): void {
     panel.hidden = !open;
     openBtn.setAttribute("aria-expanded", String(open));
     if (open) {
-      input.focus({ preventScroll: true });
+      fit();
+      // On a phone the keyboard waits until the visitor taps the box: first they see what they opened.
+      (hasMouse() ? input : title).focus({ preventScroll: true });
       log.scrollTop = log.scrollHeight;
     } else if (returnFocus) openBtn.focus({ preventScroll: true });
   }

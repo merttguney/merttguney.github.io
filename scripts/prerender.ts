@@ -166,7 +166,7 @@ function build(page: Page, path: string): void {
 
 /* ── 3. pages ── */
 
-const homeTitle = `${p.name} — ${p.role[LANG]}`;
+const homeTitle = p.name;
 const homeDesc = p.lead[LANG];
 write(
   "",

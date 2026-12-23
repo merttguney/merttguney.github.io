@@ -116,23 +116,63 @@ export function parseOutput(raw: string, chunks: Chunk[]): { answer: string; sou
 }
 
 /**
- * Gemini usually answers in about a second, but now and then a request simply hangs. Waiting longer
- * doesn't help and asking again does, so each try gets a short limit. Together they stay well under the
+ * Gemini usually answers in about a second, but at times takes much longer or never answers. When a try is
+ * slow, another one starts next to it and the first answer wins. The slow one is not cancelled: it is often
+ * about to finish, and cancelling it once left a question unanswered for minutes. All of it stays under the
  * 45 seconds the site waits. A full quota (429) is not retried.
  */
-export const TRY_LIMITS_MS = [6_000, 8_000, 10_000];
+export const TRIES = { startAt: [0, 5_000, 12_000], giveUp: 30_000 };
 
-export async function fetchWithRetry(url: string, init: RequestInit, limits = TRY_LIMITS_MS): Promise<{ status: number; body: string; tries: number }> {
-  for (let i = 0; ; i++) {
-    const last = i === limits.length - 1;
-    try {
-      const res = await fetch(url, { ...init, signal: AbortSignal.timeout(limits[i]!) });
-      const body = await res.text(); // inside the limit: a response can also stall halfway
-      if (res.status < 500 || last) return { status: res.status, body, tries: i + 1 };
-    } catch (e) {
-      if (last) throw new ModelError("upstream", `no answer after ${i + 1} tries (${(e as Error).name})`);
-    }
-  }
+export function fetchWithRetry(url: string, init: RequestInit, plan = TRIES): Promise<{ status: number; body: string; tries: number }> {
+  return new Promise((resolve, reject) => {
+    const ctrl = new AbortController();
+    let tries = 0;
+    let running = 0;
+    let over = false;
+    let quota = false;
+    let next: ReturnType<typeof setTimeout> | undefined;
+    const end = (settle: () => void) => {
+      if (over) return;
+      over = true;
+      clearTimeout(next);
+      clearTimeout(deadline);
+      settle();
+      ctrl.abort(); // stops the tries that lost
+    };
+    const deadline = setTimeout(
+      () => end(() => reject(new ModelError("upstream", `no answer in ${plan.giveUp} ms (${tries} tries)`))),
+      plan.giveUp
+    );
+    const start = () => {
+      clearTimeout(next);
+      const wait = (plan.startAt[tries + 1] ?? 0) - plan.startAt[tries]!;
+      tries++;
+      running++;
+      if (tries < plan.startAt.length) next = setTimeout(start, wait);
+      fetch(url, { ...init, signal: ctrl.signal })
+        .then(async (res) => ({ status: res.status, body: await res.text() }))
+        .then(
+          (r) => {
+            running--;
+            if (r.status < 500 && r.status !== 429) return end(() => resolve({ ...r, tries }));
+            if (r.status === 429) quota = true;
+            failed(() => resolve({ ...r, tries }));
+          },
+          (e: Error) => {
+            running--;
+            failed(() => reject(new ModelError("upstream", `no answer after ${tries} tries (${e.name})`)));
+          }
+        );
+    };
+    /** After a failure: ask again at once, unless the quota is full; give up when nothing is left to wait for. */
+    const failed = (settle: () => void) => {
+      if (over) return;
+      if (quota) clearTimeout(next);
+      else if (tries < plan.startAt.length) return start();
+      if (!running) end(settle);
+    };
+    start();
+  });
 }
 
 type GeminiResponse = {
