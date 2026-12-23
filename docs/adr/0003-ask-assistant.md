@@ -101,3 +101,11 @@ A streamed copy of the request showed why: the first word came after 6.9 s, but 
   their 7 days. The content sync workflow calls it on every run; after deploying `ask`, run `npm run ask:warm`.
 - **Abuse:** anyone can call it, but it costs one query when nothing is missing and is limited to 24 working calls a day.
 - **Gap:** between saving new content and the next sync, these questions go to the model like any other.
+- **Limits:** now 30 questions per visitor and 400 overall a day (were 15 and 200). People on one school or mobile
+  network share an address, so 15 could run out between strangers. Gemini's free tier allows 500 requests a day per
+  Google project for this model (`quotaValue` in its 429 answer) and this project is not shared; 400 leaves room for retries and prepared answers. The live
+  values are stored on the function and win over the defaults in the code: change them with
+  `neonctl functions deploy ask … --config-var LIMIT_PER_VISITOR_DAY=30 --config-var LIMIT_GLOBAL_DAY=400`.
+- **Model checked again:** `gemini-3.1-flash-lite` 27/27 at 1.1 s on average, `gemini-3.5-flash-lite` 27/27 at 2.0 s with
+  three questions asked again and weaker Turkish. 3.1 stays. Google shuts it down on 2027-05-07 and names 3.5 as the
+  replacement, so repeat this comparison by April 2027 (`npm run ask:eval -- --model …`) and switch `GEMINI_MODEL`.
