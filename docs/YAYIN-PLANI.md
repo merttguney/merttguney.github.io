@@ -23,8 +23,8 @@ Aynı soruları tekrar sorunca cevap geldi. Bu, yayındaki sitede de oluyor.
 - [x] Türkçesi sadeleşsin: "canlı olarak kullanılmaktadır" yerine "bugün kullanılıyor". "-mektedir" dili bitsin.
 - [x] Kendini "Bana sor / Ask me" diye değil, "Mert'in asistanı" diye tanısın.
 - [x] Test setine sadelik kontrolü ve projelerin altındaki dört soru eklensin.
-- [x] Set iki kez üst üste hatasız geçti: 24 soru, 48/48, ortalama 1,35 saniye.
-- [x] Sitedeki cümle yeni ölçüme göre değişti: "48/48", "çoğunlukla 1-2 saniyede".
+- [x] 27 soru iki tur soruldu: 53/54, ortalama 1,26 saniye. Tek hatada Gemini üç denemede de cevap vermedi. (Önceki 24 soruluk ölçüm 48/48 idi.)
+- [x] Sitedeki cümle yeni ölçüme göre değişti: "54 sorunun 53'ü", "çoğunlukla 1-2 saniyede".
 
 ## 2. Son bakış
 

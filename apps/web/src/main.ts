@@ -86,11 +86,6 @@ const onScroll = () => nav.classList.toggle("is-scrolled", scrollY > 8);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-// The bar shows the name only once the big one has scrolled away (project pages always show it).
-const bigName = document.querySelector('[data-bind="name"]');
-if (bigName)
-  new IntersectionObserver(([e]) => root.toggleAttribute("data-name-away", !e!.isIntersecting), { rootMargin: "-72px 0px 0px" }).observe(bigName);
-
 const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav__links a")];
 const setActive = (id: string | null) =>
   links.forEach((a) => {

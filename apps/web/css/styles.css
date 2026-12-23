@@ -221,17 +221,11 @@ a:hover {
   white-space: nowrap;
 }
 .nav__bar .nav__brand {
-  gap: 10px;
+  gap: 11px;
   height: 44px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.015em;
-}
-.nav__brand span {
-  transition: opacity 0.2s;
-}
-html:not([data-name-away]) body:not([data-page]) .nav__brand span {
-  opacity: 0;
 }
 .nav__brand img {
   width: 30px;
@@ -427,6 +421,10 @@ html:not([data-name-away]) body:not([data-page]) .nav__brand span {
   .nav__bar .nav__ask {
     padding: 0 9px;
   }
+  .nav__bar .nav__brand {
+    gap: 8px;
+    font-size: 16.5px;
+  }
   .nav__tools {
     gap: 3px;
   }
@@ -435,9 +433,9 @@ html:not([data-name-away]) body:not([data-page]) .nav__brand span {
     width: 36px;
   }
 }
-/* Folded phones: only the language you would switch to */
-@media (max-width: 339px) {
-  .nav__brand span {
+/* The narrowest phones: the name without the photo, and only the language you would switch to */
+@media (max-width: 359px) {
+  .nav__brand img {
     display: none;
   }
   .seg button[aria-pressed="true"] {
@@ -466,15 +464,11 @@ h1 {
   letter-spacing: -0.036em;
   line-height: 1;
 }
-.hero h1 {
-  margin-left: -0.045em;
-  font-size: clamp(3.4rem, 7.3vw, 5.8rem);
-  white-space: nowrap;
-}
+/* The name is in the top bar, so the page opens with a plain introduction instead of a headline. */
 .hero__lead {
-  max-width: 60ch;
-  margin-top: 18px;
-  font-size: 18px;
+  max-width: 34em;
+  font-size: 21px;
+  line-height: 1.55;
 }
 .hero__photo {
   width: 100%;
@@ -1261,12 +1255,8 @@ dd {
   .hero__text {
     display: contents;
   }
-  .hero h1 {
-    font-size: min(15.6vw, 5.6rem);
-  }
   .hero__lead {
-    margin-top: 12px;
-    font-size: 17px;
+    font-size: 19px;
   }
   .hero__photo {
     order: 1;
@@ -1399,18 +1389,15 @@ dd {
     grid-template-columns: minmax(0, 1fr) 40%;
     column-gap: 24px;
   }
-  .hero :is(h1, .hero__lead, .hero__work, .hero__ask, .hero__links) {
+  .hero :is(.hero__lead, .hero__work, .hero__ask, .hero__links) {
     grid-column: 1;
-  }
-  .hero h1 {
-    font-size: 8.6vw;
   }
   .hero {
     padding-top: 14px;
   }
   .hero__photo {
     grid-column: 2;
-    grid-row: 1 / span 5;
+    grid-row: 1 / span 4;
     align-self: start;
     height: calc(100svh - 84px);
     min-height: 236px;
@@ -1526,6 +1513,15 @@ html:not(.js) .nav__links {
   }
   .hero {
     --hero: 380px;
+  }
+  /* the top bar, and the name in it, is not printed */
+  .hero h1.sr {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-bottom: 12px;
+    clip-path: none;
+    font-size: 34px;
   }
   .hero__photo {
     max-height: 380px;

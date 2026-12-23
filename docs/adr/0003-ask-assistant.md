@@ -84,5 +84,7 @@ changed three decisions:
 - **Turkish style rules** (no report-style endings, no "canlıda") are sent only with Turkish questions. In the shared
   prompt they made the model answer some English questions in Turkish.
 - **"In use"** is counted only when a project's note says customers or a company use it now; a proof of concept isn't.
-- **Eval:** 24 questions, now with the ones offered on the page and a check for stiff Turkish. 48/48 over two runs,
-  1.35 s on average, 2.6 s at p95. No request hung in that run, so retries are proven by a unit test only.
+- **Language:** on the English site every answer is English. On the Turkish site, the default, an English question still
+  gets an English answer.
+- **Eval:** 27 questions, now with the ones offered on the page and a check for stiff Turkish. 53/54 over two runs,
+  1.26 s on average, 2.3 s at p95. The one miss got no answer from Gemini in three tries; a second one was saved by a retry.

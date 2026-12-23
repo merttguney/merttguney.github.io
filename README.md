@@ -37,7 +37,7 @@ Neon Postgres: site_content (+ revisions) ◄── anonymous read ── Sync c
   Function ([`functions/ask`](functions/ask/index.ts)) sends the whole portfolio as context to Gemini's
   free tier, behind an answer cache and daily limits. Answers cite the page section they come from,
   offer CV/email/LinkedIn when relevant, and take follow-up questions. A local eval
-  ([`functions/ask/eval.ts`](functions/ask/eval.ts)) checks 24 questions before any deploy.
+  ([`functions/ask/eval.ts`](functions/ask/eval.ts)) checks 27 questions before any deploy.
 - Motion: scroll reveals and View Transitions for theme/language, all disabled
   under `prefers-reduced-motion`.
 
@@ -55,7 +55,7 @@ npm test           # unit tests (assistant input handling, content rules, Markdo
 npm run check      # typecheck + tests + validate + build site and admin
 npm run admin:dev  # admin on http://localhost:5174
 npm run fn:build   # bundle functions/ask → functions/dist/ask.zip (deployed over the Neon MCP)
-npm run ask:eval   # 24-question eval against Gemini (key from the macOS Keychain)
+npm run ask:eval   # 27-question eval against Gemini (key from the macOS Keychain)
 ```
 
 To change content, use the admin (https://merttguney-admin.netlify.app) or update `site_content` over
