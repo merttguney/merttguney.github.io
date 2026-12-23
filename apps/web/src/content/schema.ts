@@ -75,6 +75,19 @@ export const projectSchema = z
     title: localized,
     desc: localized,
     points: z.array(localized).optional(),
+    /** Short name and one-line note for the list on the first screen; projects without it are not listed there. */
+    hero: z.object({ title: localized, note: localized }).strict().optional(),
+    /** How the system works, step by step; `key` marks the main design decision, `note` explains it. */
+    flow: z
+      .object({
+        steps: z.array(localized).min(2).max(6),
+        key: z.number().int().nonnegative().optional(),
+        note: localized.optional()
+      })
+      .strict()
+      .optional(),
+    /** A question about this project that a visitor can send to the assistant with one click. */
+    question: localized.optional(),
     stack: z.array(text).min(1),
     link: url.optional(),
     size: z.literal("wide").optional()

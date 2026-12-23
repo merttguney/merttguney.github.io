@@ -210,6 +210,7 @@ export default async function handler(req: Request): Promise<Response> {
 
     const content = await contentFor(version);
     const a = await answerQuestion({ content, q, history, lang, key, model: CFG.model });
+    if (a.tries > 1) console.warn(`model answered on try ${a.tries}`);
 
     if (history.length === 0) {
       await sql(

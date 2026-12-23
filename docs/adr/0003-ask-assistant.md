@@ -76,3 +76,15 @@ changed three decisions:
 - One IPv6 /64 counts as one visitor; requests from other origins, oversized or malformed ones are refused.
 - Known limit: about 14 different networks can still use up the 200 daily questions. The assistant is then off
   until midnight UTC; nothing else is affected.
+
+## Revision 2 (2026-12-23): retries and plainer Turkish
+
+- **Retries.** On 2026-12-23, 3 of 28 local eval requests got no answer within 25 seconds, and asking again worked. A
+  try now gets 6, then 8, then 10 seconds. Timeouts, network errors and 5xx are retried; 429 is not.
+- **Turkish style rules** (no report-style endings, no "canlıda") are sent only with Turkish questions. In the shared
+  prompt they made the model answer some English questions in Turkish.
+- **"In use"** is counted only when a project's note says customers or a company use it now; a proof of concept isn't.
+- **Language:** on the English site every answer is English. On the Turkish site, the default, an English question still
+  gets an English answer.
+- **Eval:** 27 questions, now with the ones offered on the page and a check for stiff Turkish. 53/54 over two runs,
+  1.26 s on average, 2.3 s at p95. The one miss got no answer from Gemini in three tries; a second one was saved by a retry.

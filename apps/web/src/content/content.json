@@ -7,8 +7,8 @@
     "cvUrl": "assets/Mert-Guney-CV.pdf",
     "photo": "assets/mert-guney.jpg",
     "role": {
-      "tr": "AI Engineer Intern",
-      "en": "AI Engineer Intern"
+      "tr": "Bilgisayar mühendisliği öğrencisi",
+      "en": "Computer engineering student"
     },
     "location": {
       "tr": "İstanbul, Türkiye",
@@ -31,8 +31,8 @@
       ]
     },
     "lead": {
-      "tr": "LLM tabanlı uygulamalar, RAG asistanları, backend API'ler ve yapay zekâ otomasyonları geliştiriyorum. Bugünlerde en çok AI agent'lar ve MCP ile ilgileniyorum.",
-      "en": "I build LLM-powered applications, RAG assistants, backend APIs and AI automations. These days I'm most into AI agents and MCP."
+      "tr": "Bilgisayar mühendisliği 3. sınıf öğrencisiyim, 2028'de mezun oluyorum. Yapay zekâ uygulamaları ve backend geliştiriyorum; staj ve iş fırsatlarına açığım.",
+      "en": "I'm a third-year computer engineering student, graduating in 2028. I build AI applications and backends, and I'm open to internships and jobs."
     },
     "now": {
       "label": {
@@ -40,8 +40,8 @@
         "en": "Now"
       },
       "t": {
-        "tr": "Kampüs Elçisi · HSD Atlas",
-        "en": "Campus Ambassador · HSD Atlas"
+        "tr": "Kampüs Elçisi, HSD Atlas",
+        "en": "Campus Ambassador, HSD Atlas"
       },
       "d": {
         "tr": "Son stajım: AI Engineer Intern, IC Holding",
@@ -65,8 +65,8 @@
   },
   "interests": {
     "intro": {
-      "tr": "Yapay zekâ destekli geliştirmenin nereye gittiğini yakından takip ediyorum. Günlük işimde Claude Code kullanıyor, agent'ların araçlara MCP üzerinden nasıl bağlandığını deneyerek öğreniyorum.",
-      "en": "I follow closely where AI-assisted development is heading. I use Claude Code day to day and learn by experimenting with how agents connect to tools over MCP."
+      "tr": "Günlük işimde Claude Code kullanıyorum. Bir yandan da agent'ların araçlara MCP ile nasıl bağlandığını deneyerek öğreniyorum.",
+      "en": "I use Claude Code day to day. I'm also learning, by trying things out, how agents connect to tools over MCP."
     },
     "items": [
       {
@@ -76,8 +76,8 @@
           "en": "AI agents"
         },
         "d": {
-          "tr": "Görevi planlayan, araç çağıran ve sonucu kontrol eden agent akışları.",
-          "en": "Agent loops that plan a task, call tools and check their own results."
+          "tr": "Görevi kendisi planlayan, araç çağıran ve sonucunu kontrol eden akışları deniyorum.",
+          "en": "I'm trying out loops that plan a task, call tools and check their own result."
         }
       },
       {
@@ -87,8 +87,8 @@
           "en": "MCP"
         },
         "d": {
-          "tr": "Model Context Protocol ile modelleri veritabanlarına, API'lere ve iç sistemlere standart bir yolla bağlamak.",
-          "en": "Connecting models to databases, APIs and internal systems the standard way, with the Model Context Protocol."
+          "tr": "Modelleri veritabanlarına, API'lere ve iç sistemlere bağlamak için nasıl kullanıldığını öğreniyorum.",
+          "en": "I'm learning how it's used to connect models to databases, APIs and internal systems."
         }
       },
       {
@@ -98,8 +98,8 @@
           "en": "Claude Code"
         },
         "d": {
-          "tr": "Subagent'lar, plugin'ler ve skill'lerle yapay zekâ destekli yazılım geliştirme.",
-          "en": "AI-assisted software development with subagents, plugins and skills."
+          "tr": "Yazılım geliştirirken subagent, plugin ve skill'lerle birlikte kullanıyorum.",
+          "en": "I use it for development, together with subagents, plugins and skills."
         }
       },
       {
@@ -109,8 +109,8 @@
           "en": "RAG"
         },
         "d": {
-          "tr": "Kaynak gösteren, hibrit arama kullanan ve kalitesi ölçülen bilgi asistanları.",
-          "en": "Knowledge assistants with hybrid search, citations and measured quality."
+          "tr": "Avize Çarşısı ve Foundry Local projelerinde hibrit arama kurdum. Foundry projesinde cevapların kaynağını da gösterdim, kalitesini ölçtüm.",
+          "en": "I built hybrid search for the Avize Çarşısı and Foundry Local projects. In the Foundry project I also showed sources for answers and measured their quality."
         }
       }
     ],
@@ -131,12 +131,20 @@
   "about": {
     "body": [
       {
-        "tr": "İstanbul Atlas Üniversitesi'nde Bilgisayar Mühendisliği (İngilizce) 3. sınıf öğrencisiyim, Haziran 2028'de mezun olacağım. Stajlar, eğitim programları ve gerçek müşteri projeleriyle yapay zekâ, backend geliştirme ve makine öğrenmesinde uygulamalı deneyim kazandım.",
-        "en": "I'm a third-year Computer Engineering (English) student at Istanbul Atlas University, graduating in June 2028. Through internships, training programs and real client projects I've gained hands-on experience in AI, backend development and machine learning."
+        "tr": "İstanbul Atlas Üniversitesi'nde İngilizce Bilgisayar Mühendisliği okuyorum. 3. sınıftayım, Haziran 2028'de mezun olacağım. Okurken staj yaptım, eğitimlere katıldım ve müşteriler için projeler geliştirdim. Çoğu yapay zekâ, backend ve makine öğrenmesi üzerineydi.",
+        "en": "I study Computer Engineering (in English) at Istanbul Atlas University. I'm in my third year and will graduate in June 2028. Alongside my studies I've done internships, taken training programs and built projects for clients, mostly in AI, backend and machine learning."
       },
       {
-        "tr": "LLM tabanlı uygulamalar, RAG chatbot'ları, backend API'ler ve yapay zekâ otomasyonları geliştirdim; bunların ikisi bugün müşterilerde canlıda çalışıyor. Analitik düşünen, sürekli öğrenen ve ekip içinde rahat çalışan bir geliştiriciyim.",
-        "en": "I've built LLM-powered apps, RAG chatbots, backend APIs and AI automations, two of which run live for clients today. I'm an analytical, always-learning developer who works well in a team."
+        "tr": "Müşteriler için yaptığım iki proje bugün kullanılıyor: Avize Çarşısı'nın satış asistanı ve Newtech'in kârlılık sistemi.",
+        "en": "Two of the projects I built for clients are in use today: Avize Çarşısı's sales assistant and Newtech's profitability system."
+      },
+      {
+        "tr": "Günlük işimde Claude Code'u subagent, plugin ve skill'lerle birlikte kullanıyorum. Bir yandan da görevi kendisi planlayan, araç çağıran ve sonucunu kontrol eden agent'ları deniyorum. Bunların veritabanlarına, API'lere ve iç sistemlere MCP ile nasıl bağlandığını öğreniyorum.",
+        "en": "I use Claude Code day to day, together with subagents, plugins and skills. I'm also trying out agents that plan a task, call tools and check their own result, and learning how they connect to databases, APIs and internal systems over MCP."
+      },
+      {
+        "tr": "Avize Çarşısı ve Foundry Local projelerinde hibrit arama kurdum. Foundry projesinde cevapların kaynağını da gösterdim, kalitesini ölçtüm.",
+        "en": "I built hybrid search for the Avize Çarşısı and Foundry Local projects. In the Foundry project I also showed sources for answers and measured their quality."
       }
     ],
     "facts": [
@@ -150,8 +158,8 @@
       {
         "n": "2",
         "l": {
-          "tr": "canlıdaki müşteri projesi",
-          "en": "client projects live"
+          "tr": "kullanılan müşteri projesi",
+          "en": "client projects in use"
         }
       },
       {
@@ -163,8 +171,8 @@
       }
     ],
     "languages": {
-      "tr": "Türkçe (ana dil) · İngilizce (B2)",
-      "en": "Turkish (native) · English (B2)"
+      "tr": "Türkçe (ana dil), İngilizce (B2)",
+      "en": "Turkish (native), English (B2)"
     }
   },
   "projects": [
@@ -180,34 +188,37 @@
           "en": "I proposed the idea and built the PoC on my own; the Azure deployment and integration were done with other teams."
         },
         "problem": {
-          "tr": "Amaç, yetkili çalışanların şirket verisini SQL bilmeden, sade Türkçe sorularla sorgulayabilmesiydi. Bunu yaparken herkesin yalnızca rolünün izin verdiği veriyi görmesi şarttı.",
-          "en": "The goal was to let authorised employees query company data in plain Turkish, without knowing SQL, while each person sees only the data their role allows."
+          "tr": "Yetkili çalışanlar SQL bilmeden, Türkçe soru sorarak şirket verisine ulaşabilsin istedik. Şart şuydu: herkes yalnızca rolünün izin verdiği veriyi görecek.",
+          "en": "We wanted authorised employees to get at company data by asking in Turkish, without knowing SQL. The condition was that everyone sees only the data their role allows."
         },
         "solution": {
-          "tr": "- **Şema RAG'ı:** soruyla ilgili tablo ve kolonlar bulunup modele bağlam olarak verilir; SQL'i Azure OpenAI üretir.\n- **AST tabanlı doğrulama:** üretilen SQL çalıştırılmadan önce ayrıştırılıp kontrol edilir.\n- **Erişim kuralları kodda:** rol bazlı sınırlar modele bırakılmaz, uygulama kodunda uygulanır.",
-          "en": "- **Schema RAG:** the tables and columns relevant to a question are retrieved and given to the model; Azure OpenAI generates the SQL.\n- **AST-based validation:** generated SQL is parsed and checked before it runs.\n- **Access rules in code:** role-based limits are enforced in application code, not left to the model."
+          "tr": "Bir soru geldiğinde önce onunla ilgili tablo ve kolonlar bulunuyor (şema RAG'ı) ve modele veriliyor. SQL'i Azure OpenAI yazıyor. Üretilen SQL çalışmadan önce AST ile ayrıştırılıp kontrol ediliyor. Kimin hangi veriyi görebileceğine uygulama kodu karar veriyor; bu kararı modele bırakmadım.",
+          "en": "When a question comes in, the relevant tables and columns are looked up first (schema RAG) and passed to the model. Azure OpenAI writes the SQL. Before it runs, the SQL is parsed into an AST and checked. Application code decides who can see which data; I didn't leave that decision to the model."
         },
         "architecture": {
-          "tr": "Servis Azure Function App üzerinde çalışır ve şirket ağına VNet ile site-to-site VPN üzerinden bağlanır. Arka uçta Python/FastAPI ve ASP.NET Core, arayüzde React kullanıldı.",
-          "en": "The service runs on an Azure Function App and reaches the company network over a VNet and a site-to-site VPN. The back end uses Python/FastAPI and ASP.NET Core, the front end React."
+          "tr": "Servis bir Azure Function App üzerinde çalışıyor, şirket ağına VNet ve site-to-site VPN ile bağlanıyor. Backend'i Python/FastAPI ve ASP.NET Core, arayüzü React.",
+          "en": "The service runs on an Azure Function App and connects to the company network over a VNet and a site-to-site VPN. The backend is Python/FastAPI and ASP.NET Core, the front end is React."
         },
         "results": {
-          "tr": "PoC Azure'a alındı, iç platformun test ortamına entegre edilip gerçek veriyle kullanıldı ve mimari raporla AI ekibine devredildi.",
-          "en": "The PoC was deployed on Azure, integrated into an internal platform's test environment and used with real data, then handed to the AI team with an architecture report."
+          "tr": "Azure'a alındı ve iç platformun test ortamında gerçek veriyle kullanıldı. Ardından mimari raporla birlikte AI ekibine devrettim.",
+          "en": "It was deployed on Azure and used with real data in the internal platform's test environment. I handed it to the AI team with an architecture report."
         }
       },
       "badge": {
-        "tr": "PoC · Test ortamında",
-        "en": "PoC · In testing"
+        "tr": "2026 yazı",
+        "en": "Summer 2026"
       },
-      "org": "IC Holding",
+      "org": {
+        "tr": "IC Holding stajım",
+        "en": "Internship at IC Holding"
+      },
       "title": {
         "tr": "Kurumsal Text2SQL asistanı",
         "en": "Enterprise Text2SQL assistant"
       },
       "desc": {
-        "tr": "Yetkili çalışanların şirket verisini sade Türkçe ile, rol bazlı erişim sınırları içinde sorgulamasını sağlayan asistan. Önerdim ve PoC'yi tek başıma geliştirdim; Azure'a alınıp iç platformun test ortamında gerçek veriyle kullanıldı, ardından mimari raporla AI ekibine devredildi.",
-        "en": "An assistant that lets authorised employees query company data in plain Turkish within role-based limits. I proposed it and built the PoC on my own; it was deployed on Azure, used with real data in an internal platform's test environment and handed to the AI team with an architecture report."
+        "tr": "Yetkili çalışanlar şirket verisine sade Türkçe soru soruyor, asistan da rollerinin izin verdiği veriden cevap veriyor. Fikri ben önerdim, PoC'yi tek başıma geliştirdim. Azure'a alındı, iç platformun test ortamında gerçek veriyle kullanıldı. Sonra bir mimari raporla AI ekibine devrettim.",
+        "en": "Authorised employees ask about company data in plain Turkish, and the assistant answers from the data their role allows. I proposed the idea and built the PoC on my own. It was deployed on Azure and used with real data in an internal platform's test environment. I then handed it to the AI team with an architecture report."
       },
       "points": [
         {
@@ -215,14 +226,57 @@
           "en": "Schema RAG + SQL generation with Azure OpenAI"
         },
         {
-          "tr": "AST tabanlı SQL doğrulama, erişim kuralları kodda",
-          "en": "AST-based SQL validation, access rules in code"
+          "tr": "AST ile SQL doğrulama, rol bazlı erişim kontrolü",
+          "en": "AST-based SQL validation, role-based access control"
         },
         {
           "tr": "Azure Function App, VNet ve site-to-site VPN",
           "en": "Azure Function App, VNet and site-to-site VPN"
         }
       ],
+      "hero": {
+        "title": {
+          "tr": "Kurumsal Text2SQL asistanı",
+          "en": "Enterprise Text2SQL assistant"
+        },
+        "note": {
+          "tr": "IC Holding stajım",
+          "en": "My internship at IC Holding"
+        }
+      },
+      "flow": {
+        "steps": [
+          {
+            "tr": "Doğal dilde soru",
+            "en": "Question in plain language"
+          },
+          {
+            "tr": "İlgili tabloların bulunması",
+            "en": "Finding the relevant tables"
+          },
+          {
+            "tr": "SQL'in yazılması",
+            "en": "Writing the SQL"
+          },
+          {
+            "tr": "Doğrulama ve yetki kontrolü",
+            "en": "Validation and access control"
+          },
+          {
+            "tr": "Sonuç tablosu",
+            "en": "Result table"
+          }
+        ],
+        "key": 3,
+        "note": {
+          "tr": "SQL çalışmadan önce kontrol ediliyor. Herkes yalnızca rolünün izin verdiği veriyi görüyor.",
+          "en": "The SQL is checked before it runs. People only see the data their role allows."
+        }
+      },
+      "question": {
+        "tr": "Biri yetkisi olmayan veriyi sorarsa ne oluyor?",
+        "en": "What happens if someone asks for data they have no access to?"
+      },
       "stack": [
         "Python",
         "FastAPI",
@@ -237,25 +291,25 @@
       "slug": "avize-carsisi-sales-assistant",
       "detail": {
         "problem": {
-          "tr": "Avize Çarşısı'nın kataloğunda 1.000'den fazla ürün var. Mağaza, müşterilerin sorularını anında cevaplayan ve onlara uygun ürünü öneren bir asistan istiyordu.",
-          "en": "Avize Çarşısı's catalogue has more than 1,000 products. The store wanted an assistant that answers shoppers' questions instantly and recommends the right product."
+          "tr": "Mağazanın kataloğunda 1.000'den fazla ürün var. Müşterinin sorusunu hemen cevaplayan ve ona uygun ürünü bulan bir asistan istediler.",
+          "en": "The store has more than 1,000 products in its catalogue. They wanted an assistant that answers a shopper right away and finds a product that fits."
         },
         "solution": {
-          "tr": "- **Veri hazırlama:** ürün verisi temizlenip aranabilir hale getirildi.\n- **Hibrit arama:** embedding tabanlı anlamsal arama kelime aramasıyla birleştirilir.\n- **Konuşma hafızası:** takip soruları önceki mesajların bağlamında cevaplanır.",
-          "en": "- **Data preparation:** product data was cleaned and made searchable.\n- **Hybrid search:** embedding-based semantic search is combined with keyword search.\n- **Conversational memory:** follow-up questions are answered in the context of earlier messages."
+          "tr": "Önce ürün verisini temizleyip aranabilir hale getirdim. Arama iki yoldan yapılıyor: biri embedding ile anlama, diğeri kelimelere bakıyor, sonuçlar birleştiriliyor. Asistan önceki mesajları hatırladığı için müşteri takip sorusu da sorabiliyor.",
+          "en": "I started by cleaning the product data and making it searchable. Search works two ways: one looks at meaning through embeddings, the other at keywords, and the results are combined. The assistant remembers earlier messages, so shoppers can ask follow-up questions."
         },
         "architecture": {
-          "tr": "Next.js ve TypeScript ile yazıldı. Ürün embedding'leri Supabase pgvector'de tutulur, cevapları OpenAI üretir. Asistan Ticimax e-ticaret sitesine entegre edildi.",
-          "en": "Built with Next.js and TypeScript. Product embeddings live in Supabase pgvector and OpenAI generates the answers. The assistant is integrated into the store's Ticimax site."
+          "tr": "Next.js ve TypeScript ile yazdım. Ürün embedding'leri Supabase pgvector'de duruyor, cevapları OpenAI üretiyor. Asistan mağazanın Ticimax sitesine entegre.",
+          "en": "I wrote it in Next.js and TypeScript. Product embeddings are in Supabase pgvector and OpenAI generates the answers. It's integrated into the store's Ticimax site."
         },
         "results": {
-          "tr": "Canlıda; mağazanın sitesinde müşterilere hizmet veriyor.",
-          "en": "Live, serving shoppers on the store's site."
+          "tr": "Bugün mağazanın sitesinde müşteriler kullanıyor.",
+          "en": "Shoppers use it on the store's site today."
         }
       },
       "badge": {
-        "tr": "Canlıda",
-        "en": "Live"
+        "tr": "Müşteriler kullanıyor",
+        "en": "Used by shoppers"
       },
       "org": {
         "tr": "Freelance",
@@ -266,8 +320,8 @@
         "en": "Avize Çarşısı AI sales assistant"
       },
       "desc": {
-        "tr": "1.000'den fazla ürünlük katalogdan müşteri sorularını cevaplayan ve ürün öneren asistan. Ticimax e-ticaret sitesine entegre, canlıda.",
-        "en": "Answers shopper questions and recommends products from a 1,000+ item catalogue. Integrated into the Ticimax store and live."
+        "tr": "Avize Çarşısı'nın sitesinde müşterilerin sorularını cevaplıyor ve 1.000'den fazla ürün arasından öneri yapıyor. Mağazanın Ticimax sitesine bağlı.",
+        "en": "It answers shoppers' questions on Avize Çarşısı's site and recommends from more than 1,000 products. It's connected to the store's Ticimax site."
       },
       "points": [
         {
@@ -279,6 +333,40 @@
           "en": "Conversational memory"
         }
       ],
+      "hero": {
+        "title": {
+          "tr": "Avize Çarşısı satış asistanı",
+          "en": "Avize Çarşısı sales assistant"
+        },
+        "note": {
+          "tr": "Mağazanın sitesinde",
+          "en": "On the shop's site"
+        }
+      },
+      "flow": {
+        "steps": [
+          {
+            "tr": "Müşteri sorusu",
+            "en": "Shopper question"
+          },
+          {
+            "tr": "Katalog araması",
+            "en": "Catalog search"
+          },
+          {
+            "tr": "Ürün eşleştirme",
+            "en": "Product matching"
+          },
+          {
+            "tr": "Ürün kartları",
+            "en": "Product cards"
+          }
+        ]
+      },
+      "question": {
+        "tr": "Müşteriye uygun ürünü nasıl buluyor?",
+        "en": "How does it find the right product for a shopper?"
+      },
       "stack": [
         "TypeScript",
         "Next.js",
@@ -295,24 +383,24 @@
           "en": "Jun 2026 — Sep 2026"
         },
         "role": {
-          "tr": "Microsoft AI Innovators programının bitirme projesi; tasarım ve geliştirme bana ait.",
-          "en": "Final project of the Microsoft AI Innovators program; design and development are mine."
+          "tr": "Microsoft AI Innovators programının bitirme projesi. Tasarımını ve geliştirmesini ben yaptım.",
+          "en": "My final project for the Microsoft AI Innovators program. I did the design and development."
         },
         "problem": {
-          "tr": "Ses kayıtları, PDF'ler ve notlar üzerinde soru sorabilmek, ama belgeleri ve soruları buluta göndermeden. Transkripsiyon, embedding ve cevap üretiminin tamamı cihazda çalışmalıydı.",
-          "en": "Ask questions over your own audio recordings, PDFs and notes without sending documents or questions to the cloud. Transcription, embeddings and answer generation all had to run on the device."
+          "tr": "Ses kayıtlarına, PDF'lere ve notlara soru sorabilmek istedim, ama hiçbirini buluta göndermeden. Sesi yazıya çevirmek, embedding çıkarmak ve cevap üretmek cihazda olmalıydı.",
+          "en": "I wanted to ask questions about audio recordings, PDFs and notes without sending any of them to the cloud. Transcription, embeddings and answer generation had to happen on the device."
         },
         "solution": {
-          "tr": "- **Hibrit arama:** pgvector (anlamsal) ve tsvector (kelime) sonuçları Reciprocal Rank Fusion ile birleştirilir, ardından cross-encoder ile yeniden sıralanır.\n- **Uydurmaya karşı iki katman:** bir alaka kapısı konu dışı soruları üretime hiç sokmaz; belirsiz durumlarda ayrı bir kontrol, bağlamın soruyu gerçekten cevaplayıp cevaplamadığına bakar.\n- **Denetlenebilir:** inspector paneli her parçanın hangi aramada kaçıncı sırada çıktığını skorlarıyla gösterir. Atıflar modele sorulmadan, programatik örtüşmeyle seçilir.\n- **İki dilli:** soru hangi dilde sorulursa o dilde cevaplanır.\n- **Ölçülerek geliştirildi:** her karar gerekçesiyle yazıldı; etkisi bir değerlendirme scriptiyle öncesi/sonrası ölçüldü.",
-          "en": "- **Hybrid search:** pgvector (semantic) and tsvector (keyword) results are merged with Reciprocal Rank Fusion, then re-ranked with a cross-encoder.\n- **Two layers against hallucination:** a relevance gate keeps off-topic questions out of generation; in unclear cases a separate check verifies that the context really answers the question.\n- **Inspectable:** an inspector panel shows where each chunk ranked in each search, with scores. Citations are chosen by programmatic overlap, not by asking the model.\n- **Bilingual:** questions are answered in the language they are asked in.\n- **Measured:** every decision is written down with its reason, and its effect is measured before and after with an evaluation script."
+          "tr": "Arama hem anlama (pgvector) hem kelimelere (tsvector) bakıyor. İki sonuç Reciprocal Rank Fusion ile birleşiyor, cross-encoder da listeyi yeniden sıralıyor.\n\nUydurma cevapları azaltmak için iki kontrol koydum. Konu dışı sorular modele hiç gitmiyor. Emin olunamayan durumlarda ayrı bir kontrol, bulunan metin soruyu gerçekten cevaplıyor mu diye bakıyor.\n\nBir inspector paneli, her parçanın hangi aramada kaçıncı çıktığını skoruyla gösteriyor. Kaynakları modele sormuyorum, metin örtüşmesine göre kod seçiyor. Soru hangi dilde gelirse cevap da o dilde.\n\nAldığım kararları gerekçesiyle yazdım, etkilerini de bir değerlendirme scriptiyle önce ve sonra ölçtüm.",
+          "en": "Search looks at both meaning (pgvector) and keywords (tsvector). The two result lists are merged with Reciprocal Rank Fusion, then a cross-encoder re-ranks them.\n\nI added two checks to cut down on made-up answers. Off-topic questions never reach the model. When it's unclear, a separate check looks at whether the retrieved text really answers the question.\n\nAn inspector panel shows where each chunk ranked in each search, with its score. I don't ask the model for sources; code picks them by text overlap. Answers come back in the language of the question.\n\nI wrote down my decisions with the reasons, and measured their effect before and after with an evaluation script."
         },
         "architecture": {
-          "tr": "Ses whisper-small ile metne çevrilir, PDF ve metinler doğrudan okunur. Parçalar qwen3-embedding-0.6b ile 1024 boyutlu vektörlere dönüşür ve yerel PostgreSQL 16 + pgvector'de (HNSW ve GIN indeksleri) saklanır. Soru akışı: takip sorusunu yeniden yazma → alaka kapısı → hibrit arama → cross-encoder rerank → bağlam kontrolü → qwen2.5-1.5b ile cevap, atıf ve inspector çıktısı. Modeller Microsoft Foundry Local üzerinden cihazda çalışır.",
-          "en": "Audio is transcribed with whisper-small; PDFs and text are read directly. Chunks are embedded with qwen3-embedding-0.6b into 1024-dimensional vectors and stored in a local PostgreSQL 16 + pgvector (HNSW and GIN indexes). Question flow: follow-up rewrite → relevance gate → hybrid search → cross-encoder rerank → context check → answer with citations and inspector output from qwen2.5-1.5b. The models run on the device through Microsoft Foundry Local."
+          "tr": "Sesi whisper-small yazıya çeviriyor, PDF ve metinler doğrudan okunuyor. Parçaların 1024 boyutlu vektörlerini qwen3-embedding-0.6b çıkarıyor. Hepsi yerel bir PostgreSQL 16 + pgvector veritabanında, HNSW ve GIN indeksleriyle duruyor.\n\nSoru gelince önce takip sorusuysa yeniden yazılıyor, sonra konuyla ilgisi kontrol ediliyor. Ardından hibrit arama, yeniden sıralama ve bağlam kontrolü geliyor. Cevabı qwen2.5-1.5b yazıyor; kaynaklar ve inspector çıktısı da yanında geliyor. Modeller Microsoft Foundry Local ile cihazda çalışıyor.",
+          "en": "whisper-small transcribes the audio; PDFs and text are read directly. qwen3-embedding-0.6b turns the chunks into 1024-dimensional vectors. Everything sits in a local PostgreSQL 16 + pgvector database with HNSW and GIN indexes.\n\nA follow-up question is rewritten first, then checked for relevance. Hybrid search, re-ranking and the context check come next. qwen2.5-1.5b writes the answer, which arrives with its sources and the inspector output. The models run on the device through Microsoft Foundry Local."
         },
         "results": {
-          "tr": "Programın bitirme projesi olarak teslim edildi. Wi-Fi kapalıyken uçtan uca test edildi ve çalışıyor; yalnızca Foundry Local çalışma zamanı açılışta Microsoft'a bağlanıyor, bu da belgelendi.",
-          "en": "Delivered as the program's final project. Tested end to end with Wi-Fi off and it works; only the Foundry Local runtime connects to Microsoft at start-up, and that is documented."
+          "tr": "Programın bitirme projesi olarak teslim ettim. Wi-Fi kapalıyken baştan sona test ettim, çalışıyor. Tek istisna açılış: Foundry Local o sırada Microsoft'a bağlanıyor. Bunu projenin belgelerine de yazdım.",
+          "en": "I delivered it as my final project for the program. I tested it end to end with Wi-Fi off and it works. The one exception is start-up, when Foundry Local connects to Microsoft. I noted that in the project's documentation too."
         },
         "links": [
           {
@@ -334,8 +422,8 @@
         "en": "Foundry Local RAG assistant"
       },
       "desc": {
-        "tr": "Dokümanlar, PDF'ler ve ses kayıtları üzerinde soru cevaplayan, tamamen yerel çalışan RAG asistanı.",
-        "en": "A fully local RAG assistant that answers questions over documents, PDFs and audio recordings."
+        "tr": "Kendi belgelerine, PDF'lerine ve ses kayıtlarına soru sorabildiğin bir RAG asistanı. Modeller bilgisayarında çalışıyor, belgelerin buluta gitmiyor.",
+        "en": "A RAG assistant you can ask about your own documents, PDFs and audio recordings. The models run on your computer and your documents don't go to the cloud."
       },
       "points": [
         {
@@ -347,6 +435,30 @@
           "en": "Source citations and a small eval set"
         }
       ],
+      "flow": {
+        "steps": [
+          {
+            "tr": "Ses, PDF ve notlar",
+            "en": "Audio, PDFs, notes"
+          },
+          {
+            "tr": "Arama dizini",
+            "en": "Search index"
+          },
+          {
+            "tr": "Hibrit arama",
+            "en": "Hybrid search"
+          },
+          {
+            "tr": "Kaynaklı cevap",
+            "en": "Cited answer"
+          }
+        ]
+      },
+      "question": {
+        "tr": "Emin olmadığı soruda ne yapıyor?",
+        "en": "What does it do when it is not sure?"
+      },
       "stack": [
         "Foundry Local",
         "Python",
@@ -359,24 +471,24 @@
       "slug": "portfolio-ask-assistant",
       "detail": {
         "role": {
-          "tr": "Tasarım, geliştirme ve işletme bana ait.",
-          "en": "Design, development and operation are mine."
+          "tr": "Tasarımı, geliştirmesi ve bakımı bende.",
+          "en": "I design, build and maintain it."
         },
         "problem": {
-          "tr": "Statik bir portfolyonun içeriğini her değişiklikte kodda düzenlemek zahmetliydi; ziyaretçilerin de aradığı bilgiye hızlıca ulaşması gerekiyordu. Kısıt: hiçbir şey ücretli olmayacaktı.",
-          "en": "Editing a static portfolio's content in code for every change was tedious, and visitors needed to find what they look for quickly. Constraint: nothing could cost money."
+          "tr": "Her küçük metin değişikliği için kodu açmak zahmetliydi. Ziyaretçi de aradığını çabuk bulabilsin istedim. Bir de kural koydum: hiçbir şeye para ödemeyecektim.",
+          "en": "Opening the code for every small text change was a chore. I also wanted visitors to find what they need quickly. And I set one rule: I wouldn't pay for anything."
         },
         "solution": {
-          "tr": "- **CMS:** içerik Neon Postgres'te tek bir satırda durur; admin paneli içeriğin şemasından otomatik form üretir, zod ile doğrular ve iyimser kilitle kaydeder. Yetki veritabanında, RLS ile.\n- **Yayın:** zamanlanmış bir GitHub Actions iş akışı içeriği çeker, doğrular, link ve Lighthouse kontrollerinden geçirip GitHub Pages'e yayınlar.\n- **\"Bana sor\" asistanı:** her soruda sitenin tüm içeriği (yaklaşık 4 bin token) Gemini'ye bağlam olarak gider. Cevaplar kullandığı bölümleri kaynak gösterir; kaynağa tıklayınca sayfada o bölüme gidilir.\n- **Kota disiplini:** cevap önbelleği, kişi başı ve günlük limitler modelden önce kontrol edilir.",
-          "en": "- **CMS:** content lives in one Neon Postgres row; the admin panel generates its form from the content's shape, validates with zod and saves with an optimistic lock. Authorisation lives in the database, with RLS.\n- **Publishing:** a scheduled GitHub Actions workflow pulls the content, validates it, runs link and Lighthouse checks and deploys to GitHub Pages.\n- **\"Ask me\" assistant:** every question carries the site's whole content (about 4k tokens) to Gemini as context. Answers cite the sections they used, and a citation scrolls to that part of the page.\n- **Quota discipline:** an answer cache plus per-visitor and daily limits, checked before any model call."
+          "tr": "İçerik Neon Postgres'te tek bir satırda duruyor. Admin paneli formu içeriğin yapısına bakarak kendisi oluşturuyor, kaydetmeden önce zod ile kontrol ediyor. İyimser kilit sayesinde iki değişiklik birbirinin üzerine yazmıyor. Kimin yazabileceğine veritabanı karar veriyor (RLS).\n\nZamanlanmış bir GitHub Actions işi içeriği alıyor, doğruluyor, link ve Lighthouse kontrollerinden geçirip GitHub Pages'te yayınlıyor.\n\nAsistan her soruda sitenin tamamını (yaklaşık 4 bin token) Gemini'ye gönderiyor. Cevabın altında kaynakları yazıyor, tıklayınca sayfadaki o bölüme gidiyorsun. Ücretsiz kotayı aşmamak için cevapları önbellekte tutuyorum, kişi başı ve günlük sınırlara da modelden önce bakıyorum.",
+          "en": "The content sits in a single Neon Postgres row. The admin panel builds its form from the content's structure and validates with zod before saving. An optimistic lock keeps two edits from overwriting each other. The database decides who can write (RLS).\n\nA scheduled GitHub Actions job pulls the content, validates it, runs link and Lighthouse checks and publishes to GitHub Pages.\n\nThe assistant sends the whole site (about 4k tokens) to Gemini with every question. Sources are listed under the answer, and clicking one takes you to that part of the page. To stay within the free quota I cache answers and check per-visitor and daily limits before calling the model."
         },
         "architecture": {
-          "tr": "Site Vite ile derlenen, framework'süz TypeScript; proje ve blog sayfaları build sırasında statik HTML olarak üretilir. Asistan bir Neon Function: Postgres'e HTTP üzerinden bağlanır, Gemini 3.1 Flash-Lite'ı çağırır. Değişiklikler önce ayrı bir test fonksiyonunda ve yerel değerlendirme setinde denenir.",
-          "en": "The site is framework-free TypeScript built with Vite; project and blog pages are generated as static HTML at build time. The assistant is a Neon Function that talks to Postgres over HTTP and calls Gemini 3.1 Flash-Lite. Changes are tried on a separate staging function and a local eval set first."
+          "tr": "Site framework kullanmadan TypeScript ile yazıldı, Vite ile derleniyor. Proje ve blog sayfaları build sırasında statik HTML oluyor. Asistan bir Neon Function; Postgres'e HTTP ile bağlanıyor ve Gemini 3.1 Flash-Lite'ı çağırıyor. Bir değişikliği önce ayrı bir test fonksiyonunda ve bilgisayarımdaki değerlendirme setinde deniyorum.",
+          "en": "The site is TypeScript without a framework, built with Vite. Project and blog pages become static HTML at build time. The assistant is a Neon Function that connects to Postgres over HTTP and calls Gemini 3.1 Flash-Lite. I try changes on a separate test function and a local eval set first."
         },
         "results": {
-          "tr": "Asistan 18 soruluk değerlendirme setinde üst üste 36/36 geçti, cevaplar ortalama yaklaşık 1 saniyede geliyor. Sitede olmayan bir şey sorulduğunda uydurmuyor, ziyaretçiyi iletişime yönlendiriyor.",
-          "en": "The assistant passed its 18-question eval set 36/36 times in a row, answering in about 1 second on average. When asked about something that isn't on the site, it doesn't make things up and points the visitor to contact options."
+          "tr": "Asistanı 27 soruluk bir değerlendirme setiyle iki tur denedim. 54 sorunun 53'üne doğru cevap verdi, birinde Gemini'den cevap gelmedi. Cevaplar çoğunlukla 1-2 saniyede geliyor. Sitede olmayan bir şey sorulunca iletişim bilgilerime yönlendiriyor.",
+          "en": "I ran the assistant through a 27-question eval set twice. It answered 53 of 54 correctly; on the other one Gemini didn't respond. Most answers take 1 to 2 seconds. If you ask about something that isn't on the site, it points you to my contact details."
         },
         "links": [
           {
@@ -389,20 +501,20 @@
         ]
       },
       "badge": {
-        "tr": "Canlıda",
-        "en": "Live"
+        "tr": "Bu site",
+        "en": "This site"
       },
       "org": {
         "tr": "Kişisel proje",
         "en": "Personal project"
       },
       "title": {
-        "tr": "mertguney.dev ve \"Bana sor\" asistanı",
-        "en": "mertguney.dev and its \"Ask me\" assistant"
+        "tr": "mertguney.dev ve site asistanı",
+        "en": "mertguney.dev and its assistant"
       },
       "desc": {
-        "tr": "Bu site: içeriği admin panelinden yönetilen, iki dilli bir portfolyo ve sitedeki bilgilerle cevap veren bir yapay zekâ asistanı. Tamamı ücretsiz katmanlarda çalışıyor.",
-        "en": "This site: a bilingual portfolio whose content is managed from an admin panel, plus an AI assistant that answers from the site's content. It all runs on free tiers."
+        "tr": "Şu an baktığın site. İçeriğini bir admin panelinden yönetiyorum. Sitedeki asistan da benimle ilgili soruları buradaki bilgilerle cevaplıyor. Türkçe ve İngilizce, hepsi ücretsiz planlarda çalışıyor.",
+        "en": "The site you're looking at. I manage its content from an admin panel, and the assistant answers questions about me using what's on the site. It's in Turkish and English and runs entirely on free plans."
       },
       "points": [
         {
@@ -410,10 +522,34 @@
           "en": "Neon Postgres CMS, admin with RLS and magic links"
         },
         {
-          "tr": "Gemini ile kaynak gösteren asistan, 18 soruluk değerlendirme seti",
-          "en": "Gemini assistant with citations and an 18-question eval set"
+          "tr": "Gemini ile kaynak gösteren asistan, 27 soruluk değerlendirme seti",
+          "en": "Gemini assistant with citations and a 27-question eval set"
         }
       ],
+      "flow": {
+        "steps": [
+          {
+            "tr": "Ziyaretçi sorusu",
+            "en": "Visitor question"
+          },
+          {
+            "tr": "Site içeriği",
+            "en": "Site content"
+          },
+          {
+            "tr": "Gemini",
+            "en": "Gemini"
+          },
+          {
+            "tr": "Kaynaklı cevap",
+            "en": "Cited answer"
+          }
+        ]
+      },
+      "question": {
+        "tr": "Cevapların kaynağını nasıl gösteriyor?",
+        "en": "How does it show the source of an answer?"
+      },
       "stack": [
         "TypeScript",
         "Vite",
@@ -426,8 +562,8 @@
     },
     {
       "badge": {
-        "tr": "Canlıda",
-        "en": "Live"
+        "tr": "Şirket kullanıyor",
+        "en": "Used by the company"
       },
       "org": "Newtech Teknoloji",
       "title": {
@@ -435,8 +571,18 @@
         "en": "Newtech DMO Profitability Management System"
       },
       "desc": {
-        "tr": "Bir BT distribütörü için sipariş Excel'lerini içe aktaran, satırları ürünlerle eşleştiren ve her siparişin kârlılığını raporlayan web uygulaması. Şirket aktif olarak kullanıyor.",
-        "en": "A web app for an IT distributor that imports order Excel files, matches lines to products and reports each order's profitability. In active use."
+        "tr": "Bir BT distribütörünün sipariş Excel'lerini içeri alıyor, satırları ürünlerle eşleştiriyor ve hangi siparişten ne kadar kâr edildiğini gösteriyor. Şirket aktif olarak kullanıyor.",
+        "en": "It imports an IT distributor's order Excel files, matches the lines to products and shows how much each order made. The company is actively using it."
+      },
+      "hero": {
+        "title": {
+          "tr": "Newtech kârlılık sistemi",
+          "en": "Newtech profitability system"
+        },
+        "note": {
+          "tr": "Şirket kullanıyor",
+          "en": "Used by the company"
+        }
       },
       "stack": [
         "Next.js",
@@ -447,20 +593,20 @@
     },
     {
       "badge": {
-        "tr": "Araştırma · Sunuldu",
-        "en": "Research · Presented"
+        "tr": "MEF Üniversitesi",
+        "en": "MEF University"
       },
       "org": {
-        "tr": "MEF Üni. AI-Siber Güvenlik Çalıştayı",
-        "en": "MEF Univ. AI-Cybersecurity Workshop"
+        "tr": "Avrupa AI-Siber Güvenlik Çalıştayı",
+        "en": "European AI-Cybersecurity Workshop"
       },
       "title": {
         "tr": "Açıklanabilir YZ ile zayıf parola tespiti",
         "en": "Explainable-AI weak password detection"
       },
       "desc": {
-        "tr": "Yükseköğretim ortamları için zayıf parola tespit modelinin geliştirilmesi ve değerlendirilmesine katkı. Çalışma Avrupa AI-Siber Güvenlik Çalıştayı'nda sunuldu.",
-        "en": "Contributed to building and evaluating a weak-password detection model for higher education. Presented at the European AI-Cybersecurity Workshop."
+        "tr": "Üniversiteler gibi yükseköğretim ortamları için zayıf parolaları tespit eden bir modelin geliştirilmesine ve değerlendirilmesine katkı verdim. Çalışma Avrupa AI-Siber Güvenlik Çalıştayı'nda sunuldu.",
+        "en": "I contributed to building and evaluating a model that detects weak passwords in higher education. The work was presented at the European AI-Cybersecurity Workshop."
       },
       "stack": [
         "Python",
@@ -472,7 +618,7 @@
   "experience": [
     {
       "period": {
-        "tr": "Eyl 2026 — Günümüz",
+        "tr": "Eyl 2026 — bugün",
         "en": "Sep 2026 — Present"
       },
       "current": true,
@@ -482,8 +628,8 @@
       },
       "org": "Huawei Student Developers · Atlas",
       "d": {
-        "tr": "Önceki dönemde (Eki 2025 – Eyl 2026) Teknik Gelişim & Eğitim Komitesi Lideri olarak 13 kişilik ekibi yönettim, partner topluluklarla çalıştaylar düzenledim ve Machine Learning 101 oturumları verdim.",
-        "en": "Previously (Oct 2025 – Sep 2026) led the 13-person Tech Development & Education Committee, organised workshops with partner communities and ran Machine Learning 101 sessions."
+        "tr": "Ekim 2025'ten Eylül 2026'ya kadar Teknik Gelişim & Eğitim Komitesi'nin lideriydim, 13 kişilik bir ekibimiz vardı. Partner topluluklarla çalıştaylar düzenledim, Machine Learning 101 oturumlarını anlattım.",
+        "en": "From October 2025 to September 2026 I led the Tech Development & Education Committee, a team of 13. I organised workshops with partner communities and taught the Machine Learning 101 sessions."
       }
     },
     {
@@ -497,8 +643,8 @@
       },
       "org": "IC Holding",
       "d": {
-        "tr": "Kurumsal Text2SQL asistanını önerip PoC'sini geliştirdim; diğer ekiplerle Azure'a aldım, iç platformun test ortamına entegre ettim ve AI ekibine devrettim.",
-        "en": "Proposed and built the PoC of an enterprise Text2SQL assistant; deployed it on Azure with other teams, integrated it into an internal test environment and handed it to the AI team."
+        "tr": "Text2SQL asistanını önerdim ve PoC'sini geliştirdim. Diğer ekiplerle birlikte Azure'a aldık, iç platformun test ortamına bağladık. Ardından AI ekibine devrettim.",
+        "en": "I proposed the Text2SQL assistant and built its PoC. Together with other teams we deployed it on Azure and connected it to the internal platform's test environment. I then handed it to the AI team."
       }
     },
     {
@@ -512,8 +658,8 @@
       },
       "org": "Microsoft · AI Innovators",
       "d": {
-        "tr": "Microsoft Foundry Local ile yerel bir RAG asistanı geliştirip programın bitirme projesi olarak teslim ettim.",
-        "en": "Built a local RAG assistant with Microsoft Foundry Local and delivered it as the program's final project."
+        "tr": "Microsoft Foundry Local ile bilgisayarda yerel çalışan bir RAG asistanı geliştirdim. Programın bitirme projesiydi.",
+        "en": "I built a RAG assistant that runs locally with Microsoft Foundry Local. It was my final project for the program."
       }
     },
     {
@@ -527,8 +673,8 @@
       },
       "org": "Deepp AI Technologies",
       "d": {
-        "tr": "Makine öğrenmesi ve derin öğrenme modellerinin temellerini uygulamalı olarak çalıştım; görüntü sınıflandırma gibi projeleri kıdemli mühendislere düzenli olarak sundum.",
-        "en": "Worked hands-on on the foundations of machine learning and deep learning models, regularly presenting projects such as image classification to senior engineers."
+        "tr": "Makine öğrenmesi ve derin öğrenmenin temellerini proje yaparak çalıştım. Görüntü sınıflandırma bunlardan biriydi. Yaptıklarımı kıdemli mühendislere düzenli olarak sundum.",
+        "en": "I worked through the foundations of machine learning and deep learning by doing projects, image classification among them. I regularly presented my work to senior engineers."
       }
     },
     {
@@ -542,13 +688,13 @@
       },
       "org": "Pi Mask / IB Group",
       "d": {
-        "tr": "RAG chatbot, AI SEO/çeviri aracı, RabbitMQ e-posta servisi ve ElasticSearch ürün araması geliştirdim; açık kaynak Strapi HTTP Toolkit'e katkı verdim, Trendyol entegrasyonlarında çalıştım.",
-        "en": "Built a RAG chatbot, an AI SEO/translation tool, a RabbitMQ email service and ElasticSearch product search; contributed to the open-source Strapi HTTP Toolkit and worked on Trendyol integrations."
+        "tr": "Bir RAG chatbot'u ile AI SEO ve çeviri aracı geliştirdim. Backend tarafında RabbitMQ ile e-posta servisini, ElasticSearch ile ürün aramasını yaptım. Trendyol entegrasyonlarında çalıştım, açık kaynak Strapi HTTP Toolkit'e katkı verdim.",
+        "en": "I built a RAG chatbot and an AI tool for SEO and translation. On the backend I did an email service with RabbitMQ and product search with ElasticSearch. I worked on Trendyol integrations and contributed to the open-source Strapi HTTP Toolkit."
       }
     },
     {
       "period": {
-        "tr": "Şub 2024 — Günümüz",
+        "tr": "Şub 2024 — bugün",
         "en": "Feb 2024 — Present"
       },
       "title": {
@@ -650,10 +796,6 @@
           "tr": "Veri analizi ve raporlama",
           "en": "Data analysis & reporting"
         },
-        {
-          "tr": "İçgörü çıkarma",
-          "en": "Turning data into insights"
-        },
         "Pandas",
         "NumPy",
         "Matplotlib",
@@ -686,30 +828,8 @@
         "en": "Computer Engineering (English)"
       },
       "o": {
-        "tr": "İstanbul Atlas Üniversitesi · beklenen mezuniyet Haz 2028",
-        "en": "Istanbul Atlas University · expected Jun 2028"
-      }
-    },
-    {
-      "period": "2025",
-      "t": {
-        "tr": "Yapay Zekâ ve Veri Bilimi Uzmanlık Eğitimi",
-        "en": "AI & Data Science Expertise Training"
-      },
-      "o": {
-        "tr": "Siliconmade Academy",
-        "en": "Siliconmade Academy"
-      }
-    },
-    {
-      "period": "2024",
-      "t": {
-        "tr": "Backend Yazılım Uzmanlık Eğitimi",
-        "en": "Backend Software Expertise Training"
-      },
-      "o": {
-        "tr": "Siliconmade Academy",
-        "en": "Siliconmade Academy"
+        "tr": "İstanbul Atlas Üniversitesi, 2023 – 2028",
+        "en": "Istanbul Atlas University, 2023 – 2028"
       }
     }
   ],
@@ -822,12 +942,12 @@
       "en": "Now"
     },
     "contactT": {
-      "tr": "Bir yapay zekâ fikrin mi var?",
-      "en": "Got an AI idea?"
+      "tr": "Bana yaz",
+      "en": "Write to me"
     },
     "workIntro": {
-      "tr": "Stajlarda ve müşteri işlerinde geliştirdiğim projeler. Kurumsal işlerde iç sistem detayları gizlilik nedeniyle yer almıyor.",
-      "en": "Projects from my internships and client work. Internal details of enterprise work are left out for confidentiality."
+      "tr": "Stajlarda, müşteriler için ve kendi başıma yaptığım işler. Şirket projelerinde gizli olan ayrıntıları yazmadım.",
+      "en": "Work from internships, for clients and on my own. I've left out confidential details of company projects."
     },
     "ctaContact": {
       "tr": "İletişime geç",
@@ -838,8 +958,8 @@
       "en": "Languages"
     },
     "contactLead": {
-      "tr": "Staj, iş birliği ya da çözülmesi gereken bir yapay zekâ ihtiyacı. Kısa bir mesaj yeterli.",
-      "en": "An internship, a collaboration or an AI need that has to be solved. A short note is enough."
+      "tr": "Staj, iş ya da birlikte yapabileceğimiz bir proje için kısa bir mesaj yeterli.",
+      "en": "For an internship, a job or a project we could do together, a short message is enough."
     }
   }
 }
