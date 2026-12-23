@@ -25,7 +25,7 @@ const CFG = {
   origins: env("ALLOWED_ORIGINS", "https://mertguney.dev,https://merttguney.github.io").split(","),
   model: env("GEMINI_MODEL", "gemini-3.1-flash-lite"),
   perVisitorDay: Number(env("LIMIT_PER_VISITOR_DAY", "30")),
-  globalDay: Number(env("LIMIT_GLOBAL_DAY", "250")),
+  globalDay: Number(env("LIMIT_GLOBAL_DAY", "400")),
   // Cached answers cost no model call; past these they are still answered, just not logged.
   cachedLogVisitorDay: Number(env("LIMIT_CACHED_LOG_VISITOR_DAY", "30")),
   cachedLogGlobalDay: Number(env("LIMIT_CACHED_LOG_GLOBAL_DAY", "1000")),
