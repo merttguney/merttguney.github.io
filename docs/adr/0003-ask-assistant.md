@@ -109,3 +109,14 @@ A streamed copy of the request showed why: the first word came after 6.9 s, but 
 - **Model checked again:** `gemini-3.1-flash-lite` 27/27 at 1.1 s on average, `gemini-3.5-flash-lite` 27/27 at 2.0 s with
   three questions asked again and weaker Turkish. 3.1 stays. Google shuts it down on 2027-05-07 and names 3.5 as the
   replacement, so repeat this comparison by April 2027 (`npm run ask:eval -- --model …`) and switch `GEMINI_MODEL`.
+
+## Revision 4 (2026-12-24): 100 questions and a backup model
+
+- **Eval:** 100 questions (`functions/ask/eval-cases.ts`, was 27): role details, skills, facts the portfolio does not
+  have, false premises, sloppy typing, follow-ups and attempts to change the rules. It also fails answers that rate him
+  ("proficient"), point to buttons that are not shown, or speak as Mert. First full run: 85/100. The failures were fixed
+  and checked with partial runs; a full run on the final prompt is still to do.
+- **Backup model:** when `gemini-3.1-flash-lite` is slow for 5 s, fails or is out of quota, the next try goes to
+  `gemini-3.5-flash-lite` (`GEMINI_BACKUP_MODEL`), which has a quota of its own.
+- **Fixes:** a role that continues next to the main one (IEEE) was noted as past; questions typed without Turkish letters
+  did not get the Turkish style rules; roles from another year were counted into "summer 2026".

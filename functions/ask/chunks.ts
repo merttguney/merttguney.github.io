@@ -12,6 +12,9 @@ const both = (v: Localized | null | undefined) => (v ? `${v.en}\n${v.tr}` : "");
 const plain = (v: TextOrLocalized) => (typeof v === "string" ? v : `${v.en} / ${v.tr}`);
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
+/** A role that continues next to the main one, such as a student club. */
+const ongoing = (j: Content["experience"][number]) => /present/i.test(j.period.en);
+
 export function chunksFrom(c: Content): Chunk[] {
   const p = c.profile;
   const out: Chunk[] = [
@@ -23,7 +26,7 @@ export function chunksFrom(c: Content): Chunk[] {
         `Current: ${p.now.t.en} (${p.now.d.en})`,
         `Studying: ${p.study.t.en}, ${p.study.d.en}`,
         ...c.experience.map(
-          (j) => `- ${j.period.en}${j.current ? " (CURRENT)" : ""}: ${j.title.en} at ${plain(j.org)}`
+          (j) => `- ${j.period.en}${j.current ? " (CURRENT)" : ongoing(j) ? " (ongoing)" : ""}: ${j.title.en} at ${plain(j.org)}`
         )
       )
     },
@@ -94,8 +97,10 @@ export function chunksFrom(c: Content): Chunk[] {
       id: `job-${i}`,
       title: `${j.title.en} · ${plain(j.org)}`,
       body: lines(
-        `Role: ${j.title.en} / ${j.title.tr} at ${plain(j.org)} (${j.period.en})${j.current ? ", current role" : ", past role"}`,
-        both(j.d)
+        `Role: ${j.title.en} / ${j.title.tr} at ${plain(j.org)} (${j.period.en})${j.current ? ", current role" : ongoing(j) ? ", still ongoing" : ", past role"}`,
+        both(j.d),
+        // Without this the model fills in a likely language ("a RAG chatbot, so Python").
+        "(No other language or tool is stated for this role.)"
       )
     })
   );

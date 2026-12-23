@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clean, fetchWithRetry, isTurkish, normalize, parseOutput, redact, userMessage, visitorNet } from "../functions/ask/core.ts";
+import { chunksFrom } from "../functions/ask/chunks.ts";
 import { readyQuestions } from "../functions/ask/ready.ts";
 import { suggestionButtons } from "../apps/web/src/ask-view.ts";
 import { esc, questionButton } from "../apps/web/src/parts.ts";
@@ -49,6 +50,11 @@ test("metadata lines are split off the answer", () => {
   assert.deepEqual(r, { answer: "Mert built X.", sources: [{ id: "project-x", title: "X" }], contact: true });
 });
 
+test("the stiff Turkish phrase is put in everyday words", () => {
+  assert.equal(parseOutput("Mert Kampüs Elçisi olarak görev yapıyor.\nUSED: 1", []).answer, "Mert Kampüs Elçisi olarak çalışıyor.");
+  assert.equal(parseOutput("Stajyer olarak görev aldı. Görev yapısı aynı.", []).answer, "Stajyer olarak çalıştı. Görev yapısı aynı.");
+});
+
 test("a slow model request gets company instead of being cancelled, a full quota is not retried", async (t) => {
   let calls = 0;
   /** Each step is a status, optionally after some milliseconds; "hang" never answers. */
@@ -66,27 +72,52 @@ test("a slow model request gets company instead of being cancelled, a full quota
   };
   const plan = { startAt: [0, 40, 80], giveUp: 300 };
   reply([200]);
-  assert.deepEqual(await fetchWithRetry("u", {}, plan), { status: 200, body: "200", tries: 1 });
+  assert.deepEqual(await fetchWithRetry(["u"], {}, plan), { url: "u", status: 200, body: "200", tries: 1 });
   assert.equal(calls, 1);
   reply(["hang", 200]);
-  assert.deepEqual(await fetchWithRetry("u", {}, plan), { status: 200, body: "200", tries: 2 });
+  assert.deepEqual(await fetchWithRetry(["u"], {}, plan), { url: "u", status: 200, body: "200", tries: 2 });
   // The first request is late but still wins over two that never answer.
   reply([[200, 150], "hang", "hang"]);
-  assert.deepEqual(await fetchWithRetry("u", {}, plan), { status: 200, body: "200", tries: 3 });
+  assert.deepEqual(await fetchWithRetry(["u"], {}, plan), { url: "u", status: 200, body: "200", tries: 3 });
   reply([503, 503, 200]);
-  assert.equal((await fetchWithRetry("u", {}, plan)).tries, 3);
+  assert.equal((await fetchWithRetry(["u"], {}, plan)).tries, 3);
   reply([503, 503, 503]);
-  assert.equal((await fetchWithRetry("u", {}, plan)).status, 503);
+  assert.equal((await fetchWithRetry(["u"], {}, plan)).status, 503);
   reply([429, 200]);
-  assert.equal((await fetchWithRetry("u", {}, plan)).status, 429);
+  assert.equal((await fetchWithRetry(["u"], {}, plan)).status, 429);
   assert.equal(calls, 1);
   // A full quota on the second try doesn't throw away the first one.
   reply([[200, 100], 429, 200]);
-  assert.equal((await fetchWithRetry("u", {}, plan)).status, 200);
+  assert.equal((await fetchWithRetry(["u"], {}, plan)).status, 200);
   assert.equal(calls, 2);
   reply(["hang", "hang", "hang", 200]);
-  await assert.rejects(fetchWithRetry("u", {}, plan), /no answer in 300 ms \(3 tries\)/);
+  await assert.rejects(fetchWithRetry(["u"], {}, plan), /no answer in 300 ms \(3 tries\)/);
   assert.equal(calls, 3);
+});
+
+test("the backup model steps in when the first is slow, refused or failing", async (t) => {
+  const plan = { startAt: [0, 40, 80], giveUp: 300 };
+  let asked: string[] = [];
+  const serve = (answers: Record<string, number | "hang">) => {
+    asked = [];
+    t.mock.method(globalThis, "fetch", (url: string, init: RequestInit) => {
+      asked.push(url);
+      return new Promise<Response>((ok, fail) => {
+        init.signal!.addEventListener("abort", () => fail(init.signal!.reason));
+        const a = answers[url]!;
+        if (a !== "hang") setTimeout(() => ok(new Response("x", { status: a })), 0);
+      });
+    });
+  };
+  const run = (answers: Record<string, number | "hang">) => (serve(answers), fetchWithRetry(["main", "backup"], {}, plan));
+  assert.equal((await run({ main: 200, backup: 200 })).url, "main");
+  assert.deepEqual(asked, ["main"]);
+  for (const main of ["hang", 503, 429, 404] as const) assert.equal((await run({ main, backup: 200 })).url, "backup", String(main));
+  assert.equal((await run({ main: 429, backup: 429 })).status, 429);
+  assert.deepEqual(asked, ["main", "backup"]);
+  // A missing backup model doesn't take down a slow but working first one.
+  await assert.rejects(run({ main: "hang", backup: 404 }), /no answer in 300 ms/);
+  assert.deepEqual(asked, ["main", "backup", "main"]);
 });
 
 test("answers are prepared for exactly the questions the site offers", () => {
@@ -99,8 +130,13 @@ test("answers are prepared for exactly the questions the site offers", () => {
   assert.ok(ready.every((r) => r.q.length <= 300));
 });
 
+test("a role that is still going on is never noted as past", () => {
+  const notes = chunksFrom(content as unknown as Content).filter((c) => c.id.startsWith("job-"));
+  for (const n of notes) assert.equal(/Present\)/.test(n.body) && /past role/.test(n.body), false, n.title);
+});
+
 test("the Turkish style rules go only with Turkish questions", () => {
-  for (const q of ["Şu an nerede çalışıyor?", "Hangi projelerde RAG var", "Mert kimdir", "Avize Çarşısı AI satış asistanı: Müşteriye uygun ürünü nasıl buluyor?", "IC Holding'de ne yaptın?"])
+  for (const q of ["Şu an nerede çalışıyor?", "Hangi projelerde RAG var", "Mert kimdir", "Avize Çarşısı AI satış asistanı: Müşteriye uygun ürünü nasıl buluyor?", "IC Holding'de ne yaptın?", "nerde okuyo", "staj ariyormu", "cv"])
     assert.equal(isTurkish(q), true, q);
   for (const q of ["Which projects used RAG?", "Tell me about the Avize Çarşısı project", "Does he know C#?", "Has he worked in Türkiye?", "What did he do at IC Holding?"])
     assert.equal(isTurkish(q), false, q);

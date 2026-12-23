@@ -24,6 +24,7 @@ const env = (k: string, d = "") => process.env[k] ?? d;
 const CFG = {
   origins: env("ALLOWED_ORIGINS", "https://mertguney.dev,https://merttguney.github.io").split(","),
   model: env("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+  backup: env("GEMINI_BACKUP_MODEL", "gemini-3.5-flash-lite"),
   perVisitorDay: Number(env("LIMIT_PER_VISITOR_DAY", "30")),
   globalDay: Number(env("LIMIT_GLOBAL_DAY", "400")),
   // Cached answers cost no model call; past these they are still answered, just not logged.
@@ -160,7 +161,7 @@ async function warm(req: Request, key: string): Promise<{ total: number; prepare
   const results = await Promise.all(
     missing.slice(0, WARM_PER_CALL).map(async (r) => {
       try {
-        await store(r.cacheKey, r.lang, await answerQuestion({ content, q: clean(r.q), lang: r.lang, key, model: CFG.model }), version);
+        await store(r.cacheKey, r.lang, await answerQuestion({ content, q: clean(r.q), lang: r.lang, key, model: CFG.model, backup: CFG.backup }), version);
         return 1;
       } catch (e) {
         console.warn(`not prepared: ${(e as Error).message}`);
@@ -276,8 +277,8 @@ export default async function handler(req: Request): Promise<Response> {
       return json({ error: "limit" }, 429);
 
     const content = await contentFor(version);
-    const a = await answerQuestion({ content, q, history, lang, key, model: CFG.model });
-    if (a.tries > 1) console.warn(`model answered on try ${a.tries}`);
+    const a = await answerQuestion({ content, q, history, lang, key, model: CFG.model, backup: CFG.backup });
+    if (a.tries > 1) console.warn(`answered on try ${a.tries}${a.fromBackup ? " by the backup model" : ""}`);
 
     if (history.length === 0) {
       await store(cacheKey, lang, a, version);
