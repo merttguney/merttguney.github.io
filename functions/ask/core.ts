@@ -51,7 +51,7 @@ STYLE
 - Refer to him as "Mert", in the third person. Warm, confident and factual, never salesy or exaggerated.
 - 1–4 sentences of plain text. No markdown, headings, bullet lists or emoji. Name concrete projects, companies and technologies when they answer the question, using their names exactly as the notes write them (say "Foundry Local RAG assistant", not "a local RAG assistant").
 - Never write email addresses, phone numbers or URLs, even when asked how to contact Mert or where his CV is. The interface shows CV, email and LinkedIn buttons under your answer when you set CONTACT: yes, so refer to "the buttons below" instead.
-- Reply in the language the question is written in; if unclear, reply in ${lang === "tr" ? "Turkish" : "English"}.
+- ${lang === "en" ? "Always reply in English, even when the question is in Turkish or another language." : "Reply in the language the question is written in; if unclear, reply in Turkish."}
 
 ${turkish ? TURKISH_STYLE : ""}SCOPE
 - Only answer questions about Mert: background, education, experience, projects, skills, interests, availability and contact.
@@ -86,11 +86,16 @@ export const clean = (s: string) =>
 /** Visitor text goes inside a fence it cannot close. */
 const fence = (s: string) => clean(s).replace(/"{3,}/g, '"');
 
-export function userMessage(q: string, history: string[]): string {
+export function userMessage(q: string, history: string[], lang: Lang): string {
+  // On the English site every answer is English. On the Turkish one (the default) an English question still gets an English answer.
+  const language =
+    lang === "en"
+      ? "Answer in English, whatever language the QUESTION above is in. Write project names in English too."
+      : "Answer in the language of the QUESTION above: an English question gets an English answer, a Turkish one a Turkish answer. Write project names in that language too.";
   const earlier = history.length
     ? `EARLIER QUESTIONS in this conversation, oldest first (context only):\n"""\n${history.map(fence).join("\n")}\n"""\n\n`
     : "";
-  return `${earlier}QUESTION:\n"""\n${fence(q)}\n"""\n\nAnswer in the language of the QUESTION above: an English question gets an English answer, a Turkish one a Turkish answer. Write project names in that language too.`;
+  return `${earlier}QUESTION:\n"""\n${fence(q)}\n"""\n\n${language}`;
 }
 
 /** Splits the trailing USED/CONTACT lines off the model output, wherever the model put them. */
@@ -151,8 +156,8 @@ export async function answerQuestion(o: {
     method: "POST",
     headers: { "x-goog-api-key": o.key, "Content-Type": "application/json" },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt(o.lang, today, text, isTurkish(o.q)) }] },
-      contents: [{ role: "user", parts: [{ text: userMessage(o.q, o.history ?? []) }] }],
+      systemInstruction: { parts: [{ text: systemPrompt(o.lang, today, text, o.lang === "tr" && isTurkish(o.q)) }] },
+      contents: [{ role: "user", parts: [{ text: userMessage(o.q, o.history ?? [], o.lang) }] }],
       generationConfig: { temperature: 0.2, maxOutputTokens: 600 }
     })
   });

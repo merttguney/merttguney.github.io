@@ -47,6 +47,8 @@ const LABELS = {
   skip: { tr: "İçeriğe geç", en: "Skip to content" },
   primary: { tr: "Ana menü", en: "Main menu" },
   menu: { tr: "Menü", en: "Menu" },
+  lang: { tr: "Dil", en: "Language" },
+  cv: { tr: "CV'yi indir", en: "Download CV" },
   ask: { tr: "Asistanıma sor", en: "Ask my assistant" },
   email: { tr: "E-posta", en: "Email" },
   sendMail: { tr: "E-posta gönder", en: "Send an email" },
@@ -63,15 +65,8 @@ export function labelThemeToggle(): void {
   document.querySelector("[data-theme-toggle]")?.setAttribute("aria-label", LABELS[dark ? "toLight" : "toDark"][lang]);
 }
 
-/** The language button is written in the language it switches to. */
-function labelLangToggle(): void {
-  const next: Lang = lang === "tr" ? "en" : "tr";
-  const btn = document.querySelector<HTMLElement>("[data-lang-toggle]");
-  if (!btn) return;
-  btn.lang = next;
-  btn.querySelector(".nav__lang-full")!.textContent = next === "en" ? "English" : "Türkçe";
-  btn.setAttribute("aria-label", next === "en" ? "English" : "Türkçe"); // on phones only the short "EN" / "TR" is shown
-  btn.querySelector(".nav__lang-short")!.textContent = next.toUpperCase();
+function markLang(): void {
+  document.querySelectorAll<HTMLElement>("[data-lang-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.langBtn === lang)));
 }
 
 /** The project's place on the home page. */
@@ -89,7 +84,7 @@ export function render(nextLang: Lang): void {
     if (v) el.setAttribute("aria-label", v[lang]);
   });
   labelThemeToggle();
-  labelLangToggle();
+  markLang();
 
   document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
     const v = C.uiText(el.getAttribute("data-i18n") ?? "");

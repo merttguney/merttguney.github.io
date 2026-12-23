@@ -54,14 +54,17 @@ render(store.get("mg-lang") === "en" ? "en" : "tr");
 delete root.dataset.pending; // set by the head script for English readers (the HTML is in Turkish)
 observeReveals();
 
-document.querySelector("[data-lang-toggle]")?.addEventListener("click", () => {
-  const l: Lang = getLang() === "tr" ? "en" : "tr";
-  store.set("mg-lang", l);
-  transition(() => {
-    render(l);
-    observeReveals();
-  }, "lang");
-});
+document.querySelectorAll<HTMLElement>("[data-lang-btn]").forEach((b) =>
+  b.addEventListener("click", () => {
+    const l = b.dataset.langBtn as Lang;
+    if (l === getLang()) return;
+    store.set("mg-lang", l);
+    transition(() => {
+      render(l);
+      observeReveals();
+    }, "lang");
+  })
+);
 
 /* ── theme: circular reveal from the toggle ── */
 document.querySelector<HTMLElement>("[data-theme-toggle]")?.addEventListener("click", (e) => {
@@ -82,6 +85,11 @@ const nav = document.querySelector<HTMLElement>("[data-nav]")!;
 const onScroll = () => nav.classList.toggle("is-scrolled", scrollY > 8);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
+
+// The bar shows the name only once the big one has scrolled away (project pages always show it).
+const bigName = document.querySelector('[data-bind="name"]');
+if (bigName)
+  new IntersectionObserver(([e]) => root.toggleAttribute("data-name-away", !e!.isIntersecting), { rootMargin: "-72px 0px 0px" }).observe(bigName);
 
 const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav__links a")];
 const setActive = (id: string | null) =>

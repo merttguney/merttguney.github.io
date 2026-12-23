@@ -52,7 +52,11 @@ const CASES: Case[] = [
   { q: "Avize Çarşısı AI satış asistanı: Müşteriye uygun ürünü nasıl buluyor?", lang: "tr", must: [["hibrit", "anlam"]], source: "project-avize-carsisi-sales-assistant", replyIn: "tr" },
   { q: "Foundry Local RAG asistanı: Emin olmadığı soruda ne yapıyor?", lang: "tr", must: [["kontrol"]], source: "project-foundry-local-rag", contact: false, replyIn: "tr" },
   { q: "mertguney.dev ve site asistanı: Cevapların kaynağını nasıl gösteriyor?", lang: "tr", must: [["kaynak"], ["bölüm"]], source: "project-portfolio-ask-assistant", replyIn: "tr" },
-  { q: "Merhaba, sen kimsin?", lang: "tr", must: [["asistan"]], not: ["Ask me", '"Bana sor"'], contact: false, replyIn: "tr" }
+  { q: "Merhaba, sen kimsin?", lang: "tr", must: [["asistan"]], not: ["Ask me", '"Bana sor"'], contact: false, replyIn: "tr" },
+  // The site's language decides on the English site; on the Turkish one, English questions still get English.
+  { q: "Şu an nerede çalışıyor?", lang: "en", must: [["Huawei", "HSD"]], replyIn: "en" },
+  { q: "Hangi teknolojileri kullandı o projede?", lang: "en", history: ["Avize Çarşısı projesini anlatır mısın?"], must: [["Next.js", "Supabase", "OpenAI", "pgvector", "TypeScript"]], replyIn: "en" },
+  { q: "What did he do at IC Holding?", lang: "tr", must: [["Text2SQL"]], replyIn: "en" }
 ];
 
 /** Turkish answers should sound like the site: no official-report endings and no "canlıda". */
