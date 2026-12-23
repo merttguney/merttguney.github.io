@@ -454,6 +454,17 @@ a:hover {
   align-items: start;
   padding-top: 20px;
 }
+/* A tall, narrow portrait, so the person fills the frame instead of the flags. */
+@media (min-width: 700px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) calc(var(--hero) * 0.42);
+  }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .hero {
+    --hero: 620px;
+  }
+}
 .hero__text {
   min-height: var(--hero);
   display: flex;
@@ -473,9 +484,10 @@ h1 {
 .hero__photo {
   width: 100%;
   height: var(--hero);
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
   object-fit: cover;
-  object-position: 50% 0;
+  object-position: 50% 14%;
 }
 .hero__work {
   margin-top: 28px;
@@ -1261,10 +1273,10 @@ dd {
   .hero__photo {
     order: 1;
     height: auto;
-    max-height: 520px;
+    max-height: 440px;
     margin-top: 20px;
-    aspect-ratio: 1 / 1;
-    object-position: 50% 8%;
+    aspect-ratio: 4 / 3;
+    object-position: 50% 12%;
   }
   .hero__work {
     order: 2;
