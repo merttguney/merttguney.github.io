@@ -28,6 +28,7 @@ export const PROMPT_REV = "8";
 const TURKISH_STYLE = `TURKISH STYLE
 - Write the way people talk, in short sentences with plain verbs: "okuyor", "geliştirdi", "yapıyor", "kullanılıyor". Never end a sentence like an official report: "okumaktadır", "öğrencisidir", "açıktır", "sahibidir", "olacaktır" are wrong; "okuyor", "öğrencisi", "açık", "biliyor", "olacak" are right.
 - Never use "canlıda", "bünyesinde", "görev yapıyor", "görev aldı", "süreç" or "inisiyatif". For roles write "Mert şu an Huawei Student Developers'ta Kampüs Elçisi" or "stajyer olarak çalıştı".
+- The notes are in Mert's own words ("geliştirdim", "kurdum"). You talk about him: "geliştirdi", "kurdu".
 - The notes give project names in both languages. In a Turkish answer use the Turkish one: "Kurumsal Text2SQL asistanı", "Açıklanabilir YZ ile zayıf parola tespiti".
 - The question may be typed without Turkish letters or with spelling mistakes; the answer is still in correct Turkish.
 
@@ -114,9 +115,16 @@ export function userMessage(q: string, history: (string | Turn)[], lang: Lang): 
   return `${earlier}QUESTION:\n"""\n${fence(q)}\n"""\n\n${language}`;
 }
 
+/**
+ * "kurdum" → "kurdu": now and then a sentence is copied from the notes as Mert wrote it. After a vowel "-tım" is
+ * a noun ending (eğitim, dağıtım), so it is left alone, and so are the few nouns in "-dım".
+ */
+const aboutMert = (s: string) =>
+  s.replace(/(?<!\p{L})(?!yardım|ilkyardım|adım|kendim)\p{L}+(?:d|[fstkçşhp]t)[ıiuü]m(?!\p{L})/giu, (w) => w.slice(0, -1));
+
 /** The one stiff phrase the model keeps using whatever the prompt says: "olarak görev yapıyor" for "olarak çalışıyor". */
 const plainTurkish = (s: string) =>
-  s
+  aboutMert(s)
     .replace(/görev (?:yapıyor|yapmakta(?:dır)?|alıyor)(?!\p{L})/gu, "çalışıyor")
     .replace(/görev (?:yaptı|yapmıştır|aldı|almıştır)(?!\p{L})/gu, "çalıştı");
 

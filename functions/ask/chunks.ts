@@ -45,7 +45,11 @@ export function summers(jobs: Content["experience"]): string[] {
 /** Technology by technology, the projects whose stack names it. */
 function usedIn(projects: Content["projects"]): string {
   const by = new Map<string, string[]>();
-  for (const p of projects) for (const t of p.stack) by.set(t, [...(by.get(t) ?? []), `${p.title.en} / ${p.title.tr}`]);
+  for (const p of projects) {
+    // "Neon Postgres" and pgvector are PostgreSQL too; someone asking for PostgreSQL wants those projects.
+    const stack = new Set([...p.stack, ...(p.stack.some((t) => /postgres|pgvector/i.test(t)) ? ["PostgreSQL"] : [])]);
+    for (const t of stack) by.set(t, [...(by.get(t) ?? []), `${p.title.en} / ${p.title.tr}`]);
+  }
   return [...by].map(([t, ps]) => `${t}: ${ps.join("; ")}`).join("\n");
 }
 

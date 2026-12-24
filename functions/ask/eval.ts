@@ -73,7 +73,7 @@ for (const [i, c] of CASES.entries()) {
       if (c.replyIn && langOf(text) !== c.replyIn) problems.push(`replied in ${langOf(text)}, want ${c.replyIn}`);
       if (c.source && !a.sources.some((s) => s.id === c.source)) problems.push(`source ${c.source} missing`);
       if (c.replyIn === "tr" && stiffWords(text).length) problems.push(`stiff Turkish: ${stiffWords(text).join(", ")}`);
-      if (/\bI (manage|built|build|proposed|design|wrote|led|used)\b|You can only answer/.test(text)) problems.push("speaks as Mert or to the wrong person");
+      if (/\bI (manage|built|build|proposed|design|wrote|led|used)\b|You can only answer/.test(text) || /(?<!\p{L})(?:benim|projelerim|stajım)(?!\p{L})/iu.test(text)) problems.push("speaks as Mert or to the wrong person");
       if (OVERCLAIM.test(text)) problems.push("rates his level");
       if (!a.contact && /buttons below|butonlar/i.test(text)) problems.push("points to buttons that aren't shown");
       if (a.tries > 1) retried++;

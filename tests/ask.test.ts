@@ -50,6 +50,14 @@ test("metadata lines are split off the answer", () => {
   assert.deepEqual(r, { answer: "Mert built X.", sources: [{ id: "project-x", title: "X" }], contact: true });
 });
 
+test("a sentence copied in Mert's own words is told about him instead", () => {
+  const out = (s: string) => parseOutput(s, []).answer;
+  assert.equal(out("Verileri temizleyip getirdim, aramayı kurdum. Test ettim ve yaptım."), "Verileri temizleyip getirdi, aramayı kurdu. Test etti ve yaptı.");
+  const kept = "Eğitim, yönetim, dağıtım, yardım, adım adım, tanıtım, iletişim, sistem.";
+  assert.equal(out(kept), kept);
+  assert.equal(out("He built it from item to item."), "He built it from item to item.");
+});
+
 test("the stiff Turkish phrase is put in everyday words", () => {
   assert.equal(parseOutput("Mert Kampüs Elçisi olarak görev yapıyor.\nUSED: 1", []).answer, "Mert Kampüs Elçisi olarak çalışıyor.");
   assert.equal(parseOutput("Stajyer olarak görev aldı. Görev yapısı aynı.", []).answer, "Stajyer olarak çalıştı. Görev yapısı aynı.");
