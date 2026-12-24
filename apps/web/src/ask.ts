@@ -6,7 +6,8 @@
  * - on the home page it sits in the first screen;
  * - the button in the top bar opens the same conversation in a panel, so a visitor who has scrolled
  *   down (or is on a project page) can ask without losing their place.
- * The conversation is kept in this tab (sessionStorage), so opening a project page doesn't lose it.
+ * The conversation is kept in this tab (sessionStorage), so opening a project page doesn't lose it;
+ * reloading the page starts afresh.
  * Project questions ("Ask the assistant: …") are answered right under the question.
  *
  * Kept from the first version, each for a reason: sources jump to the matching part of the page; an AI
@@ -300,6 +301,8 @@ export function initAsk(getLang: () => Lang): void {
   }
 
   try {
+    const [nav] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (nav?.type === "reload") sessionStorage.removeItem(STORE);
     const kept = JSON.parse(sessionStorage.getItem(STORE) ?? "[]") as Turn[];
     for (const t of kept) {
       if (typeof t.q !== "string" || typeof t.reply?.answer !== "string") throw new Error("not ours");
