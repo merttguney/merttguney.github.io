@@ -23,7 +23,7 @@ const stiffWords = (s: string) => (s.match(STIFF) ?? []).filter((w) => !/^(kült
 const OVERCLAIM = /\b(proficient|expert in|highly skilled|strong background)\b|uzmanıdır|konusunda uzman/i;
 
 // Turkish function words and suffixes; proper nouns like "Avize Çarşısı" don't make English text Turkish.
-const TR_HINT = /(^|\s)(ve|bir|için|olarak|ile|bu|şu|değil|da|de|mı|mi)(\s|[.,]|$)|\p{L}+(dır|dir|tır|tir|maktadır|mektedir|[ıiuü]yor)(?!\p{L})/iu;
+const TR_HINT = /(^|\s)(ve|bir|için|olarak|ile|bu|şu|değil|da|de|mı|mi)(\s|[.,]|$)|\p{L}+(dır|dir|tır|tir|maktadır|mektedir|[ıiuü]yor|s[iı]nd[ea])(?!\p{L})/iu;
 const langOf = (s: string): Lang => (TR_HINT.test(s) || /[ğşı]/.test(s.replace(/\p{Lu}\S*/gu, "")) ? "tr" : "en");
 
 const args = process.argv.slice(2);

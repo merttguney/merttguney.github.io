@@ -115,7 +115,8 @@ A streamed copy of the request showed why: the first word came after 6.9 s, but 
 - **Eval:** 102 questions (100 in the first run) (`functions/ask/eval-cases.ts`, was 27): role details, skills, facts the portfolio does not
   have, false premises, sloppy typing, follow-ups and attempts to change the rules. It also fails answers that rate him
   ("proficient"), point to buttons that are not shown, or speak as Mert. First full run: 85/100. The failures were fixed
-  and checked with partial runs; a full run on the final prompt is still to do.
+  and a full run gave 99/102. The last three (one was the check itself) passed three times each after summers and
+  "projects by technology" became ready-made lists in the notes.
 - **Backup model:** when `gemini-3.1-flash-lite` is slow for 5 s, fails or is out of quota, the next try goes to
   `gemini-3.5-flash-lite` (`GEMINI_BACKUP_MODEL`), which has a quota of its own.
 - **Fixes:** a role that continues next to the main one (IEEE) was noted as past; questions typed without Turkish letters

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { clean, fetchWithRetry, isTurkish, normalize, parseOutput, redact, userMessage, visitorNet } from "../functions/ask/core.ts";
-import { chunksFrom } from "../functions/ask/chunks.ts";
+import { chunksFrom, summers } from "../functions/ask/chunks.ts";
 import { readyQuestions } from "../functions/ask/ready.ts";
 import { suggestionButtons } from "../apps/web/src/ask-view.ts";
 import { esc, questionButton } from "../apps/web/src/parts.ts";
@@ -128,6 +128,15 @@ test("answers are prepared for exactly the questions the site offers", () => {
   );
   assert.deepEqual(ready.map((r) => esc(r.q)), shown);
   assert.ok(ready.every((r) => r.q.length <= 300));
+});
+
+test("each summer lists the roles that fell in it, and only those", () => {
+  const s = summers((content as unknown as Content).experience);
+  const y2026 = s.find((x) => x.startsWith("Summer 2026"))!;
+  assert.match(y2026, /IC Holding/);
+  assert.match(y2026, /Microsoft/);
+  assert.doesNotMatch(y2026, /Pi Mask|Deepp|IEEE|Huawei/);
+  assert.match(s.find((x) => x.startsWith("Summer 2025"))!, /Pi Mask/);
 });
 
 test("two suggestions are shown, and an asked one makes room for the next", () => {
