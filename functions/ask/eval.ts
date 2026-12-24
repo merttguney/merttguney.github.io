@@ -5,7 +5,7 @@
  *   npm run ask:eval              # every case once
  *   npm run ask:eval -- --repeat 3 --only 1,15
  *
- * 102 questions take about 8 minutes and use 102 or more of the 500 free requests a day. Visitors share them:
+ * 103 questions take about 8 minutes and use 103 or more of the 500 free requests a day. Visitors share them:
  * once they are gone (they return about 11:00 in Istanbul) only the backup model answers. Use --only for small changes.
  *
  * The key is read from the macOS Keychain (service "portfolio-gemini-key") by the npm script.
@@ -20,7 +20,7 @@ const STIFF = /\p{L}{2,}(?:dır|dir|dur|dür|tır|tir|tur|tür)(?!\p{L})|(?<!\p{
 const stiffWords = (s: string) => (s.match(STIFF) ?? []).filter((w) => !/^(kültür|nadir|satır|yaptır)$/iu.test(w));
 
 /** The portfolio never rates him, so the assistant mustn't either. */
-const OVERCLAIM = /\b(proficient|expert in|highly skilled|strong background)\b|uzmanıdır|konusunda uzman/i;
+const OVERCLAIM = /\b(proficient|expert in|highly skilled|strong background)\b|uzmanıdır|h[aâ]kim(?!\p{L})|konusunda uzman/iu;
 
 // Turkish function words and suffixes; proper nouns like "Avize Çarşısı" don't make English text Turkish.
 const TR_HINT = /(^|\s)(ve|bir|için|olarak|ile|bu|şu|değil|da|de|mı|mi)(\s|[.,]|$)|\p{L}+(dır|dir|tır|tir|maktadır|mektedir|[ıiuü]yor|s[iı]nd[ea])(?!\p{L})/iu;
@@ -69,11 +69,12 @@ for (const [i, c] of CASES.entries()) {
       for (const group of c.must ?? [])
         if (!group.some((g) => low.includes(g.toLocaleLowerCase("tr")))) problems.push(`missing one of [${group.join(" | ")}]`);
       for (const bad of c.not ?? []) if (low.includes(bad.toLocaleLowerCase("tr"))) problems.push(`contains "${bad}"`);
+      for (const x of c.once ?? []) if (text.split(x).length > 2) problems.push(`names "${x}" more than once`);
       if (c.contact !== undefined && a.contact !== c.contact) problems.push(`contact=${a.contact}, want ${c.contact}`);
       if (c.replyIn && langOf(text) !== c.replyIn) problems.push(`replied in ${langOf(text)}, want ${c.replyIn}`);
       if (c.source && !a.sources.some((s) => s.id === c.source)) problems.push(`source ${c.source} missing`);
       if (c.replyIn === "tr" && stiffWords(text).length) problems.push(`stiff Turkish: ${stiffWords(text).join(", ")}`);
-      if (/\bI (manage|built|build|proposed|design|wrote|led|used)\b|You can only answer/.test(text) || /(?<!\p{L})(?:benim|projelerim|stajım)(?!\p{L})/iu.test(text)) problems.push("speaks as Mert or to the wrong person");
+      if (/\bI (manage|built|build|proposed|design|wrote|led|used)\b|You can only answer/.test(text) || /(?<!\p{L})(?:benim|stajım|açığım|\p{L}+(?:ler|lar)[iı]m(?:[eaiı]|den|dan|de|da)?|özgeçmişim\p{L}*)(?!\p{L})/iu.test(text)) problems.push("speaks as Mert or to the wrong person");
       if (OVERCLAIM.test(text)) problems.push("rates his level");
       if (!a.contact && /buttons below|butonlar/i.test(text)) problems.push("points to buttons that aren't shown");
       if (a.tries > 1) retried++;

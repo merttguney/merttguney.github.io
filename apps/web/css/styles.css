@@ -409,7 +409,7 @@ a:hover {
     font-size: 14.5px;
   }
 }
-@media (max-width: 479px) {
+@media (max-width: 539px) {
   /* The name always stays; the photo and the long label make room for the assistant's button. */
   [data-ask-away] .nav__brand img,
   .nav__ask span:first-child {
