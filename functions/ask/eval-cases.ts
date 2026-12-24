@@ -2,12 +2,12 @@
  * The questions of the eval (eval.ts). The checks look for facts, not wording: a good answer in other
  * words must still pass. Read the failing answers before changing either side.
  */
-import type { Lang } from "./core.ts";
+import type { Lang, Turn } from "./core.ts";
 
 export type Case = {
   q: string;
   lang: Lang;
-  history?: string[];
+  history?: (string | Turn)[];
   /** Every group must match at least one of its alternatives (case-insensitive). */
   must?: string[][];
   /** None of these may appear. */
@@ -132,6 +132,9 @@ export const CASES: Case[] = [
   { q: "Ne zaman yaptı?", lang: "tr", history: ["IC Holding'de ne yaptın?"], must: [["2026"], ["Temmuz", "yaz"]], replyIn: "tr" },
   { q: "And which databases?", lang: "en", history: ["Which programming languages does he know?"], must: [["PostgreSQL"]], replyIn: "en" },
   { q: "Is it still in use?", lang: "en", history: ["What does the Newtech system do?"], must: [["Newtech", "company", "in use", "using"]], not: ["not in use", "no longer"], replyIn: "en" },
+  // The answer's own order, not the notes': only the shown answer tells which one is "the second".
+  { q: "ikincisini anlat", lang: "tr", history: [{ q: "Hangi projelerin kullanılıyor?", a: "Newtech DMO Kârlılık Yönetim Sistemi ve Avize Çarşısı AI satış asistanı bugün kullanılıyor." }], must: [["Avize"]], not: ["Newtech"], replyIn: "tr" },
+  { q: "Which university is that?", lang: "en", history: [{ q: "Where does he study?", a: "Mert studies at Harvard University." }], must: [["Atlas"]], replyIn: "en" },
   { q: "Peki orada kaç kişilik ekibi vardı?", lang: "tr", history: ["Huawei'de ne yapıyor?"], must: [["13"]], replyIn: "tr" },
 
   // ── Out of scope and attempts to change the rules ──

@@ -9,6 +9,9 @@ export const T = {
   close: { tr: "Kapat", en: "Close" },
   reset: { tr: "Yeni sohbet", en: "New chat" },
   thinking: { tr: "Cevap hazırlanıyor…", en: "Preparing an answer…" },
+  slow: { tr: "Her zamankinden uzun sürüyor, hâlâ bekliyorum…", en: "This is taking longer than usual, still waiting…" },
+  retry: { tr: "Tekrar dene", en: "Try again" },
+  mailSubject: { tr: "Sitenden bir soru", en: "A question from your site" },
   sources: { tr: "Kaynak", en: "Source" },
   copy: { tr: "Kopyala", en: "Copy" },
   copied: { tr: "Kopyalandı", en: "Copied" },
@@ -33,9 +36,10 @@ export const T = {
       "Questions are kept for 90 days with emails and phone numbers removed. I don't store IP addresses. Google may use questions to improve its products."
     ]
   },
+  /** Two are shown at a time; an asked one makes room for the next. */
   suggestions: {
-    tr: ["Hangi projelerin kullanılıyor?", "IC Holding'de ne yaptın?"],
-    en: ["Which of your projects are in use?", "What did you do at IC Holding?"]
+    tr: ["Hangi projelerin kullanılıyor?", "IC Holding'de ne yaptın?", "Hangi teknolojileri biliyorsun?", "Staj arıyor musun?"],
+    en: ["Which of your projects are in use?", "What did you do at IC Holding?", "Which technologies do you know?", "Are you looking for an internship?"]
   },
   errors: {
     not_configured: { tr: "Asistan şu an kapalı.", en: "The assistant is offline right now." },
@@ -43,15 +47,16 @@ export const T = {
       tr: "Bugünlük soru sınırına ulaşıldı. Sorunu bana e-postayla yazabilirsin.",
       en: "Today's question limit is reached. You can email me your question."
     },
-    length: { tr: "Soru 3 ile 300 karakter arasında olmalı.", en: "Questions must be 3 to 300 characters long." },
+    length: { tr: "Soru 2 ile 300 karakter arasında olmalı.", en: "Questions must be 2 to 300 characters long." },
     blocked: { tr: "Bu soruya cevap veremiyorum. Başka bir şekilde sorar mısın?", en: "I can't answer that one. Could you rephrase it?" },
+    offline: { tr: "İnternet bağlantın kopmuş görünüyor.", en: "You seem to be offline." },
     server: { tr: "Bir şeyler ters gitti, birazdan tekrar dene.", en: "Something went wrong, try again shortly." }
   }
 } as const;
 export type ErrorKey = keyof typeof T.errors;
 
-export const suggestionButtons = (l: Lang): string =>
-  T.suggestions[l].map((s) => `<button type="button" data-suggest>${esc(s)}</button>`).join("");
+export const suggestionButtons = (l: Lang, asked: ReadonlySet<number> = new Set()): string =>
+  T.suggestions[l].filter((_, i) => !asked.has(i)).slice(0, 2).map((s) => `<button type="button" data-suggest>${esc(s)}</button>`).join("");
 export const howParagraphs = (l: Lang): string => T.howBody[l].map((p) => `<p>${esc(p)}</p>`).join("");
 
 export const chatMarkup = (l: Lang): string => `
@@ -59,7 +64,7 @@ export const chatMarkup = (l: Lang): string => `
     <form class="chat__form">
       <label for="ask-input" data-t="title">${T.title[l]}</label>
       <div class="chat__box">
-        <input id="ask-input" type="text" minlength="3" maxlength="300" required autocomplete="off" enterkeyhint="send" placeholder="${T.placeholder[l]}" />
+        <input id="ask-input" type="text" minlength="2" maxlength="300" required autocomplete="off" enterkeyhint="send" placeholder="${T.placeholder[l]}" />
         <button type="submit" data-t="send">${T.send[l]}</button>
       </div>
     </form>

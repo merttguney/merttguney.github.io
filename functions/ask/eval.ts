@@ -5,7 +5,7 @@
  *   npm run ask:eval              # every case once
  *   npm run ask:eval -- --repeat 3 --only 1,15
  *
- * 100 questions take about 8 minutes and use 100 or more of the 500 free requests a day. Visitors share them:
+ * 102 questions take about 8 minutes and use 102 or more of the 500 free requests a day. Visitors share them:
  * once they are gone (they return about 11:00 in Istanbul) only the backup model answers. Use --only for small changes.
  *
  * The key is read from the macOS Keychain (service "portfolio-gemini-key") by the npm script.

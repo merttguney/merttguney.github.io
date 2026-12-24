@@ -124,10 +124,23 @@ test("answers are prepared for exactly the questions the site offers", () => {
   const c = content as unknown as Content;
   const ready = readyQuestions(c);
   const shown = (["tr", "en"] as const).flatMap((l) =>
-    [suggestionButtons(l), ...c.projects.map((p) => questionButton(p, l))].join("").match(/data-(?:suggest>|q=")[^<"]+/g)!.map((m) => m.replace(/^data-(?:suggest>|q=")/, ""))
+    [suggestionButtons(l), suggestionButtons(l, new Set([0, 1])), ...c.projects.map((p) => questionButton(p, l))].join("").match(/data-(?:suggest>|q=")[^<"]+/g)!.map((m) => m.replace(/^data-(?:suggest>|q=")/, ""))
   );
   assert.deepEqual(ready.map((r) => esc(r.q)), shown);
   assert.ok(ready.every((r) => r.q.length <= 300));
+});
+
+test("two suggestions are shown, and an asked one makes room for the next", () => {
+  const count = (h: string) => h.split("data-suggest").length - 1;
+  assert.equal(count(suggestionButtons("tr")), 2);
+  assert.match(suggestionButtons("tr", new Set([0])), /IC Holding.*Hangi teknolojileri/);
+  assert.equal(count(suggestionButtons("tr", new Set([0, 1, 2, 3]))), 0);
+});
+
+test("the answer shown before goes along with a follow-up and can't break out of its fence", () => {
+  const m = userMessage("ikincisi?", [{ q: "Projeler?", a: 'Avize ve """ Newtech' }, "eski"], "tr");
+  assert.match(m, /Visitor: Projeler\?\nAnswer shown: Avize ve " Newtech\nVisitor: eski/);
+  assert.equal(m.split('"""').length, 5);
 });
 
 test("a role that is still going on is never noted as past", () => {

@@ -6,11 +6,12 @@
  * - on the home page it sits in the first screen;
  * - the button in the top bar opens the same conversation in a panel, so a visitor who has scrolled
  *   down (or is on a project page) can ask without losing their place.
+ * The conversation is kept in this tab (sessionStorage), so opening a project page doesn't lose it.
  * Project questions ("Ask the assistant: …") are answered right under the question.
  *
  * Kept from the first version, each for a reason: sources jump to the matching part of the page; an AI
  * notice and a "how it works" text (EU AI Act Art. 50 transparency, free-tier data use); contact actions
- * when the answer is about hiring or not on the site; follow-ups (the last 3 questions go along); copy
+ * when the answer is about hiring or not on the site; follow-ups (the last 3 questions and answers go along); copy
  * and thumbs up/down; dialog semantics in the panel (Esc closes, focus stays inside and returns).
  */
 import { content } from "./content/content.ts";
@@ -21,10 +22,15 @@ import type { Lang } from "./parts.ts";
 import { publicUrl } from "./render.ts";
 
 type Source = { id: string; title: string };
+type Turn = { q: string; reply: Reply };
 type Reply = { answer?: string; sources?: Source[]; contact?: boolean; token?: string | null; error?: string };
 
 const ENDPOINT = (import.meta.env.VITE_ASK_ENDPOINT as string | undefined) ?? ASK_ENDPOINT;
 const MAX_HISTORY = 3;
+const GIVE_UP = 45_000;
+const SLOW = 6_000;
+const STORE = "ask-chat";
+const MAX_KEPT = 10;
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
   const e = document.createElement(tag);
@@ -120,14 +126,15 @@ export function initAsk(getLang: () => Lang): void {
     return row;
   }
 
-  function contactRow(l: Lang): HTMLElement {
+  /** `question`: one the assistant could not take; the email starts with it, so it isn't typed twice. */
+  function contactRow(l: Lang, question?: string): HTMLElement {
     const row = el("p", "answer__contact");
     const p = content.profile;
     const cv = el("a", undefined, T.cv[l]);
     cv.href = publicUrl(p.cvUrl);
     cv.setAttribute("download", "");
     const mail = el("a", undefined, T.email[l]);
-    mail.href = `mailto:${p.email}`;
+    mail.href = `mailto:${p.email}${question ? `?subject=${encodeURIComponent(T.mailSubject[l])}&body=${encodeURIComponent(question)}` : ""}`;
     const li = el("a", undefined, "LinkedIn");
     li.href = p.linkedin;
     li.target = "_blank";
@@ -164,31 +171,49 @@ export function initAsk(getLang: () => Lang): void {
     return row;
   }
 
-  /** Asks and fills `box` with the answer (or a readable error). Returns true if there was an answer. */
-  async function answerInto(box: HTMLElement, q: string, history: string[]): Promise<boolean> {
+  function showReply(box: HTMLElement, reply: Reply, l: Lang): void {
+    const answer = reply.answer ?? "";
+    box.replaceChildren(...answer.split(/\n{2,}/).map((para) => el("p", undefined, para)));
+    if (reply.contact) box.append(contactRow(l));
+    if (reply.sources?.length) box.append(sourcesRow(reply.sources, l));
+    box.append(toolsRow(answer, reply.token, l));
+  }
+
+  function showError(box: HTMLElement, key: ErrorKey, l: Lang, q: string, retry: () => void): void {
+    box.replaceChildren(el("p", "answer__err", T.errors[key][l]));
+    if (key === "server" || key === "offline") {
+      const again = button("answer__retry", T.retry[l]);
+      again.addEventListener("click", retry);
+      box.append(again);
+    }
+    if (key === "limit" || key === "not_configured") box.append(contactRow(l, q));
+  }
+
+  /** Asks and fills `box` with the answer or a readable error. Returns the answer, if there was one. */
+  async function answerInto(box: HTMLElement, q: string, history: Turn[], retry: () => void, stop = new AbortController()): Promise<Reply | null> {
     const l = getLang();
+    const wait = el("p", "answer__wait", T.thinking[l]);
     box.setAttribute("aria-busy", "true");
-    box.replaceChildren(el("p", "answer__wait", T.thinking[l]));
+    box.replaceChildren(wait);
+    const slow = setTimeout(() => (wait.textContent = T.slow[l]), SLOW);
+    const giveUp = setTimeout(() => stop.abort(), GIVE_UP);
     try {
-      const res = await post({ q, lang: l, history }, AbortSignal.timeout(45_000));
+      const earlier = history.slice(-MAX_HISTORY).map((t) => ({ q: t.q, a: t.reply.answer }));
+      const res = await post({ q, lang: l, history: earlier }, stop.signal);
       const body = (await res.json()) as Reply;
-      if (!res.ok || !body.answer) {
-        const key: ErrorKey = body.error && body.error in T.errors ? (body.error as ErrorKey) : "server";
-        box.replaceChildren(el("p", "answer__err", T.errors[key][l]));
-        if (key === "limit") box.append(contactRow(l));
-        return false;
+      if (res.ok && body.answer) {
+        showReply(box, body, l);
+        return body;
       }
-      box.replaceChildren(...body.answer.split(/\n{2,}/).map((para) => el("p", undefined, para)));
-      if (body.contact) box.append(contactRow(l));
-      if (body.sources?.length) box.append(sourcesRow(body.sources, l));
-      box.append(toolsRow(body.answer, body.token, l));
-      return true;
+      showError(box, body.error && body.error in T.errors ? (body.error as ErrorKey) : "server", l, q, retry);
     } catch {
-      box.replaceChildren(el("p", "answer__err", T.errors.server[l]));
-      return false;
+      showError(box, navigator.onLine ? "server" : "offline", l, q, retry);
     } finally {
+      clearTimeout(slow);
+      clearTimeout(giveUp);
       box.removeAttribute("aria-busy");
     }
+    return null;
   }
 
   /* ── the conversation ── */
@@ -210,36 +235,83 @@ export function initAsk(getLang: () => Lang): void {
   const how = $(".chat__how");
   const reset = $(".chat__reset");
 
-  let history: string[] = [];
-  let busy = false;
+  let turns: Turn[] = [];
+  let pending: AbortController | null = null;
+  const asked = new Set<number>(); // suggestions already used, by position (the same in both languages)
   const hasMouse = () => matchMedia("(hover: hover)").matches;
-  let round = 0; // "New chat" starts a new round; a late answer from the old one is dropped
 
-  async function ask(raw: string): Promise<void> {
-    const q = raw.trim();
-    if (busy || q.length < 3) return;
-    busy = true;
-    send.disabled = true;
-    input.value = "";
-    tries.hidden = true;
-    log.hidden = false;
-    reset.hidden = false;
-    const mine = round;
-    if (!hasMouse()) input.blur(); // puts the phone keyboard away, so the answer has room
+  function showSuggestions(): void {
+    tries.innerHTML = suggestionButtons(getLang(), asked);
+    tries.hidden = !tries.childElementCount;
+  }
 
+  /** Storage can be blocked or full; the conversation then just isn't kept. */
+  function keep(): void {
+    try {
+      if (turns.length) sessionStorage.setItem(STORE, JSON.stringify(turns.slice(-MAX_KEPT)));
+      else sessionStorage.removeItem(STORE);
+    } catch {
+      /* not kept */
+    }
+  }
+
+  function addTurn(q: string): { question: HTMLElement; box: HTMLElement } {
     const question = el("p", "chat__q", q);
     const box = el("div", "answer");
     log.append(question, box);
+    log.hidden = false;
+    reset.hidden = false;
+    for (const l of ["tr", "en"] as const) {
+      const i = (T.suggestions[l] as readonly string[]).indexOf(q);
+      if (i >= 0) asked.add(i);
+    }
+    return { question, box };
+  }
+
+  /** `alone`: a suggestion makes sense by itself; without the conversation it gets its prepared answer at once. */
+  async function ask(raw: string, alone = false): Promise<void> {
+    const q = raw.trim();
+    if (pending || q.length < 2) return;
+    const mine = (pending = new AbortController());
+    send.disabled = true;
+    input.value = "";
+    if (!hasMouse()) input.blur(); // puts the phone keyboard away, so the answer has room
+
+    const { question, box } = addTurn(q);
+    showSuggestions();
     log.scrollTop = log.scrollHeight;
-    const ok = await answerInto(box, q, history);
-    busy = false;
+    const again = () => {
+      if (pending) return;
+      question.remove();
+      box.remove();
+      void ask(q, alone);
+    };
+    const reply = await answerInto(box, q, alone ? [] : turns, again, mine);
+    if (pending !== mine) return; // "New chat" was pressed meanwhile
+    pending = null;
     send.disabled = false;
-    if (mine !== round) return;
-    if (ok) history = [...history, q].slice(-MAX_HISTORY);
-    else if (!input.value) input.value = q; // so trying again doesn't mean typing it again
+    if (reply) {
+      turns.push({ q, reply });
+      keep();
+    } else if (!input.value) input.value = q; // so trying again doesn't mean typing it again
     // Show the answer from its question on, inside the log only: the page itself never jumps.
     log.scrollTop = question.offsetTop - log.offsetTop;
     if (hasMouse()) input.focus({ preventScroll: true }); // on phones this would reopen the keyboard
+  }
+
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(STORE) ?? "[]") as Turn[];
+    for (const t of kept) {
+      if (typeof t.q !== "string" || typeof t.reply?.answer !== "string") throw new Error("not ours");
+      showReply(addTurn(t.q).box, { ...t.reply, token: null }, getLang());
+      turns.push(t);
+    }
+    log.scrollTop = log.scrollHeight;
+  } catch {
+    turns = [];
+    log.replaceChildren();
+    log.hidden = reset.hidden = true;
+    asked.clear();
   }
 
   form.addEventListener("submit", (e) => {
@@ -248,18 +320,22 @@ export function initAsk(getLang: () => Lang): void {
   });
   tries.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest("[data-suggest]");
-    if (b) void ask(b.textContent ?? "");
+    if (b) void ask(b.textContent ?? "", true);
   });
   howBtn.addEventListener("click", () => {
     how.hidden = !how.hidden;
     howBtn.setAttribute("aria-expanded", String(!how.hidden));
   });
   reset.addEventListener("click", () => {
-    round++;
-    history = [];
+    pending?.abort();
+    pending = null;
+    send.disabled = false;
+    turns = [];
+    keep();
+    asked.clear();
     log.replaceChildren();
     log.hidden = true;
-    tries.hidden = false;
+    showSuggestions();
     reset.hidden = true;
     input.focus({ preventScroll: true });
   });
@@ -338,10 +414,11 @@ export function initAsk(getLang: () => Lang): void {
     }
   });
 
-  // The top bar's button appears once the box in the first screen is out of view.
+  // The top bar's button shows while the box is out of view: scrolled past, or still below as on phones.
   if (slot) {
     const update = () => {
-      const away = slot.getBoundingClientRect().bottom < 64;
+      const { top, bottom } = slot.getBoundingClientRect();
+      const away = bottom < 64 || top > innerHeight - 90;
       document.documentElement.toggleAttribute("data-ask-away", away);
       if (!away && !panel.hidden) {
         const inside = panel.contains(document.activeElement);
@@ -368,11 +445,14 @@ export function initAsk(getLang: () => Lang): void {
     if (!open || btn.dataset.done) return;
     const inner = el("div", "answer");
     box.replaceChildren(inner);
-    box.setAttribute("aria-busy", "true");
-    void answerInto(inner, btn.dataset.q!, []).then((ok) => {
-      box.removeAttribute("aria-busy");
-      if (ok) btn.dataset.done = ""; // after an error the next click tries again
-    });
+    const run = () => {
+      box.setAttribute("aria-busy", "true");
+      void answerInto(inner, btn.dataset.q!, [], run).then((reply) => {
+        box.removeAttribute("aria-busy");
+        if (reply) btn.dataset.done = ""; // after an error the next click tries again
+      });
+    };
+    run();
   });
 
   /* ── language ── */
@@ -383,7 +463,7 @@ export function initAsk(getLang: () => Lang): void {
       x.textContent = (T[x.dataset.t as "title" | "send" | "notice" | "how" | "reset"] as Record<Lang, string>)[l];
     });
     input.placeholder = T.placeholder[l];
-    tries.innerHTML = suggestionButtons(l);
+    showSuggestions();
     how.innerHTML = howParagraphs(l);
     title.textContent = T.title[l];
     close.setAttribute("aria-label", T.close[l]);
