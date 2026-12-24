@@ -123,7 +123,7 @@ A streamed copy of the request showed why: the first word came after 6.9 s, but 
   did not get the Turkish style rules; roles from another year were counted into "summer 2026".
 - **Conversation:** follow-ups now carry the last three questions *and* the answers shown (before: questions only), as
   untrusted context; facts still come only from the notes. The conversation stays in the tab (sessionStorage) across
-  pages. Suggestions are asked without the conversation, so they always get their prepared answer.
+  pages and is cleared by a reload. Suggestions are asked without the conversation, so they always get their prepared answer.
 - **When it goes wrong:** a slow answer says so after 6 s, a failed one has "Try again", and at the limit the email link
   already contains the question. "New chat" no longer waits for the old answer. On phones the top bar offers the
   assistant from the first screen.
