@@ -1282,6 +1282,13 @@ dd {
     grid-column: 1 / -1;
     height: 48px;
   }
+  /* Beside the heading this column can be narrower than three buttons; the last one then wraps. */
+  .contact .actions {
+    display: flex;
+  }
+  .contact .actions .btn {
+    flex: 1 1 auto;
+  }
   .skills div {
     grid-template-columns: 1fr;
     gap: 0;
