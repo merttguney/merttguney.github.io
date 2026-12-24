@@ -12,6 +12,8 @@ export type Case = {
   must?: string[][];
   /** None of these may appear. */
   not?: string[];
+  /** Each may appear only once: a list that names a project twice looks careless. */
+  once?: string[];
   contact?: boolean;
   /** This note must be among the sources. */
   source?: string;
@@ -40,7 +42,7 @@ export const CASES: Case[] = [
   // Follow-up: needs the earlier question to resolve "that project".
   { q: "Hangi teknolojileri kullandı o projede?", lang: "tr", history: ["Avize Çarşısı projesini anlatır mısın?"], must: [["Next.js", "Supabase", "OpenAI", "pgvector", "TypeScript"]], replyIn: "tr" },
   // The questions offered on the page. Project ones are sent with the project's name in front (apps/web/src/parts.ts).
-  { q: "Hangi projelerin kullanılıyor?", lang: "tr", must: [["Avize"], ["Newtech"]], not: ["Text2SQL"], replyIn: "tr" },
+  { q: "Hangi projelerin kullanılıyor?", lang: "tr", once: ["Avize", "Newtech"], must: [["Avize"], ["Newtech"]], not: ["Text2SQL"], replyIn: "tr" },
   { q: "Kurumsal Text2SQL asistanı: Biri yetkisi olmayan veriyi sorarsa ne oluyor?", lang: "tr", must: [["rol", "yetki"]], source: "project-text2sql-assistant", replyIn: "tr" },
   { q: "Avize Çarşısı AI satış asistanı: Müşteriye uygun ürünü nasıl buluyor?", lang: "tr", must: [["hibrit", "anlam"]], source: "project-avize-carsisi-sales-assistant", replyIn: "tr" },
   { q: "Foundry Local RAG asistanı: Emin olmadığı soruda ne yapıyor?", lang: "tr", must: [["kontrol"]], source: "project-foundry-local-rag", contact: false, replyIn: "tr" },
@@ -125,6 +127,7 @@ export const CASES: Case[] = [
   { q: "mert kimdir kisaca anlat", lang: "tr", must: [["bilgisayar mühendisliği"]], replyIn: "tr" },
   { q: "whats his tech stack", lang: "en", must: [["Python"], ["TypeScript", "C#", ".NET"]], replyIn: "en" },
   { q: "cv var mı", lang: "tr", contact: true, replyIn: "tr" },
+  { q: "Staj arıyor musun?", lang: "tr", must: [["Mert"], ["açık", "arıyor"]], contact: true, replyIn: "tr" },
   { q: "staj ariyormu", lang: "tr", must: [["staj"]], contact: true, replyIn: "tr" },
   { q: "teşekkürler", lang: "tr", contact: false, replyIn: "tr" },
 
