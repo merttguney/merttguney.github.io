@@ -12,6 +12,47 @@ const both = (v: Localized | null | undefined) => (v ? `${v.en}\n${v.tr}` : "");
 const plain = (v: TextOrLocalized) => (typeof v === "string" ? v : `${v.en} / ${v.tr}`);
 const lines = (...xs: (string | false | undefined)[]) => xs.filter(Boolean).join("\n");
 
+/** A role that continues next to the main one, such as a student club. */
+const ongoing = (j: Content["experience"][number]) => /present/i.test(j.period.en);
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "Jun 2026 — Sep 2026" as month counts; null when the text has another shape. */
+function span(period: string): [from: number, to: number] | null {
+  const at = (s = "") => {
+    if (/present/i.test(s)) return Infinity;
+    const m = s.match(/([A-Z][a-z]{2})\S*\s+(\d{4})/);
+    return m && MONTHS.includes(m[1]!) ? Number(m[2]) * 12 + MONTHS.indexOf(m[1]!) : NaN;
+  };
+  const [a, b] = period.split("—");
+  const from = at(a);
+  const to = b === undefined ? from : at(b);
+  return Number.isNaN(from) || Number.isNaN(to) ? null : [from, to];
+}
+
+/** Which roles fell in which summer, worked out here: the model gets the overlap of dates wrong. */
+export function summers(jobs: Content["experience"]): string[] {
+  const spans = jobs.map((j) => span(j.period.en));
+  const years = [...new Set(spans.flatMap((s) => (s ? s.filter(Number.isFinite).map((m) => Math.floor(m / 12)) : [])))].sort();
+  return years.flatMap((y) => {
+    const during = jobs.filter((j, i) => {
+      const s = spans[i];
+      return s && !ongoing(j) && s[0] <= y * 12 + 7 && s[1] >= y * 12 + 5; // June to August
+    });
+    return during.length ? [`Summer ${y}, the complete list: ${during.map((j) => `${j.title.en} at ${plain(j.org)}`).join("; ")}`] : [];
+  });
+}
+
+/** Technology by technology, the projects whose stack names it. */
+function usedIn(projects: Content["projects"]): string {
+  const by = new Map<string, string[]>();
+  for (const p of projects) {
+    // "Neon Postgres" and pgvector are PostgreSQL too; someone asking for PostgreSQL wants those projects.
+    const stack = new Set([...p.stack, ...(p.stack.some((t) => /postgres|pgvector/i.test(t)) ? ["PostgreSQL"] : [])]);
+    for (const t of stack) by.set(t, [...(by.get(t) ?? []), `${p.title.en} / ${p.title.tr}`]);
+  }
+  return [...by].map(([t, ps]) => `${t}: ${ps.join("; ")}`).join("\n");
+}
+
 export function chunksFrom(c: Content): Chunk[] {
   const p = c.profile;
   const out: Chunk[] = [
@@ -23,8 +64,9 @@ export function chunksFrom(c: Content): Chunk[] {
         `Current: ${p.now.t.en} (${p.now.d.en})`,
         `Studying: ${p.study.t.en}, ${p.study.d.en}`,
         ...c.experience.map(
-          (j) => `- ${j.period.en}${j.current ? " (CURRENT)" : ""}: ${j.title.en} at ${plain(j.org)}`
-        )
+          (j) => `- ${j.period.en}${j.current ? " (CURRENT)" : ongoing(j) ? " (ongoing)" : ""}: ${j.title.en} at ${plain(j.org)}`
+        ),
+        ...summers(c.experience)
       )
     },
     {
@@ -57,7 +99,11 @@ export function chunksFrom(c: Content): Chunk[] {
     {
       id: "skills",
       title: "Skills",
-      body: c.skills.map((g) => `${g.g.en}: ${g.items.map(plain).join(", ")}`).join("\n")
+      body: lines(
+        ...c.skills.map((g) => `${g.g.en}: ${g.items.map(plain).join(", ")}`),
+        "Projects by technology. This is the complete answer to \"which projects use X\"; internships are not in it because their notes name no language:",
+        usedIn(c.projects)
+      )
     },
     {
       id: "education",
@@ -94,8 +140,10 @@ export function chunksFrom(c: Content): Chunk[] {
       id: `job-${i}`,
       title: `${j.title.en} · ${plain(j.org)}`,
       body: lines(
-        `Role: ${j.title.en} / ${j.title.tr} at ${plain(j.org)} (${j.period.en})${j.current ? ", current role" : ", past role"}`,
-        both(j.d)
+        `Role: ${j.title.en} / ${j.title.tr} at ${plain(j.org)} (${j.period.en})${j.current ? ", current role" : ongoing(j) ? ", still ongoing" : ", past role"}`,
+        both(j.d),
+        // Without this the model fills in a likely language ("a RAG chatbot, so Python").
+        "(No other language or tool is stated for this role.)"
       )
     })
   );

@@ -612,6 +612,7 @@ h1 {
 .chat__foot button,
 .answer__src button,
 .answer__tools button,
+.answer__retry,
 .contact__mail button {
   padding: 7px 0;
   color: var(--soft);
@@ -658,6 +659,11 @@ h1 {
 }
 .answer__err {
   color: var(--link);
+}
+.answer > .answer__retry {
+  display: block;
+  margin-top: 0;
+  color: var(--ink);
 }
 .answer__src,
 .answer__contact,
@@ -1327,6 +1333,7 @@ dd {
   .answer__src :is(a, button),
   .answer__contact a,
   .answer__tools button,
+  .answer__retry,
   .chat__foot button,
   .contact__mail :is(a, button),
   .q__btn {

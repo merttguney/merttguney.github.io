@@ -16,7 +16,7 @@
  * Stored: questions with emails/phones redacted, kept 90 days; daily counters keyed by a salted,
  * daily-rotating hash of the client IP (the raw IP is never stored).
  */
-import { answerQuestion, clean, ModelError, normalize, PROMPT_REV, redact, visitorNet, type Answer, type Lang } from "./core.ts";
+import { answerQuestion, clean, ModelError, normalize, PROMPT_REV, redact, visitorNet, type Answer, type Lang, type Turn } from "./core.ts";
 import { readyQuestions } from "./ready.ts";
 import type { Content } from "../../apps/web/src/content/schema.ts";
 
@@ -24,6 +24,7 @@ const env = (k: string, d = "") => process.env[k] ?? d;
 const CFG = {
   origins: env("ALLOWED_ORIGINS", "https://mertguney.dev,https://merttguney.github.io").split(","),
   model: env("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+  backup: env("GEMINI_BACKUP_MODEL", "gemini-3.5-flash-lite"),
   perVisitorDay: Number(env("LIMIT_PER_VISITOR_DAY", "30")),
   globalDay: Number(env("LIMIT_GLOBAL_DAY", "400")),
   // Cached answers cost no model call; past these they are still answered, just not logged.
@@ -32,7 +33,9 @@ const CFG = {
   log: env("ASK_LOG", "on") !== "off",
   debug: env("ASK_DEBUG", "off") === "on"
 };
+const MIN_Q = 2; // "cv"
 const MAX_Q = 300;
+const MAX_A = 700;
 const MAX_HISTORY = 3;
 /** Far above four 300-character questions; anything larger is not from the widget. */
 const MAX_BODY = 16_000;
@@ -160,7 +163,7 @@ async function warm(req: Request, key: string): Promise<{ total: number; prepare
   const results = await Promise.all(
     missing.slice(0, WARM_PER_CALL).map(async (r) => {
       try {
-        await store(r.cacheKey, r.lang, await answerQuestion({ content, q: clean(r.q), lang: r.lang, key, model: CFG.model }), version);
+        await store(r.cacheKey, r.lang, await answerQuestion({ content, q: clean(r.q), lang: r.lang, key, model: CFG.model, backup: CFG.backup }), version);
         return 1;
       } catch (e) {
         console.warn(`not prepared: ${(e as Error).message}`);
@@ -230,11 +233,14 @@ export default async function handler(req: Request): Promise<Response> {
   const q = typeof b.q === "string" ? clean(b.q) : "";
   const lang: Lang = b.lang === "tr" ? "tr" : "en";
   const history = (Array.isArray(b.history) ? b.history : [])
-    .filter((h): h is string => typeof h === "string")
-    .map((h) => clean(h).slice(0, MAX_Q))
-    .filter(Boolean)
+    .map((h: unknown): Turn => {
+      const t = (typeof h === "object" && h ? h : { q: h }) as Record<string, unknown>; // older pages send only the question
+      const text = (v: unknown, max: number) => (typeof v === "string" ? clean(v).slice(0, max) : "");
+      return { q: text(t.q, MAX_Q), a: text(t.a, MAX_A) };
+    })
+    .filter((h) => h.q)
     .slice(-MAX_HISTORY);
-  if (q.length < 3 || q.length > MAX_Q) return json({ error: "length" }, 400);
+  if (q.length < MIN_Q || q.length > MAX_Q) return json({ error: "length" }, 400);
   if (!key) return json({ error: "not_configured" }, 503);
 
   const t0 = Date.now();
@@ -276,8 +282,8 @@ export default async function handler(req: Request): Promise<Response> {
       return json({ error: "limit" }, 429);
 
     const content = await contentFor(version);
-    const a = await answerQuestion({ content, q, history, lang, key, model: CFG.model });
-    if (a.tries > 1) console.warn(`model answered on try ${a.tries}`);
+    const a = await answerQuestion({ content, q, history, lang, key, model: CFG.model, backup: CFG.backup });
+    if (a.tries > 1) console.warn(`answered on try ${a.tries}${a.fromBackup ? " by the backup model" : ""}`);
 
     if (history.length === 0) {
       await store(cacheKey, lang, a, version);
